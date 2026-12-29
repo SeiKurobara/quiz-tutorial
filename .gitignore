@@ -1,0 +1,17 @@
+# Maven and Java
+target/
+*.class
+hs_err_pid*
+
+# Local IDE settings
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Local runtime data
+.devlearn/
+*.log
+.env
