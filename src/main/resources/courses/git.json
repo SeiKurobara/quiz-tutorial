@@ -1,0 +1,79 @@
+{
+  "id": "git",
+  "title": "Git Essentials",
+  "description": "Turn a README edit into a focused local commit and review exactly what it contains.",
+  "difficulty": "Beginner",
+  "minutes": 20,
+  "modules": [
+    {
+      "title": "Choose your changes",
+      "lessons": [
+        {
+          "id": "git-1",
+          "title": "Read the working tree",
+          "objective": "Distinguish staged changes from edits still on disk.",
+          "explanation": "Git compares three versions: the last commit, the staging area and your working files. Status groups paths by where those versions differ. New files Git has never tracked appear separately.",
+          "examples": [
+            {"command": "git status", "explanation": "Look for README.md under Changes not staged for commit. Its edits are still outside the next snapshot."},
+            {"command": "git status --short", "explanation": "In short output, the first column describes the index and the second describes the working tree."}
+          ],
+          "mistake": "Seeing a modified file in the report does not mean its edits are staged.",
+          "tip": "Check the branch name before deciding where your work belongs.",
+          "practice": "Inspect the full repository status and locate the README edit.",
+          "check": "What does an untracked notes.txt entry tell you about the next ordinary commit?",
+          "answer": "It will omit notes.txt unless you stage it first."
+        },
+        {
+          "id": "git-2",
+          "title": "Stage just the README",
+          "objective": "Select one file for the next snapshot.",
+          "explanation": "The staging area, also called the index, holds the proposed snapshot. Adding a path copies its current contents into that snapshot. Later edits stay in the working tree until you stage them.",
+          "examples": [
+            {"command": "git add README.md", "explanation": "Stage the current README without picking up unrelated notes."},
+            {"command": "git status", "explanation": "Confirm README.md appears under Changes to be committed."}
+          ],
+          "mistake": "Using git add . can pick up unrelated files beneath the current directory.",
+          "tip": "If you fix another typo after staging, review the edit and stage the file again.",
+          "practice": "Stage only README.md for the documentation commit.",
+          "check": "Can README.md appear in both the staged and unstaged sections?",
+          "answer": "Yes. Stage one edit and then make another. The index holds the first version while the working tree holds both edits."
+        }
+      ]
+    },
+    {
+      "title": "Review and record",
+      "lessons": [
+        {
+          "id": "git-3",
+          "title": "Preview the commit",
+          "objective": "Inspect the exact patch staged for commit.",
+          "explanation": "A diff compares two snapshots. With --staged, Git compares the index with the last commit. In a patch hunk, a minus marks a removed line and a plus marks an added line.",
+          "examples": [
+            {"command": "git diff --staged", "explanation": "Review the proposed README change and check for unexpected file headers."},
+            {"command": "git diff", "explanation": "Compare working files with the index to see tracked edits still left out."}
+          ],
+          "mistake": "An empty plain diff can mean every edit is already staged.",
+          "tip": "Read the file names first, then check each added line for typos or private details.",
+          "practice": "Display the patch that the next ordinary commit would record.",
+          "check": "You staged a heading and then edited a paragraph. Which change appears in git diff --staged?",
+          "answer": "Only the heading. The paragraph is still an unstaged working-tree edit."
+        },
+        {
+          "id": "git-4",
+          "title": "Record a local commit",
+          "objective": "Save the reviewed snapshot with a message.",
+          "explanation": "An ordinary commit records the staged snapshot in local history and moves the current branch forward. The message describes the change for someone reading that history later.",
+          "examples": [
+            {"command": "git commit -m \"Update docs\"", "explanation": "Record the staged README with Update docs as one message argument."},
+            {"command": "git status", "explanation": "Check whether any unrelated edits remain after the commit."}
+          ],
+          "mistake": "Leaving the quotes off a multiword message lets the shell pass docs as a separate argument.",
+          "tip": "In a real project, name the exact change, such as Document setup steps.",
+          "practice": "Commit the staged changes with the exact message Update docs.",
+          "check": "Can a teammate fetch this commit from the shared remote immediately?",
+          "answer": "No. The commit is local until you publish it, typically with a push."
+        }
+      ]
+    }
+  ]
+}

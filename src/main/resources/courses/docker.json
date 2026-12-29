@@ -1,0 +1,79 @@
+{
+  "id": "docker",
+  "title": "Docker Basics",
+  "description": "Check the engine, distinguish images from containers and bring a stopped web service back up.",
+  "difficulty": "Beginner",
+  "minutes": 20,
+  "modules": [
+    {
+      "title": "Inspect the environment",
+      "lessons": [
+        {
+          "id": "docker-1",
+          "title": "Check the engine",
+          "objective": "Verify that the Docker client can reach its server.",
+          "explanation": "The Docker command-line client sends requests to an engine that manages images and containers. They can run on different machines. Version output helps you distinguish a working client from a reachable engine.",
+          "examples": [
+            {"command": "docker version", "explanation": "Look for both Client and Server sections. A Server version means the engine answered."},
+            {"command": "docker --version", "explanation": "Print the installed client version alone, even if the engine is offline."}
+          ],
+          "mistake": "A client version alone cannot confirm that containers can start.",
+          "tip": "If the server connection fails, check whether the engine is running and which context the client targets.",
+          "practice": "Request version details from both the Docker client and server.",
+          "check": "The client reports a version but the server connection fails. What have you verified?",
+          "answer": "The client runs. The selected engine could be stopped, unreachable or inaccessible to your account."
+        },
+        {
+          "id": "docker-2",
+          "title": "Inventory local images",
+          "objective": "Identify an image by repository and tag.",
+          "explanation": "An image packages files and defaults for creating containers. Several containers can use the same image. In the image list, combine the repository and tag with a colon to read an image reference.",
+          "examples": [
+            {"command": "docker image ls", "explanation": "A row with repository nginx and tag alpine represents nginx:alpine."},
+            {"command": "docker image ls nginx", "explanation": "Narrow the local listing to the nginx repository."}
+          ],
+          "mistake": "A downloaded web server image does not mean a web server is running.",
+          "tip": "Compare image IDs when different tags look similar. Multiple tags can reference the same image.",
+          "practice": "List the images available on the selected engine without filtering by repository.",
+          "check": "If two tags have the same image ID, how many distinct images do those rows identify?",
+          "answer": "One. Both tags reference the same image."
+        }
+      ]
+    },
+    {
+      "title": "Recover a stopped service",
+      "lessons": [
+        {
+          "id": "docker-3",
+          "title": "Find a stopped container",
+          "objective": "Locate an existing container even when its process has exited.",
+          "explanation": "A container can survive after its main process exits. The default process listing hides stopped containers. Include all states and read NAMES alongside STATUS to find the right instance.",
+          "examples": [
+            {"command": "docker ps -a", "explanation": "Find web in NAMES. Exited (0) means its main process ended with exit code zero."},
+            {"command": "docker ps", "explanation": "Show running containers. A stopped web container drops out of this view."}
+          ],
+          "mistake": "An empty running list does not prove the container was removed.",
+          "tip": "Use the container name rather than the image column when several instances share an image.",
+          "practice": "List running and stopped containers together so you can locate web.",
+          "check": "Does Exited (0) mean the service is currently available?",
+          "answer": "No. Zero indicates a successful exit, but the container's main process is no longer running."
+        },
+        {
+          "id": "docker-4",
+          "title": "Bring web back up",
+          "objective": "Start an existing stopped container by name.",
+          "explanation": "Starting a stopped container launches its configured process again using the same container ID, writable layer and port mappings. The old process's memory is gone, so the application initializes again.",
+          "examples": [
+            {"command": "docker start web", "explanation": "Start the existing container named web using its saved configuration."},
+            {"command": "docker ps -a", "explanation": "Check for Up in the status column. If web exited again, inspect its logs."}
+          ],
+          "mistake": "docker run web treats web as an image reference and tries to create another container.",
+          "tip": "If the process stops immediately, docker logs web can reveal a startup error.",
+          "practice": "Start the stopped container named web without creating another instance.",
+          "check": "Why check status after docker start prints web?",
+          "answer": "The process may exit just after startup. An Up status confirms it is still running, though the app may need more time to become ready."
+        }
+      ]
+    }
+  ]
+}

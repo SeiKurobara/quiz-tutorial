@@ -1,0 +1,78 @@
+{
+  "id": "linux",
+  "title": "Linux CLI",
+  "description": "Find your way around a project, uncover hidden files and create a directory.",
+  "difficulty": "Beginner",
+  "minutes": 16,
+  "modules": [
+    {
+      "title": "Read your surroundings",
+      "lessons": [
+        {
+          "id": "linux-1",
+          "title": "Where am I?",
+          "objective": "Identify the directory your next command will use.",
+          "explanation": "Every shell has a working directory. A relative path like src starts there. The prompt might show only the last folder name, so two different projects can look identical.",
+          "examples": [
+            {"command": "pwd", "explanation": "Print the working directory. In /home/lee/shop, the leading slash means the path starts at the filesystem root."}
+          ],
+          "mistake": "Reading the final folder name alone can confuse /home/lee/shop with /tmp/shop.",
+          "tip": "Read the path from right to left to identify the folder and its parent.",
+          "practice": "Print your full working directory and identify its parent.",
+          "check": "If pwd prints /home/lee/shop, where does the relative path src point?",
+          "answer": "/home/lee/shop/src. The shell starts from the working directory."
+        },
+        {
+          "id": "linux-2",
+          "title": "Spot hidden files",
+          "objective": "List dotfiles without the special directory entries.",
+          "explanation": "A project can look empty when it contains only names beginning with a dot. A plain listing skips these names, including configuration files such as .editorconfig.",
+          "examples": [
+            {"command": "ls -A", "explanation": "Show ordinary names and dotfiles, omitting . and .. only."},
+            {"command": "ls -a", "explanation": "Also show . for this directory and .. for its parent."}
+          ],
+          "mistake": "Lowercase -a includes two extra entries. Option letters are case-sensitive.",
+          "tip": "Remember uppercase A as almost all.",
+          "practice": "List everything in the current directory except . and .., including hidden names.",
+          "check": "Which of .git, . and .. appears with ls -A?",
+          "answer": "Only .git. The other two are the special entries excluded by -A."
+        }
+      ]
+    },
+    {
+      "title": "Work with directories",
+      "lessons": [
+        {
+          "id": "linux-3",
+          "title": "Enter the source tree",
+          "objective": "Move into a child directory using a relative path.",
+          "explanation": "The cd command changes the working directory of your current shell. From a project root, src names a child. A leading slash would start the search at the filesystem root instead.",
+          "examples": [
+            {"command": "cd src", "explanation": "From /home/lee/shop, enter /home/lee/shop/src."},
+            {"command": "cd ..", "explanation": "Move up one level from src to shop."}
+          ],
+          "mistake": "Using cd /src looks for a top-level directory, even inside a project.",
+          "tip": "A successful cd is usually silent. Use pwd to verify the change.",
+          "practice": "From the project root, enter its src directory.",
+          "check": "What happens if you run cd src again from inside src?",
+          "answer": "The shell looks for a second src inside the first. If it is missing, you stay where you are."
+        },
+        {
+          "id": "linux-4",
+          "title": "Make room for documentation",
+          "objective": "Create a directory relative to your current location.",
+          "explanation": "mkdir adds a directory entry under an existing parent. A simple name uses the working directory as that parent. Creating the folder leaves your shell in place.",
+          "examples": [
+            {"command": "mkdir docs", "explanation": "Create an empty child directory named docs."},
+            {"command": "ls -A", "explanation": "Check that docs now appears beside the existing entries."}
+          ],
+          "mistake": "Running mkdir twice with the same name produces a File exists error. It does not empty the first folder.",
+          "tip": "Check pwd first: docs inside src and docs at the project root are different paths.",
+          "practice": "Create a directory named docs in the current directory.",
+          "check": "After mkdir docs succeeds, where would a second mkdir notes create notes?",
+          "answer": "Beside docs, because mkdir did not change the working directory."
+        }
+      ]
+    }
+  ]
+}
