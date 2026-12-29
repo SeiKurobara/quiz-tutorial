@@ -1,6 +1,8 @@
 package com.devlearn.ui;
 
 import com.devlearn.config.ThemeConfig;
+import com.devlearn.app.ApplicationContext;
+import com.devlearn.service.LearningSummary;
 import com.devlearn.controller.NavigationController;
 import com.devlearn.controller.Page;
 import com.devlearn.model.AppSettings;
@@ -25,6 +27,12 @@ import static com.devlearn.controller.Page.*;
 public final class MainFrame extends JFrame {
     private final NavigationController controller;
     private final SettingsService settings;
+    private final ApplicationContext context;
+    private final CoursesPanel courses;
+    private final PracticePanel practice;
+    private final QuizzesPanel quizzes;
+    private final JPanel progressView = panel(new BorderLayout());
+    private final JLabel warning = new JLabel();
     private final JPanel dashboard = panel(new BorderLayout());
     private final JPanel rail = new JPanel(new BorderLayout(0, 38));
     private final JLabel saveStatus = new JLabel();
@@ -39,15 +47,24 @@ public final class MainFrame extends JFrame {
     private final JButton preference = new JButton();
     private final JLabel mode = label("", 15, false);
 
-    public MainFrame(NavigationController controller, SettingsService settings) {
+    public MainFrame(NavigationController controller, ApplicationContext context) {
         super("DevLearn");
         this.controller = controller;
-        this.settings = settings;
+        this.context = context;
+        this.settings = context.settings();
         fontSize = settings.initial().fontSize();
+        quizzes = context.quizzes() == null ? null :
+                new QuizzesPanel(context.quizzes(), context.progress(), this::refreshSummary, fontSize);
+        practice = context.practice() == null ? null :
+                new PracticePanel(context.practice(), context.progress(), this::refreshSummary, fontSize);
+        courses = context.courses().isEmpty() ? null :
+                new CoursesPanel(context.courses(), context.progress(), this::startExercise,
+                        this::startQuiz, this::refreshSummary, fontSize);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override public void windowClosed(WindowEvent event) {
                 settings.close();
+                context.progress().close();
             }
         });
         setMinimumSize(new Dimension(960, 640));
@@ -58,20 +75,19 @@ public final class MainFrame extends JFrame {
         workspace.setBorder(new EmptyBorder(28, 32, 32, 32));
         workspace.add(header(), BorderLayout.NORTH);
         workspace.add(pages);
+        workspace.add(warning, BorderLayout.SOUTH);
+        showWarning(context.progress().warning());
+        context.progress().setWarningListener(text -> SwingUtilities.invokeLater(() -> showWarning(text)));
         add(sidebar(), BorderLayout.WEST);
         add(workspace);
 
         for (Page page : Page.values()) {
             JPanel view = switch (page) {
                 case DASHBOARD -> dashboard;
-                case COURSES -> empty(page, "No courses installed",
-                        "Linux CLI, Docker and Git lessons will appear here when available.", DASHBOARD);
-                case PRACTICE -> empty(page, "No exercises available",
-                        "Practice exercises will appear here with supported courses.", COURSES);
-                case QUIZZES -> empty(page, "No quizzes available",
-                        "Check your course library for lessons that include quizzes.", COURSES);
-                case PROGRESS -> empty(page, "No learning history yet",
-                        "Completed lessons and quiz results will appear here.", COURSES);
+                case COURSES -> courses == null ? unavailable(page) : courses;
+                case PRACTICE -> practice == null ? unavailable(page) : practice;
+                case QUIZZES -> quizzes == null ? unavailable(page) : quizzes;
+                case PROGRESS -> progressView;
                 case SETTINGS -> settings();
             };
             view.setName("page." + page.name());
@@ -83,6 +99,51 @@ public final class MainFrame extends JFrame {
         });
         updateTheme();
         showPage(controller.current());
+    }
+
+    private void showWarning(String message) {
+        warning.setText(message);
+        warning.setVisible(message != null && !message.isBlank());
+    }
+
+    private void startExercise(String lessonId) {
+        if (practice != null && context.practice().exercises().stream().noneMatch(e -> e.id().equals(lessonId))) {
+            JOptionPane.showMessageDialog(this, "No exercise is installed for this lesson.");
+            return;
+        }
+        if (practice != null) practice.openExercise(lessonId);
+        controller.navigate(PRACTICE);
+    }
+
+    private void startQuiz(String courseId) {
+        if (quizzes != null && context.quizzes().quizzes().stream().noneMatch(q -> q.courseId().equals(courseId))) {
+            JOptionPane.showMessageDialog(this, "No quiz is installed for this course.");
+            return;
+        }
+        if (quizzes != null) quizzes.openQuiz(courseId);
+        controller.navigate(QUIZZES);
+    }
+
+    private void openLesson(String lessonId) {
+        if (courses == null) return;
+        if (lessonId.isEmpty()) courses.library();
+        else courses.openLesson(lessonId);
+        controller.navigate(COURSES);
+    }
+
+    private void openCourse(String courseId) {
+        if (courses != null) courses.openCourse(courseId);
+        controller.navigate(COURSES);
+    }
+
+    private void refreshSummary() {
+        var summary = new LearningSummary(context.courses(), context.progress().current());
+        dashboard.removeAll();
+        dashboard.add(new DashboardPanel(controller, fontSize, summary, this::openLesson, this::openCourse));
+        progressView.removeAll();
+        progressView.add(new ProgressPanel(summary, fontSize));
+        pages.revalidate();
+        pages.repaint();
     }
 
     private void showPage(Page page) {
@@ -135,12 +196,12 @@ public final class MainFrame extends JFrame {
         bar.add(title);
         JPanel tools = panel(new BorderLayout(12, 0));
         search.setName("searchField");
-        search.putClientProperty("JTextField.placeholderText", "Search pages");
+        search.putClientProperty("JTextField.placeholderText", "Search DevLearn");
         search.putClientProperty("JTextField.leadingIcon", new Glyph("search", 17));
         search.putClientProperty("JComponent.roundRect", true);
         search.setMargin(new Insets(9, 10, 9, 10));
-        search.getAccessibleContext().setAccessibleName("Search pages");
-        search.setToolTipText("Search pages (Ctrl+K or Cmd+K)");
+        search.getAccessibleContext().setAccessibleName("Search pages, courses and lessons");
+        search.setToolTipText("Search pages, courses and lessons (Ctrl+K or Cmd+K)");
         installSearch();
         tools.add(search);
         theme.setName("themeToggle");
@@ -183,12 +244,34 @@ public final class MainFrame extends JFrame {
                     });
                     results.add(item);
                 }
+                for (var course : context.courses()) {
+                    if (course.title().toLowerCase(Locale.ROOT).contains(query)) {
+                        addResult(course.title(), () -> openCourse(course.id()));
+                    }
+                    for (var lesson : course.lessons()) {
+                        if (lesson.title().toLowerCase(Locale.ROOT).contains(query)
+                                || lesson.examples().stream().anyMatch(example ->
+                                example.command().toLowerCase(Locale.ROOT).contains(query))) {
+                            addResult(lesson.title(), () -> openLesson(lesson.id()));
+                        }
+                    }
+                }
                 if (results.getComponentCount() == 0) {
                     results.add("No matching pages").setEnabled(false);
                 }
                 results.setPreferredSize(null);
-                results.setPopupSize(search.getWidth(), results.getPreferredSize().height);
+                results.setPopupSize(Math.max(search.getWidth(), results.getPreferredSize().width), results.getPreferredSize().height);
                 if (search.isShowing() && search.hasFocus()) results.show(search, 0, search.getHeight());
+            }
+
+            private void addResult(String label, Runnable select) {
+                if (results.getComponentCount() >= 10) return;
+                var item = new JMenuItem(label, new Glyph("COURSES", 17));
+                item.addActionListener(e -> {
+                    search.setText("");
+                    select.run();
+                });
+                results.add(item);
             }
         });
         search.addActionListener(e -> {
@@ -203,12 +286,12 @@ public final class MainFrame extends JFrame {
                 JComponent.WHEN_IN_FOCUSED_WINDOW);
     }
 
-    private JPanel empty(Page page, String heading, String detail, Page target) {
+    private JPanel unavailable(Page page) {
         JPanel message = panel(new GridLayout(0, 1, 0, 10));
         message.add(new JLabel(new Glyph(page.name(), 36)));
-        message.add(center(label(heading, 22, true)));
-        message.add(center(label(detail, 14, false)));
-        message.add(center(action("View " + target.title(), target)));
+        message.add(center(label(page.title() + " unavailable", 22, true)));
+        message.add(center(label("Content is missing or invalid. Restore the application JAR.", 14, false)));
+        message.add(center(action("View Dashboard", DASHBOARD)));
         JPanel view = new CardPanel(new GridBagLayout());
         view.add(message);
         return view;
@@ -246,7 +329,27 @@ public final class MainFrame extends JFrame {
         about.add(new JLabel("Offline desktop edition  ·  Java " + Runtime.version().feature()));
         about.add(new JLabel("Alt+1 to Alt+6: switch pages   ·   Ctrl/Cmd+K: search"));
         content.add(about);
-        return top(content);
+        var reset = new JButton("Reset learning progress…");
+        reset.setName("resetProgress");
+        reset.addActionListener(e -> {
+            int result = JOptionPane.showConfirmDialog(this,
+                    "Clear all lesson and exercise completions, recent lessons and quiz attempts?",
+                    "Reset learning progress", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (result != JOptionPane.YES_OPTION) return;
+            context.progress().reset();
+            if (courses != null) courses.library();
+            if (practice != null) practice.reset();
+            if (quizzes != null) quizzes.reset();
+            refreshSummary();
+        });
+        content.add(reset, BorderLayout.SOUTH);
+        var scroll = new JScrollPane(top(content));
+        scroll.getViewport().setOpaque(false);
+        scroll.setOpaque(false);
+        scroll.setBorder(null);
+        var view = panel(new BorderLayout());
+        view.add(scroll);
+        return view;
     }
 
     private void toggleTheme() {
@@ -256,6 +359,9 @@ public final class MainFrame extends JFrame {
     private void applyAppearance(boolean dark, int size) {
         fontSize = size;
         ThemeConfig.apply(dark, size);
+        if (courses != null) courses.updateAppearance(size);
+        if (practice != null) practice.updateAppearance(size);
+        if (quizzes != null) quizzes.updateAppearance(size);
         updateTheme();
         showPage(controller.current());
         long change = ++revision;
@@ -276,9 +382,7 @@ public final class MainFrame extends JFrame {
         theme.getAccessibleContext().setAccessibleName(hint);
         mode.setText(dark ? "Dark mode" : "Light mode");
         preference.setText(hint);
-        dashboard.removeAll();
-        dashboard.add(new DashboardPanel(controller, fontSize));
-        dashboard.revalidate();
+        refreshSummary();
         title.setFont(title.getFont().deriveFont(Font.BOLD, fontSize + 9f));
         mode.setFont(mode.getFont().deriveFont((float) fontSize));
         repaint();

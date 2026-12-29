@@ -1,0 +1,132 @@
+package com.devlearn.ui;
+
+import com.devlearn.practice.PracticeService;
+import com.devlearn.practice.PracticeService.Exercise;
+import com.devlearn.practice.PracticeSession;
+import com.devlearn.service.ProgressService;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+
+public final class PracticePanel extends JPanel {
+    private final PracticeService service;
+    private final ProgressService progress;
+    private final Runnable changed;
+    private final JComboBox<Exercise> selector;
+    private final JTextArea goal = new JTextArea(2, 20);
+    private final JLabel status = new JLabel();
+    private final JTextArea output = new JTextArea(6, 25);
+    private final JTextField input = new JTextField(16);
+    private PracticeSession session;
+
+    public PracticePanel(PracticeService service, ProgressService progress, Runnable changed, int fontSize) {
+        super(new BorderLayout());
+        this.service = service;
+        this.progress = progress;
+        this.changed = changed;
+        selector = new JComboBox<>(service.exercises().toArray(Exercise[]::new));
+        selector.setName("practice.exercise");
+        selector.getAccessibleContext().setAccessibleName("Exercise");
+        selector.setMaximumRowCount(12);
+        selector.addActionListener(e -> reset());
+        status.setName("practice.status");
+        status.setFont(status.getFont().deriveFont(Font.BOLD));
+        var top = new JPanel(new BorderLayout(12, 10));
+        top.add(selector);
+        top.add(status, BorderLayout.EAST);
+        goal.setName("practice.goal");
+        goal.setFont(status.getFont().deriveFont(fontSize + 2f));
+        goal.setEditable(false);
+        goal.setOpaque(false);
+        goal.setLineWrap(true);
+        goal.setWrapStyleWord(true);
+        top.add(goal, BorderLayout.SOUTH);
+
+        var mono = new Font(Font.MONOSPACED, Font.PLAIN, fontSize);
+        output.setName("practice.output");
+        output.getAccessibleContext().setAccessibleName("Simulated terminal output");
+        output.setEditable(false);
+        output.setFont(mono);
+        output.setBackground(new Color(0x0F172A));
+        output.setForeground(new Color(0xE2E8F0));
+        output.setBorder(new EmptyBorder(12, 14, 12, 14));
+        input.setName("practice.input");
+        input.getAccessibleContext().setAccessibleName("Command");
+        input.putClientProperty("JTextField.placeholderText", "Enter a command");
+        input.setFont(mono);
+        input.addActionListener(e -> run());
+        var actions = new JPanel(new GridLayout(1, 3, 6, 0));
+        actions.add(button("Run", this::run));
+        actions.add(button("Hint", () -> append("\nHint: " + selected().hint() + "\n" + session.prompt())));
+        actions.add(button("Reset", this::reset));
+        var bottom = new JPanel(new BorderLayout(8, 0));
+        bottom.add(new JLabel("$"), BorderLayout.WEST);
+        bottom.add(input);
+        bottom.add(actions, BorderLayout.EAST);
+        var content = new JPanel(new BorderLayout(0, 10));
+        content.add(top, BorderLayout.NORTH);
+        content.add(new JScrollPane(output));
+        content.add(bottom, BorderLayout.SOUTH);
+        add(content);
+        reset();
+    }
+
+    private JButton button(String label, Runnable action) {
+        var button = new JButton(label);
+        button.setName("practice." + label.toLowerCase(java.util.Locale.ROOT));
+        button.addActionListener(e -> {
+            action.run();
+            input.requestFocusInWindow();
+        });
+        return button;
+    }
+
+    private Exercise selected() {
+        return (Exercise) selector.getSelectedItem();
+    }
+
+    public void updateAppearance(int size) {
+        input.setFont(input.getFont().deriveFont((float) size));
+        output.setFont(output.getFont().deriveFont((float) size));
+        goal.setFont(goal.getFont().deriveFont(size + 2f));
+    }
+
+    public void openExercise(String lessonId) {
+        service.exercises().stream().filter(e -> e.id().equals(lessonId)).findFirst()
+                .ifPresent(selector::setSelectedItem);
+        SwingUtilities.invokeLater(input::requestFocusInWindow);
+    }
+
+    public void reset() {
+        session = service.start(selected().id());
+        goal.setText(selected().goal());
+        status.setText(progress.current().exercises().contains(selected().id()) ? "Completed" : "Ready");
+        input.setText("");
+        output.setText("Simulated terminal  ·  Local practice only\n");
+        append(session.prompt());
+    }
+
+    private void run() {
+        String command = input.getText();
+        input.setText("");
+        output.append(command + "\n");
+        var result = session.run(command);
+        if (!result.output().isEmpty()) output.append((result.error() ? "Error: " : "") + result.output() + "\n");
+        if (result.solved()) {
+            progress.completeExercise(selected().id());
+            status.setText("Completed");
+            output.append("Correct! Exercise completed.\n");
+            changed.run();
+        } else if (!progress.current().exercises().contains(selected().id())) {
+            status.setText(result.error() ? "Try again" : "In progress");
+            if (!result.error()) output.append("Command accepted. Keep working toward the goal.\n");
+        }
+        append(session.prompt());
+    }
+
+    private void append(String text) {
+        output.append(text);
+        output.setCaretPosition(output.getDocument().getLength());
+    }
+}

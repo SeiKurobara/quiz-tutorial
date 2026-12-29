@@ -5,7 +5,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.devlearn</groupId>
   <artifactId>devlearn</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>1.0.0-rc.1</version>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>21</maven.compiler.release>
@@ -89,6 +89,16 @@
             <goals><goal>check</goal></goals>
             <configuration>
               <rules>
+                <rule>
+                  <element>PACKAGE</element>
+                  <includes>
+                    <include>com.devlearn.practice*</include>
+                    <include>com.devlearn.quiz*</include>
+                  </includes>
+                  <limits>
+                    <limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>0.95</minimum></limit>
+                  </limits>
+                </rule>
                 <rule>
                   <element>PACKAGE</element>
                   <includes><include>com.devlearn.service*</include></includes>

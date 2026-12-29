@@ -1,6 +1,5 @@
 package com.devlearn.ui;
 
-import com.devlearn.repository.local.JsonSettingsRepository;
 import com.devlearn.service.SettingsService;
 import org.junit.jupiter.api.io.TempDir;
 import javax.swing.JComboBox;
@@ -33,13 +32,15 @@ class MainFrameIT {
     private MainFrame frame;
     @TempDir Path directory;
     private SettingsService settings;
+    private ApplicationContext context;
 
     @BeforeEach
     void showFrame() throws Exception {
         assumeFalse(GraphicsEnvironment.isHeadless(), "Requires a display");
-        settings = new SettingsService(new JsonSettingsRepository(directory.resolve("settings.json")));
+        context = ApplicationContext.load(directory);
+        settings = context.settings();
         onEdt(() -> {
-            frame = new ApplicationContext(settings).createMainFrame();
+            frame = context.createMainFrame();
             frame.setVisible(true);
         });
     }
@@ -49,7 +50,139 @@ class MainFrameIT {
         if (frame != null) {
             onEdt(frame::dispose);
             assertThat(settings.awaitShutdown(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(context.progress().awaitShutdown(5, TimeUnit.SECONDS)).isTrue();
         }
+    }
+
+    @Test
+    void quizSelectionSurvivesThemeChangeAndResultSurvivesRestart() throws Exception {
+        onEdt(() -> {
+            click("nav.QUIZZES");
+            click("quiz.start.git");
+            click("quiz.option.2");
+            click("themeToggle");
+            assertThat(component("quiz.option.2", AbstractButton.class).isSelected()).isTrue();
+            for (int i = 0; i < 4; i++) click("quiz.next");
+            click("quiz.submit");
+            assertThat(component("quiz.score", javax.swing.JLabel.class).getText()).contains("20%");
+            click("quiz.review");
+            click("quiz.next");
+            assertThat(component("quiz.response", javax.swing.JTextArea.class).getText()).contains("Unanswered");
+            click("quiz.retry");
+        });
+        disposeFrame();
+        showFrame();
+        assertThat(context.progress().current().attempts()).hasSize(1);
+        onEdt(() -> {
+            click("nav.PROGRESS");
+            assertThat(component("metric.Quiz average", javax.swing.JLabel.class).getText()).isEqualTo("20%");
+        });
+    }
+
+    @Test
+    void minimumSizeLearningJourney() throws Exception {
+        onEdt(() -> {
+            frame.setSize(960, 640);
+            click("openSettings");
+            component("fontSize", JComboBox.class).setSelectedItem(18);
+        });
+        for (String step : new String[]{"nav.DASHBOARD", "nav.COURSES", "course.git", "lesson.git-2",
+                "lesson.practice", "nav.QUIZZES", "quiz.start.docker", "nav.PROGRESS", "nav.SETTINGS"}) {
+            onEdt(() -> click(step));
+            var image = new BufferedImage(960, 640, BufferedImage.TYPE_INT_RGB);
+            onEdt(() -> {
+                frame.validate();
+                var g = image.createGraphics();
+                try {
+                    frame.printAll(g);
+                } finally {
+                    g.dispose();
+                }
+                if (step.equals("nav.COURSES") || step.equals("lesson.git-2")) {
+                    var scroll = component("courses.scroll", javax.swing.JScrollPane.class);
+                    assertThat(scroll.getVerticalScrollBar().isVisible()).isTrue();
+                    assertThat(scroll.getViewport().getViewPosition().y).as(step).isZero();
+                }
+                if (step.equals("lesson.practice")) {
+                    var run = component("practice.run", AbstractButton.class);
+                    assertThat(run.getVisibleRect().width).isEqualTo(run.getWidth());
+                    var reset = component("practice.reset", AbstractButton.class);
+                    assertThat(reset.getVisibleRect().width).isEqualTo(reset.getWidth());
+                }
+            });
+            Path path = Files.createDirectories(Path.of("target/screenshots"));
+            ImageIO.write(image, "png", path.resolve(step + ".png").toFile());
+        }
+    }
+
+    @Test
+    void lessonToPracticeAndBackSurvivesRestart() throws Exception {
+        onEdt(() -> {
+            frame.setSize(960, 640);
+            click("nav.COURSES");
+            click("course.linux");
+            click("lesson.linux-1");
+            click("lesson.reveal");
+            assertThat(component("lesson.answer", Component.class).isShowing()).isTrue();
+            click("lesson.complete");
+            click("lesson.next");
+            assertThat(context.progress().current().recent().getFirst()).isEqualTo("linux-2");
+            click("lesson.previous");
+            click("lesson.practice");
+            var input = component("practice.input", JTextField.class);
+            input.setText("pwd ; echo not-supported");
+            input.postActionEvent();
+            assertThat(context.progress().current().exercises()).isEmpty();
+            input.setText("  pwd  ");
+            input.postActionEvent();
+            assertThat(context.progress().current().exercises()).containsExactly("linux-1");
+            click("nav.PROGRESS");
+            assertThat(component("metric.Exercises", javax.swing.JLabel.class).getText()).isEqualTo("1");
+        });
+        disposeFrame();
+        showFrame();
+        onEdt(() -> {
+            assertThat(context.progress().current().lessons()).containsExactly("linux-1");
+            assertThat(context.progress().current().exercises()).containsExactly("linux-1");
+            click("dashboard.COURSES");
+            assertThat(context.progress().current().recent().getFirst()).isEqualTo("linux-2");
+        });
+    }
+
+    private void click(String name) {
+        var button = component(name, AbstractButton.class);
+        assertThat(button.isShowing() && button.isEnabled()).as(name).isTrue();
+        button.doClick(0);
+    }
+
+    @Test
+    void resetRequiresConfirmationAndClearsSavedHistory() throws Exception {
+        onEdt(() -> {
+            click("dashboard.COURSES");
+            click("lesson.complete");
+            click("openSettings");
+            confirmReset(javax.swing.JOptionPane.NO_OPTION);
+            assertThat(context.progress().current().lessons()).isNotEmpty();
+            confirmReset(javax.swing.JOptionPane.YES_OPTION);
+            assertThat(context.progress().current().lessons()).isEmpty();
+        });
+        disposeFrame();
+        showFrame();
+        assertThat(context.progress().current()).isEqualTo(com.devlearn.model.UserProgress.empty());
+    }
+
+    private void confirmReset(int answer) {
+        SwingUtilities.invokeLater(() -> {
+            for (var window : frame.getOwnedWindows()) {
+                if (window instanceof javax.swing.JDialog dialog && dialog.isShowing()) {
+                    for (var child : dialog.getContentPane().getComponents()) {
+                        if (child instanceof javax.swing.JOptionPane pane) pane.setValue(answer);
+                    }
+                    dialog.dispose();
+                }
+            }
+        });
+        click("resetProgress");
     }
 
     @Test
@@ -145,6 +278,9 @@ class MainFrameIT {
                         component("themeToggle", AbstractButton.class).doClick(0);
                     }
                     frame.validate();
+                    var scroll = component("dashboard.scroll", javax.swing.JScrollPane.class);
+                    assertThat(scroll.getHorizontalScrollBar().isVisible()).isFalse();
+                    assertThat(scroll.getViewport().getViewPosition().y).isZero();
                     AbstractButton active = component("nav.DASHBOARD", AbstractButton.class);
                     assertThat(active.getBackground().getRGB()).isEqualTo(new Color(0x2563EB).getRGB());
                     assertThat(active.getForeground().getRGB()).isEqualTo(Color.WHITE.getRGB());

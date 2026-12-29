@@ -2,9 +2,13 @@ package com.devlearn.ui;
 
 import com.devlearn.controller.NavigationController;
 import com.devlearn.controller.Page;
+import com.devlearn.service.LearningSummary;
+import com.devlearn.service.ProgressService;
+import java.util.function.Consumer;
 import com.devlearn.ui.components.CardPanel;
 import com.devlearn.ui.components.ShortcutCard;
 import com.devlearn.ui.components.TerminalIllustration;
+import com.devlearn.ui.learning.ReadingPage;
 import com.formdev.flatlaf.FlatLaf;
 
 import javax.swing.*;
@@ -15,7 +19,8 @@ public final class DashboardPanel extends JPanel {
     private final int fontSize;
     private final Color muted = new Color(FlatLaf.isLafDark() ? 0xCBD5E1 : 0x475569);
 
-    public DashboardPanel(NavigationController controller, int fontSize) {
+    public DashboardPanel(NavigationController controller, int fontSize, LearningSummary summary,
+                          Consumer<String> openLesson, Consumer<String> openCourse) {
         super(new BorderLayout());
         this.fontSize = fontSize;
 
@@ -29,39 +34,92 @@ public final class DashboardPanel extends JPanel {
         quickAccess.add(links);
 
         JPanel content = row(new BorderLayout(0, 20));
-        content.add(welcome(controller), BorderLayout.NORTH);
+        content.add(welcome(summary, openLesson), BorderLayout.NORTH);
         content.add(quickAccess);
         content.add(shortcuts(), BorderLayout.SOUTH);
 
         // Keep the cards at their natural height on tall displays.
-        JPanel canvas = new JPanel(new BorderLayout());
-        canvas.add(content, BorderLayout.NORTH);
+        JPanel library = row(new GridLayout(0, 1, 0, 10));
+        for (var course : summary.courses()) {
+            var card = new CardPanel(new BorderLayout(12, 6));
+            card.setBorder(new EmptyBorder(14, 18, 14, 18));
+            int done = summary.completed(course);
+            int percent = ProgressService.percent(done, course.lessons().size());
+            card.add(label(course.title(), fontSize + 2, true), BorderLayout.NORTH);
+            var detail = new JTextArea();
+            ((javax.swing.text.DefaultCaret) detail.getCaret()).setUpdatePolicy(javax.swing.text.DefaultCaret.NEVER_UPDATE);
+            detail.setText(course.description());
+            detail.setEditable(false);
+            detail.setFocusable(false);
+            detail.setLineWrap(true);
+            detail.setWrapStyleWord(true);
+            detail.setOpaque(false);
+            detail.setForeground(muted);
+            detail.setRows(2);
+            card.add(detail);
+            card.add(label(course.difficulty() + "   ·   " + course.minutes() + " min   ·   " + percent + "% complete",
+                    fontSize, false), BorderLayout.SOUTH);
+            var start = new JButton(done == 0 ? "Start" : percent == 100 ? "Review" : "Continue");
+            start.setName("dashboard.course." + course.id());
+            start.addActionListener(e -> openCourse.accept(course.id()));
+            card.add(start, BorderLayout.EAST);
+            library.add(card);
+        }
+        var lower = row(new BorderLayout(0, 12));
+        lower.add(label("Available courses", fontSize + 4, true), BorderLayout.NORTH);
+        lower.add(library);
+        if (!summary.recent().isEmpty()) {
+            var recent = row(new GridLayout(0, 1, 0, 6));
+            recent.add(label("Recently opened", fontSize + 3, true));
+            for (var lesson : summary.recent()) {
+                var link = new JButton(lesson.title());
+                link.setHorizontalAlignment(SwingConstants.LEFT);
+                link.addActionListener(e -> openLesson.accept(lesson.id()));
+                recent.add(link);
+            }
+            lower.add(recent, BorderLayout.SOUTH);
+        }
+        var stack = row(new BorderLayout(0, 20));
+        stack.add(content, BorderLayout.NORTH);
+        stack.add(lower);
+        var canvas = new ReadingPage();
+        canvas.add(stack);
         JScrollPane scroll = new JScrollPane(canvas);
+        scroll.setName("dashboard.scroll");
+        scroll.getViewport().setBackground(UIManager.getColor("Panel.background"));
         scroll.setBorder(null);
         scroll.getVerticalScrollBar().setUnitIncrement(fontSize * 2);
         scroll.getHorizontalScrollBar().setUnitIncrement(fontSize * 2);
         add(scroll);
     }
 
-    private JPanel welcome(NavigationController controller) {
+    private JPanel welcome(LearningSummary summary, Consumer<String> openLesson) {
         CardPanel hero = new CardPanel(new BorderLayout(16, 0));
         hero.setBorder(new EmptyBorder(22, 26, 22, 22));
 
         JPanel copy = row(new BorderLayout(0, 10));
-        copy.add(label("Welcome to DevLearn", fontSize + 12, true), BorderLayout.NORTH);
+        boolean started = !summary.recent().isEmpty();
+        copy.add(label(started ? "Welcome back" : "Welcome to DevLearn", fontSize + 12, true), BorderLayout.NORTH);
         JPanel description = row(new GridLayout(2, 1, 0, 3));
-        description.add(label("Learn Linux CLI, Docker and Git offline.", fontSize, false));
-        description.add(label("No courses installed yet.", fontSize, false));
+        int total = summary.lessons().size();
+        var next = summary.next();
+        description.add(label(total == 0 ? "Course data unavailable. Check your installation."
+                : next.map(l -> "Up next: " + l.title()).orElse("All lessons complete!"), fontSize, false));
+        description.add(label(summary.completed() + "/" + total + " lessons  ·  "
+                + ProgressService.percent(summary.completed(), total) + "%  ·  Quiz average: "
+                + summary.quizAverage(), fontSize, false));
         copy.add(description);
 
-        JButton courses = new JButton("View courses", new Glyph("COURSES", fontSize + 2));
+        JButton courses = new JButton(next.isEmpty() ? "Review courses" : started ? "Continue learning" : "Start learning",
+                new Glyph("COURSES", fontSize + 2));
         courses.setName("dashboard.COURSES");
         courses.setIconTextGap(9);
         courses.setFont(courses.getFont().deriveFont(Font.BOLD, (float) fontSize));
         courses.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         courses.putClientProperty("FlatLaf.style", "arc: 16; margin: 7,14,7,14; background: #2563EB; "
                 + "foreground: #FFFFFF; focusedBackground: #1D4ED8; hoverBackground: #1D4ED8; pressedBackground: #1E40AF");
-        courses.addActionListener(e -> controller.navigate(Page.COURSES));
+        courses.addActionListener(e -> openLesson.accept(next.map(l -> l.id()).orElse("")));
+        courses.setEnabled(total > 0);
         JPanel action = row(new FlowLayout(FlowLayout.LEFT, 0, 0));
         action.setBorder(new EmptyBorder(6, 0, 0, 0));
         action.add(courses);
