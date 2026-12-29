@@ -46,4 +46,9 @@ Include:
 6. Source list and any uncertainties requiring review before publication.
 
 All practice must work in an offline simulation. Specify semantics for a bounded
-exercise, not commands to run on the host. Keep reports concise.
+exercise. Never suggest host setup or verification commands. Provide an
+in-memory fixture and reset action. Grade names or state changes independently
+of order, columns and whitespace unless formatting is the explicit objective.
+Check sort defaults, locale and terminal behavior before claiming exact output.
+Distinguish the order of a displayed example from a required result.
+Keep reports concise.
