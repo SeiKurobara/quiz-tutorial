@@ -1,0 +1,14 @@
+[
+  {"id":"linux-1","title":"Linux 1 · Working directory","goal":"Print the absolute path of your current directory.","hint":"Use pwd (print working directory)."},
+  {"id":"linux-2","title":"Linux 2 · Hidden files","goal":"List hidden and ordinary project entries without . and ..","hint":"Add -A to ls to include dotfiles without . and .."},
+  {"id":"linux-3","title":"Linux 3 · Navigation","goal":"Change into the project's src directory.","hint":"Use cd src from the project root."},
+  {"id":"linux-4","title":"Linux 4 · New directory","goal":"Create a directory named docs in the project root.","hint":"Run mkdir docs, then check with ls."},
+  {"id":"git-1","title":"Git 1 · Working tree","goal":"Check the working tree status on the main branch.","hint":"Run git status to see unstaged changes."},
+  {"id":"git-2","title":"Git 2 · Staging","goal":"Stage the modified README.md file.","hint":"Use git add README.md to stage the file."},
+  {"id":"git-3","title":"Git 3 · Review changes","goal":"Show the diff for the already staged README.md.","hint":"Use git diff --staged or git diff --cached."},
+  {"id":"git-4","title":"Git 4 · Commit","goal":"Commit the staged change with the message “Update docs”.","hint":"Use git commit -m \"Update docs\". Quotes keep the message together."},
+  {"id":"docker-1","title":"Docker 1 · Engine","goal":"Show version information for both client and server.","hint":"Use docker version without a dash."},
+  {"id":"docker-2","title":"Docker 2 · Images","goal":"List the images stored locally.","hint":"Run docker image ls or docker images."},
+  {"id":"docker-3","title":"Docker 3 · Containers","goal":"List all containers, including stopped ones.","hint":"Use docker ps -a to include stopped containers."},
+  {"id":"docker-4","title":"Docker 4 · Start a container","goal":"Start the stopped container named web.","hint":"Use docker start web, then check with docker ps."}
+]
