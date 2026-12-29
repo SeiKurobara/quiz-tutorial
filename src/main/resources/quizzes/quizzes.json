@@ -1,0 +1,112 @@
+[
+  {
+    "courseId": "linux",
+    "title": "Linux CLI",
+    "questions": [
+      {
+        "id": "linux-pwd", "type": "MULTIPLE_CHOICE",
+        "prompt": "Which command prints the path of your current directory?",
+        "options": ["ls", "pwd", "cd"], "answers": ["pwd"],
+        "explanation": "pwd prints the working directory. ls lists entries and cd changes directories."
+      },
+      {
+        "id": "linux-hidden", "type": "TRUE_FALSE",
+        "prompt": "ls -A includes hidden files but omits the entries . and ..",
+        "options": ["True", "False"], "answers": ["True"],
+        "explanation": "Capital -A means almost all. Lowercase -a also lists . and .."
+      },
+      {
+        "id": "linux-cd", "type": "FILL_IN_THE_BLANK",
+        "prompt": "Fill the blank with the shell command that enters src: ___ src",
+        "options": [], "answers": ["cd"],
+        "explanation": "cd src changes the shell's working directory to the src subdirectory."
+      },
+      {
+        "id": "linux-mkdir", "type": "COMMAND",
+        "prompt": "Use mkdir with no flags to create a directory named docs here.",
+        "options": [], "answers": ["mkdir docs", "mkdir ./docs"],
+        "explanation": "mkdir docs creates a directory relative to your current location."
+      },
+      {
+        "id": "linux-list", "type": "MULTIPLE_SELECT",
+        "prompt": "Which entries would ls -A show in a directory containing .env and src?",
+        "options": [".", ".env", "..", "src"], "answers": [".env", "src"],
+        "explanation": "Both the hidden file .env and the ordinary entry src appear. The directory shortcuts are omitted."
+      }
+    ]
+  },
+  {
+    "courseId": "git",
+    "title": "Git",
+    "questions": [
+      {
+        "id": "git-status", "type": "MULTIPLE_CHOICE",
+        "prompt": "Which command summarizes staged, unstaged and untracked files?",
+        "options": ["git log", "git diff", "git status"], "answers": ["git status"],
+        "explanation": "git status summarizes the working tree and staging area. git diff shows changes in detail."
+      },
+      {
+        "id": "git-add", "type": "TRUE_FALSE",
+        "prompt": "After git add README.md, further edits to that file are automatically staged.",
+        "options": ["True", "False"], "answers": ["False"],
+        "explanation": "git add stages a snapshot. Run it again to include later edits."
+      },
+      {
+        "id": "git-diff", "type": "FILL_IN_THE_BLANK",
+        "prompt": "Complete git diff ___ with the long flag that shows staged changes.",
+        "options": [], "answers": ["--staged", "--cached"],
+        "explanation": "git diff --staged compares the index with HEAD. --cached is a synonym."
+      },
+      {
+        "id": "git-commit", "type": "COMMAND",
+        "prompt": "Commit staged changes using -m and the exact message Update docs in quotes.",
+        "options": [], "answers": ["git commit -m \"Update docs\"", "git commit -m 'Update docs'"],
+        "explanation": "git commit records the staged snapshot. The -m flag supplies the message as one quoted argument."
+      },
+      {
+        "id": "git-inspect", "type": "MULTIPLE_SELECT",
+        "prompt": "Which commands let you inspect changes without staging or committing them?",
+        "options": ["git status", "git add README.md", "git diff --staged", "git commit -m \"Edit\""],
+        "answers": ["git status", "git diff --staged"],
+        "explanation": "status summarizes changes and diff --staged shows the pending patch. add and commit change repository state."
+      }
+    ]
+  },
+  {
+    "courseId": "docker",
+    "title": "Docker",
+    "questions": [
+      {
+        "id": "docker-version", "type": "MULTIPLE_CHOICE",
+        "prompt": "With the daemon running, which command shows both client and server versions?",
+        "options": ["docker version", "docker --version", "docker ps"], "answers": ["docker version"],
+        "explanation": "docker version asks the daemon for server details too. docker --version prints the CLI version."
+      },
+      {
+        "id": "docker-images", "type": "TRUE_FALSE",
+        "prompt": "docker image ls lists running containers.",
+        "options": ["True", "False"], "answers": ["False"],
+        "explanation": "docker image ls lists local images. docker ps lists running containers."
+      },
+      {
+        "id": "docker-all", "type": "FILL_IN_THE_BLANK",
+        "prompt": "Complete docker ps ___ with the short flag that includes stopped containers.",
+        "options": [], "answers": ["-a"],
+        "explanation": "docker ps -a lists all containers, including those that have exited."
+      },
+      {
+        "id": "docker-start", "type": "COMMAND",
+        "prompt": "Use Docker's start command to restart the stopped container named web.",
+        "options": [], "answers": ["docker start web", "docker container start web"],
+        "explanation": "docker start web starts the existing container. docker run creates a new one."
+      },
+      {
+        "id": "docker-list", "type": "MULTIPLE_SELECT",
+        "prompt": "Only api is running and web is stopped. Which commands list web?",
+        "options": ["docker ps", "docker ps -a", "docker image ls", "docker ps --all"],
+        "answers": ["docker ps -a", "docker ps --all"],
+        "explanation": "The -a and --all flags include stopped containers. Images are separate from containers."
+      }
+    ]
+  }
+]
