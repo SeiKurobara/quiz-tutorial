@@ -3,6 +3,9 @@ package com.devlearn.ui;
 import com.devlearn.config.ThemeConfig;
 import com.devlearn.controller.NavigationController;
 import com.devlearn.controller.Page;
+import com.devlearn.model.AppSettings;
+import com.devlearn.service.SettingsService;
+import com.devlearn.ui.components.CardPanel;
 import com.formdev.flatlaf.FlatLaf;
 
 import javax.swing.*;
@@ -11,6 +14,9 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.*;
 import java.awt.event.KeyEvent;
+import java.awt.event.InputEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.EnumMap;
 import java.util.Locale;
 
@@ -18,21 +24,34 @@ import static com.devlearn.controller.Page.*;
 
 public final class MainFrame extends JFrame {
     private final NavigationController controller;
+    private final SettingsService settings;
+    private final JPanel dashboard = panel(new BorderLayout());
+    private final JPanel rail = new JPanel(new BorderLayout(0, 38));
+    private final JLabel saveStatus = new JLabel();
+    private int fontSize;
+    private long revision;
     private final EnumMap<Page, JButton> navigation = new EnumMap<>(Page.class);
     private final CardLayout cards = new CardLayout();
     private final JPanel pages = panel(cards);
     private final JLabel title = label("", 23, true);
-    private final JTextField search = new JTextField(17);
+    private final JTextField search = new JTextField(13);
     private final JButton theme = new JButton();
     private final JButton preference = new JButton();
     private final JLabel mode = label("", 15, false);
 
-    public MainFrame(NavigationController controller) {
+    public MainFrame(NavigationController controller, SettingsService settings) {
         super("DevLearn");
         this.controller = controller;
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        this.settings = settings;
+        fontSize = settings.initial().fontSize();
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override public void windowClosed(WindowEvent event) {
+                settings.close();
+            }
+        });
         setMinimumSize(new Dimension(960, 640));
-        setSize(1160, 760);
+        setSize(1280, 800);
         setLocationRelativeTo(null);
 
         JPanel workspace = panel(new BorderLayout(0, 30));
@@ -44,7 +63,7 @@ public final class MainFrame extends JFrame {
 
         for (Page page : Page.values()) {
             JPanel view = switch (page) {
-                case DASHBOARD -> dashboard();
+                case DASHBOARD -> dashboard;
                 case COURSES -> empty(page, "No courses installed",
                         "Linux CLI, Docker and Git lessons will appear here when available.", DASHBOARD);
                 case PRACTICE -> empty(page, "No exercises available",
@@ -74,14 +93,12 @@ public final class MainFrame extends JFrame {
             button.putClientProperty("JButton.buttonType", active ? null : "borderless");
             button.putClientProperty("FlatLaf.style", "arc: 16; margin: 6,12,6,12"
                     + (active ? "; background: #2563EB; foreground: #FFFFFF; focusedBackground: #1D4ED8; hoverBackground: #1D4ED8; pressedBackground: #1E40AF" : ""));
-            button.setFont(button.getFont().deriveFont(key == page ? Font.BOLD : Font.PLAIN, 15f));
+            button.setFont(button.getFont().deriveFont(active ? Font.BOLD : Font.PLAIN, fontSize + 1f));
         });
         cards.show(pages, page.name());
     }
 
     private JPanel sidebar() {
-        JPanel rail = new Surface(false);
-        rail.setLayout(new BorderLayout(0, 38));
         rail.setPreferredSize(new Dimension(210, 0));
         rail.setBorder(new EmptyBorder(30, 16, 24, 16));
         JLabel brand = label("DevLearn", 22, true);
@@ -94,6 +111,11 @@ public final class MainFrame extends JFrame {
         for (Page page : Page.values()) {
             JButton button = action(page.title(), page);
             button.setName("nav." + page.name());
+            int number = page.ordinal() + 1;
+            button.setToolTipText(page.title() + "  (Alt+" + number + ")");
+            getRootPane().registerKeyboardAction(e -> controller.navigate(page),
+                    KeyStroke.getKeyStroke(KeyEvent.VK_0 + number, InputEvent.ALT_DOWN_MASK),
+                    JComponent.WHEN_IN_FOCUSED_WINDOW);
             button.setIcon(new Glyph(page.name(), 20));
             button.setIconTextGap(13);
             button.setHorizontalAlignment(SwingConstants.LEFT);
@@ -118,13 +140,23 @@ public final class MainFrame extends JFrame {
         search.putClientProperty("JComponent.roundRect", true);
         search.setMargin(new Insets(9, 10, 9, 10));
         search.getAccessibleContext().setAccessibleName("Search pages");
+        search.setToolTipText("Search pages (Ctrl+K or Cmd+K)");
         installSearch();
         tools.add(search);
         theme.setName("themeToggle");
         theme.setPreferredSize(new Dimension(42, 40));
         theme.putClientProperty("JComponent.roundRect", true);
         theme.addActionListener(e -> toggleTheme());
-        tools.add(theme, BorderLayout.EAST);
+        JButton preferences = action("", SETTINGS);
+        preferences.setName("openSettings");
+        preferences.setToolTipText("Open settings");
+        preferences.getAccessibleContext().setAccessibleName("Open settings");
+        preferences.setIcon(new Glyph("SETTINGS", 20));
+        preferences.putClientProperty("FlatLaf.style", "arc: 12; margin: 4,4,4,4");
+        JPanel actions = panel(new GridLayout(1, 2, 8, 0));
+        actions.add(theme);
+        actions.add(preferences);
+        tools.add(actions, BorderLayout.EAST);
         bar.add(tools, BorderLayout.EAST);
         return bar;
     }
@@ -171,76 +203,84 @@ public final class MainFrame extends JFrame {
                 JComponent.WHEN_IN_FOCUSED_WINDOW);
     }
 
-    private JPanel dashboard() {
-        JPanel intro = new Surface(true);
-        intro.setLayout(new BorderLayout(0, 14));
-        intro.setBorder(new EmptyBorder(26, 28, 26, 28));
-        intro.add(label("Welcome to DevLearn", 27, true), BorderLayout.NORTH);
-        intro.add(label("Learn Linux CLI, Docker and Git offline. No courses are installed yet.", 15, false));
-        JButton courses = action("View courses", COURSES);
-        courses.putClientProperty("FlatLaf.style", "arc: 14; margin: 9,16,9,16; background: #2563EB; "
-                + "foreground: #FFFFFF; focusedBackground: #1D4ED8; hoverBackground: #1D4ED8; pressedBackground: #1E40AF");
-        intro.add(left(courses), BorderLayout.SOUTH);
-
-        JPanel shortcuts = panel(new GridLayout(1, 3, 14, 0));
-        shortcuts.add(shortcut(PRACTICE, "Hands-on exercises"));
-        shortcuts.add(shortcut(QUIZZES, "Knowledge checks"));
-        shortcuts.add(shortcut(PROGRESS, "Learning history"));
-        JPanel section = panel(new BorderLayout(0, 16));
-        section.add(label("Quick access", 18, true), BorderLayout.NORTH);
-        section.add(shortcuts);
-        JPanel content = panel(new BorderLayout(0, 28));
-        content.add(intro, BorderLayout.NORTH);
-        content.add(section);
-        return top(content);
-    }
-
-    private JPanel shortcut(Page page, String detail) {
-        JPanel card = new Surface(true);
-        card.setLayout(new BorderLayout(0, 15));
-        card.setBorder(new EmptyBorder(20, 18, 20, 18));
-        card.add(new JLabel(new Glyph(page.name(), 25), SwingConstants.LEFT), BorderLayout.NORTH);
-        card.add(label(detail, 14, false));
-        card.add(action(page.title(), page), BorderLayout.SOUTH);
-        return card;
-    }
-
     private JPanel empty(Page page, String heading, String detail, Page target) {
         JPanel message = panel(new GridLayout(0, 1, 0, 10));
         message.add(new JLabel(new Glyph(page.name(), 36)));
         message.add(center(label(heading, 22, true)));
         message.add(center(label(detail, 14, false)));
         message.add(center(action("View " + target.title(), target)));
-        JPanel view = new Surface(true);
-        view.setLayout(new GridBagLayout());
+        JPanel view = new CardPanel(new GridBagLayout());
         view.add(message);
         return view;
     }
 
     private JPanel settings() {
-        JPanel card = new Surface(true);
-        card.setLayout(new BorderLayout(20, 12));
+        JPanel card = new CardPanel(new BorderLayout(20, 12));
         card.setBorder(new EmptyBorder(24, 24, 24, 24));
         card.add(label("Appearance", 18, true), BorderLayout.NORTH);
-        card.add(mode);
+        JPanel controls = panel(new GridLayout(2, 2, 12, 16));
+        controls.add(mode);
+        preference.setName("settings.theme");
         preference.addActionListener(e -> toggleTheme());
-        card.add(preference, BorderLayout.EAST);
-        return top(card);
+        controls.add(preference);
+        JComboBox<Integer> sizes = new JComboBox<>(new Integer[]{14, 16, 18});
+        sizes.setSelectedItem(fontSize);
+        sizes.setName("fontSize");
+        JLabel sizeLabel = new JLabel("Text size (pt)");
+        sizeLabel.setLabelFor(sizes);
+        controls.add(sizeLabel);
+        controls.add(sizes);
+        sizes.addActionListener(e -> {
+            int selected = (Integer) sizes.getSelectedItem();
+            if (selected != fontSize) applyAppearance(FlatLaf.isLafDark(), selected);
+        });
+        card.add(controls);
+        saveStatus.setName("saveStatus");
+        saveStatus.setText(settings.loadFailed() ? "Could not read settings. Using defaults." : "Settings are saved on this device.");
+        card.add(saveStatus, BorderLayout.SOUTH);
+        JPanel content = panel(new BorderLayout(0, 20));
+        content.add(card, BorderLayout.NORTH);
+        JPanel about = new CardPanel(new GridLayout(0, 1, 0, 8));
+        about.setBorder(new EmptyBorder(24, 24, 24, 24));
+        about.add(label("DevLearn", 18, true));
+        about.add(new JLabel("Offline desktop edition  ·  Java " + Runtime.version().feature()));
+        about.add(new JLabel("Alt+1 to Alt+6: switch pages   ·   Ctrl/Cmd+K: search"));
+        content.add(about);
+        return top(content);
     }
 
     private void toggleTheme() {
-        ThemeConfig.apply(!FlatLaf.isLafDark());
+        applyAppearance(!FlatLaf.isLafDark(), fontSize);
+    }
+
+    private void applyAppearance(boolean dark, int size) {
+        fontSize = size;
+        ThemeConfig.apply(dark, size);
         updateTheme();
+        showPage(controller.current());
+        long change = ++revision;
+        saveStatus.setText("Saving settings…");
+        settings.save(new AppSettings(dark, size)).whenCompleteAsync((ignored, error) -> {
+            if (change == revision && isDisplayable()) {
+                saveStatus.setText(error == null ? "Settings saved." : "Could not save settings. Check folder permissions.");
+            }
+        }, SwingUtilities::invokeLater);
     }
 
     private void updateTheme() {
         boolean dark = FlatLaf.isLafDark();
+        rail.setBackground(dark ? new Color(0x1F2937) : Color.WHITE);
         String hint = dark ? "Switch to light mode" : "Switch to dark mode";
         theme.setIcon(new Glyph(dark ? "sun" : "moon", 20));
         theme.setToolTipText(hint);
         theme.getAccessibleContext().setAccessibleName(hint);
         mode.setText(dark ? "Dark mode" : "Light mode");
         preference.setText(hint);
+        dashboard.removeAll();
+        dashboard.add(new DashboardPanel(controller, fontSize));
+        dashboard.revalidate();
+        title.setFont(title.getFont().deriveFont(Font.BOLD, fontSize + 9f));
+        mode.setFont(mode.getFont().deriveFont((float) fontSize));
         repaint();
     }
 
@@ -269,35 +309,10 @@ public final class MainFrame extends JFrame {
         return panel;
     }
 
-    private static JPanel left(Component component) {
-        JPanel panel = panel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        panel.add(component);
-        return panel;
-    }
-
     private static JPanel center(Component component) {
         JPanel panel = panel(new GridBagLayout());
         panel.add(component);
         return panel;
     }
 
-    private static final class Surface extends JPanel {
-        private final boolean rounded;
-
-        Surface(boolean rounded) {
-            this.rounded = rounded;
-            setOpaque(false);
-        }
-
-        @Override
-        protected void paintComponent(Graphics graphics) {
-            super.paintComponent(graphics);
-            Graphics2D g = (Graphics2D) graphics.create();
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setColor(FlatLaf.isLafDark() ? new Color(0x1F2937) : Color.WHITE);
-            int arc = rounded ? 24 : 0;
-            g.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
-            g.dispose();
-        }
-    }
 }

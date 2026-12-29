@@ -1,6 +1,10 @@
 package com.devlearn.ui;
 
-import com.devlearn.config.ThemeConfig;
+import com.devlearn.repository.local.JsonSettingsRepository;
+import com.devlearn.service.SettingsService;
+import org.junit.jupiter.api.io.TempDir;
+import javax.swing.JComboBox;
+import java.util.concurrent.TimeUnit;
 import com.devlearn.app.ApplicationContext;
 import com.devlearn.controller.Page;
 import org.junit.jupiter.api.AfterEach;
@@ -27,13 +31,15 @@ import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 class MainFrameIT {
     private MainFrame frame;
+    @TempDir Path directory;
+    private SettingsService settings;
 
     @BeforeEach
     void showFrame() throws Exception {
         assumeFalse(GraphicsEnvironment.isHeadless(), "Requires a display");
+        settings = new SettingsService(new JsonSettingsRepository(directory.resolve("settings.json")));
         onEdt(() -> {
-            ThemeConfig.apply(true);
-            frame = new ApplicationContext().createMainFrame();
+            frame = new ApplicationContext(settings).createMainFrame();
             frame.setVisible(true);
         });
     }
@@ -41,11 +47,27 @@ class MainFrameIT {
     @AfterEach
     void disposeFrame() throws Exception {
         if (frame != null) {
-            onEdt(() -> {
-                frame.dispose();
-                ThemeConfig.apply(true);
-            });
+            onEdt(frame::dispose);
+            assertThat(settings.awaitShutdown(5, TimeUnit.SECONDS)).isTrue();
         }
+    }
+
+    @Test
+    void restoresAppearanceAfterRestartAtMinimumSize() throws Exception {
+        onEdt(() -> {
+            frame.setSize(960, 640);
+            component("openSettings", AbstractButton.class).doClick(0);
+            component("settings.theme", AbstractButton.class).doClick(0);
+            component("fontSize", JComboBox.class).setSelectedItem(18);
+            assertThat(component("page.SETTINGS", JPanel.class).isShowing()).isTrue();
+        });
+        disposeFrame();
+        showFrame();
+        onEdt(() -> {
+            assertThat(com.formdev.flatlaf.FlatLaf.isLafDark()).isFalse();
+            assertThat(component("fontSize", JComboBox.class).getSelectedItem()).isEqualTo(18);
+            assertThat(component("searchField", JTextField.class).getFont().getSize()).isEqualTo(18);
+        });
     }
 
     @Test
@@ -74,6 +96,26 @@ class MainFrameIT {
                 }
             });
         }
+    }
+
+    @Test
+    void dashboardCardsAndKeyboardShortcutsNavigateWithoutHoverShift() throws Exception {
+        onEdt(() -> {
+            for (Page page : new Page[]{Page.COURSES, Page.PRACTICE, Page.QUIZZES, Page.PROGRESS}) {
+                AbstractButton card = component("dashboard." + page.name(), AbstractButton.class);
+                var bounds = card.getBounds();
+                card.getModel().setRollover(true);
+                frame.validate();
+                assertThat(card.getBounds()).isEqualTo(bounds);
+                card.doClick(0);
+                assertThat(component("page." + page.name(), JPanel.class).isShowing()).isTrue();
+                var shortcut = javax.swing.KeyStroke.getKeyStroke("alt 1");
+                var action = frame.getRootPane().getActionForKeyStroke(shortcut);
+                assertThat(action).isNotNull();
+                action.actionPerformed(new java.awt.event.ActionEvent(frame, 0, "alt 1"));
+                assertThat(component("page.DASHBOARD", JPanel.class).isShowing()).isTrue();
+            }
+        });
     }
 
     @Test
