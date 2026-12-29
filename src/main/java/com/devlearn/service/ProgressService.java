@@ -1,0 +1,121 @@
+package com.devlearn.service;
+
+import com.devlearn.model.QuizAttempt;
+import com.devlearn.model.UserProgress;
+import com.devlearn.repository.ProgressRepository;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
+
+public final class ProgressService implements AutoCloseable {
+    private final ProgressRepository repository;
+    private final ExecutorService writer = Executors.newSingleThreadExecutor();
+    private volatile UserProgress progress;
+    private volatile String warning = "";
+    private volatile Consumer<String> listener = message -> {};
+
+    public ProgressService(ProgressRepository repository) {
+        this.repository = Objects.requireNonNull(repository);
+        try {
+            progress = repository.load();
+            if (repository.recoveredFromBackup()) {
+                warning = "Progress recovered from backup.";
+            }
+        } catch (IOException | SecurityException failure) {
+            progress = UserProgress.empty();
+            warning = "Could not load saved progress.";
+        }
+    }
+
+    public UserProgress current() {
+        return progress;
+    }
+
+    public String warning() {
+        return warning;
+    }
+
+    public void setWarningListener(Consumer<String> listener) {
+        this.listener = Objects.requireNonNull(listener);
+    }
+
+    public synchronized void visit(String lessonId) {
+        var recent = new ArrayList<>(progress.recent());
+        recent.remove(lessonId);
+        recent.addFirst(lessonId);
+        update(new UserProgress(progress.lessons(), progress.exercises(), progress.attempts(), recent));
+    }
+
+    public synchronized void completeLesson(String lessonId) {
+        var lessons = new HashSet<>(progress.lessons());
+        lessons.add(lessonId);
+        update(new UserProgress(lessons, progress.exercises(), progress.attempts(), progress.recent()));
+    }
+
+    public synchronized void completeExercise(String exerciseId) {
+        var exercises = new HashSet<>(progress.exercises());
+        exercises.add(exerciseId);
+        update(new UserProgress(progress.lessons(), exercises, progress.attempts(), progress.recent()));
+    }
+
+    public synchronized void record(QuizAttempt attempt) {
+        Objects.requireNonNull(attempt);
+        var attempts = new ArrayList<>(progress.attempts());
+        if (attempts.stream().noneMatch(existing -> existing.id().equals(attempt.id()))) {
+            attempts.add(attempt);
+        }
+        update(new UserProgress(progress.lessons(), progress.exercises(), attempts, progress.recent()));
+    }
+
+    private void update(UserProgress next) {
+        if (!next.equals(progress) || !warning.isEmpty()) {
+            enqueue(next, false);
+        }
+    }
+
+    public synchronized void reset() {
+        enqueue(UserProgress.empty(), true);
+    }
+
+    private void enqueue(UserProgress next, boolean reset) {
+        if (writer.isShutdown()) {
+            throw new IllegalStateException("Progress service closed");
+        }
+        progress = next;
+        writer.execute(() -> {
+            String message = "";
+            try {
+                if (reset) {
+                    repository.reset();
+                } else {
+                    repository.save(next);
+                }
+            } catch (IOException | SecurityException failure) {
+                message = "Could not save progress. Changes may be lost on exit.";
+            }
+            if (!warning.equals(message)) {
+                warning = message;
+                listener.accept(message);
+            }
+        });
+    }
+
+    public static int percent(int completed, int total) {
+        return total <= 0 ? 0 : (int) Math.round(100.0 * Math.clamp(completed, 0, total) / total);
+    }
+
+    @Override
+    public synchronized void close() {
+        writer.shutdown();
+    }
+
+    public boolean awaitShutdown(long timeout, TimeUnit unit) throws InterruptedException {
+        return writer.awaitTermination(timeout, unit);
+    }
+}
