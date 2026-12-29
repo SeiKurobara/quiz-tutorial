@@ -1,7 +1,38 @@
 # DevLearn
 
 DevLearn is an offline-first desktop learning platform for Linux CLI, Docker,
-and Git. The planned application uses Java 21, Swing, FlatLaf, and Maven.
+and Git. The application shell uses Java 21, Swing, FlatLaf, and Maven.
+
+## Build and run
+
+Install a JDK 21 or newer. The included Maven Wrapper downloads Maven and
+dependencies on first use. From the repository root on Windows:
+
+```powershell
+.\mvnw.cmd clean verify
+java -jar target/devlearn.jar
+```
+
+On Linux or macOS use `./mvnw clean verify`. The packaged JAR includes
+FlatLaf and runs offline with Java 21+ and a graphical desktop.
+
+Use the sidebar or press Ctrl+K (Cmd+K on macOS) to search pages, then
+Enter to open the first match. Switch themes in Settings or the top bar.
+The foundation includes navigation and appearance controls. Courses,
+simulated practice, quizzes and saved learning history are planned next.
+
+## Architecture and verification
+
+`Application` starts on the Swing event dispatch thread. `ApplicationContext`
+wires the window to a UI-independent `NavigationController`. `MainFrame`
+uses `CardLayout` to keep one view per page. Future learning services will
+consume repository interfaces backed by local JSON.
+
+`./mvnw test` runs headless unit tests. `verify` also packages the executable
+and runs Swing integration tests with Failsafe. Swing tests skip in headless
+environments; CI provides a display via Xvfb. Reports are in
+`target/surefire-reports`, `target/failsafe-reports`, and
+`target/site/jacoco/index.html`.
 
 ## Development workflow
 
