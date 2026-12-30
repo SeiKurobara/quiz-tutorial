@@ -6,7 +6,9 @@ public enum Page {
     PRACTICE("Practice"),
     QUIZZES("Quizzes"),
     PROGRESS("Progress"),
-    SETTINGS("Settings");
+    SETTINGS("Settings"),
+    REFERENCE("Reference"),
+    MASTERY("Mastery");
 
     private final String title;
 

@@ -33,6 +33,10 @@ public final class QuizService {
     }
 
     public QuizEvaluator.Result evaluate(String courseId, Map<String, List<String>> responses) {
-        return QuizEvaluator.evaluate(quiz(courseId), responses);
+        return evaluate(quiz(courseId), responses);
+    }
+
+    public QuizEvaluator.Result evaluate(Quiz quiz, Map<String, List<String>> responses) {
+        return QuizEvaluator.evaluate(quiz, responses);
     }
 }

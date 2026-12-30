@@ -148,7 +148,7 @@ public final class DashboardPanel extends JPanel {
         hints.add(label("Switch pages", fontSize - 1, false));
         hints.add(key("Alt+1"));
         hints.add(label("to", fontSize - 1, false));
-        hints.add(key("Alt+6"));
+        hints.add(key("Alt+8"));
         return hints;
     }
 

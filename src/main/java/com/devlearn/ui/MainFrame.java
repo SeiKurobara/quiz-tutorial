@@ -32,6 +32,8 @@ public final class MainFrame extends JFrame {
     private final PracticePanel practice;
     private final QuizzesPanel quizzes;
     private final JPanel progressView = panel(new BorderLayout());
+    private final JPanel mastery = panel(new BorderLayout());
+    private final java.util.Map<String, java.util.List<String>> labIds;
     private final JLabel warning = new JLabel();
     private final JPanel dashboard = panel(new BorderLayout());
     private final JPanel rail = new JPanel(new BorderLayout(0, 38));
@@ -53,13 +55,21 @@ public final class MainFrame extends JFrame {
         this.context = context;
         this.settings = context.settings();
         fontSize = settings.initial().fontSize();
+        labIds = new java.util.LinkedHashMap<>();
+        if (context.practice() != null) {
+            for (var lab : context.practice().exercises()) {
+                labIds.computeIfAbsent(lab.lessonId(), key -> new java.util.ArrayList<>()).add(lab.id());
+            }
+        }
         quizzes = context.quizzes() == null ? null :
-                new QuizzesPanel(context.quizzes(), context.progress(), this::refreshSummary, fontSize);
+                new QuizzesPanel(context.quizzes(), context.progress(), this::refreshSummary, fontSize,
+                        context.curriculum().reviews());
         practice = context.practice() == null ? null :
                 new PracticePanel(context.practice(), context.progress(), this::refreshSummary, fontSize);
         courses = context.courses().isEmpty() ? null :
                 new CoursesPanel(context.courses(), context.progress(), this::startExercise,
-                        this::startQuiz, this::refreshSummary, fontSize);
+                        this::startQuiz, this::refreshSummary, fontSize, context.curriculum().reference(), labIds,
+                        this::reviewTopic);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override public void windowClosed(WindowEvent event) {
@@ -89,6 +99,8 @@ public final class MainFrame extends JFrame {
                 case QUIZZES -> quizzes == null ? unavailable(page) : quizzes;
                 case PROGRESS -> progressView;
                 case SETTINGS -> settings();
+                case REFERENCE -> new ReferencePanel(context.curriculum(), this::openLesson);
+                case MASTERY -> mastery;
             };
             view.setName("page." + page.name());
             pages.add(view, page.name());
@@ -99,6 +111,14 @@ public final class MainFrame extends JFrame {
         });
         updateTheme();
         showPage(controller.current());
+        if (!context.courses().isEmpty() && context.curriculum().reference().isEmpty()) {
+            showWarning("Topic packs unavailable. Only the original lessons are installed.");
+        }
+    }
+
+    private void reviewTopic(String lessonId) {
+        if (quizzes != null) quizzes.openReview(lessonId);
+        controller.navigate(QUIZZES);
     }
 
     private void showWarning(String message) {
@@ -137,7 +157,10 @@ public final class MainFrame extends JFrame {
     }
 
     private void refreshSummary() {
-        var summary = new LearningSummary(context.courses(), context.progress().current());
+        var summary = new LearningSummary(context.courses(), context.progress().current(),
+                labIds.values().stream().flatMap(java.util.List::stream).collect(java.util.stream.Collectors.toSet()));
+        mastery.removeAll();
+        mastery.add(new MasteryPanel(context.courses(), summary.progress(), labIds, this::openLesson, fontSize));
         dashboard.removeAll();
         dashboard.add(new DashboardPanel(controller, fontSize, summary, this::openLesson, this::openCourse));
         progressView.removeAll();
@@ -147,6 +170,7 @@ public final class MainFrame extends JFrame {
     }
 
     private void showPage(Page page) {
+        if (page == COURSES && courses != null) courses.refresh();
         title.setText(page.title());
         setTitle(page.title() + " · DevLearn");
         navigation.forEach((key, button) -> {
@@ -180,7 +204,7 @@ public final class MainFrame extends JFrame {
             button.setIcon(new Glyph(page.name(), 20));
             button.setIconTextGap(13);
             button.setHorizontalAlignment(SwingConstants.LEFT);
-            button.setPreferredSize(new Dimension(176, 46));
+            button.setPreferredSize(new Dimension(176, 42));
             navigation.put(page, button);
             if (page == SETTINGS) rail.add(button, BorderLayout.SOUTH);
             else links.add(button);
@@ -244,12 +268,18 @@ public final class MainFrame extends JFrame {
                     });
                     results.add(item);
                 }
+                context.curriculum().reference().values().stream()
+                        .filter(t -> t.name().equalsIgnoreCase(query))
+                        .forEach(t -> addResult(t.title(), () -> openLesson(t.id())));
                 for (var course : context.courses()) {
                     if (course.title().toLowerCase(Locale.ROOT).contains(query)) {
                         addResult(course.title(), () -> openCourse(course.id()));
                     }
                     for (var lesson : course.lessons()) {
+                        var topic = context.curriculum().reference().get(lesson.id());
+                        if (topic != null && topic.name().equalsIgnoreCase(query)) continue;
                         if (lesson.title().toLowerCase(Locale.ROOT).contains(query)
+                                || (topic != null && topic.name().toLowerCase(Locale.ROOT).contains(query))
                                 || lesson.examples().stream().anyMatch(example ->
                                 example.command().toLowerCase(Locale.ROOT).contains(query))) {
                             addResult(lesson.title(), () -> openLesson(lesson.id()));
@@ -327,7 +357,7 @@ public final class MainFrame extends JFrame {
         about.setBorder(new EmptyBorder(24, 24, 24, 24));
         about.add(label("DevLearn", 18, true));
         about.add(new JLabel("Offline desktop edition  ·  Java " + Runtime.version().feature()));
-        about.add(new JLabel("Alt+1 to Alt+6: switch pages   ·   Ctrl/Cmd+K: search"));
+        about.add(new JLabel("Alt+1 to Alt+8: switch pages   ·   Ctrl/Cmd+K: search"));
         content.add(about);
         var reset = new JButton("Reset learning progress…");
         reset.setName("resetProgress");

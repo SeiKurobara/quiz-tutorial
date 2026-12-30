@@ -20,6 +20,7 @@ import java.util.function.Supplier;
 
 public final class QuizzesPanel extends JPanel {
     private final QuizService service;
+    private final Map<String, Quiz> reviews;
     private final ProgressService progress;
     private final Runnable changed;
     private int fontSize;
@@ -31,7 +32,13 @@ public final class QuizzesPanel extends JPanel {
     private QuizEvaluator.Result result;
 
     public QuizzesPanel(QuizService service, ProgressService progress, Runnable changed, int fontSize) {
+        this(service, progress, changed, fontSize, Map.of());
+    }
+
+    public QuizzesPanel(QuizService service, ProgressService progress, Runnable changed, int fontSize,
+                        Map<String, Quiz> reviews) {
         super(new BorderLayout(0, 12));
+        this.reviews = reviews;
         this.service = service;
         this.progress = progress;
         this.changed = changed;
@@ -54,11 +61,31 @@ public final class QuizzesPanel extends JPanel {
                     BorderLayout.EAST);
             choices.add(card);
         }
-        display(heading("Choose a quiz", "title"), choices, null, null);
+        if (!reviews.isEmpty()) {
+            var selector = new JComboBox<String>();
+            selector.setName("quiz.topics");
+            selector.getAccessibleContext().setAccessibleName("Topic quizzes");
+            reviews.values().forEach(q -> selector.addItem(q.courseId() + " · " + q.title()));
+            var keys = List.copyOf(reviews.keySet());
+            var topic = card();
+            topic.add(selector);
+            topic.add(button("topic", "Start topic quiz", () -> openReview(keys.get(selector.getSelectedIndex()))),
+                    BorderLayout.EAST);
+            choices.add(topic);
+        }
+        display(heading("Foundations & topic quizzes", "title"), choices, null, null);
     }
 
     public void openQuiz(String courseId) {
-        quiz = service.quiz(courseId);
+        start(service.quiz(courseId));
+    }
+
+    public void openReview(String lessonId) {
+        start(reviews.get(lessonId));
+    }
+
+    private void start(Quiz selected) {
+        quiz = selected;
         responses.clear();
         result = null;
         showQuestion(0);
@@ -81,7 +108,7 @@ public final class QuizzesPanel extends JPanel {
             case MULTIPLE_CHOICE -> "Choose one";
             case TRUE_FALSE -> "True or false";
             case MULTIPLE_SELECT -> "Select all that apply";
-            case COMMAND -> "Type the command";
+            case COMMAND -> "Match the example syntax";
             case FILL_IN_THE_BLANK -> "Fill in the blank";
         };
         card.add(new JLabel((reviewing ? "Review " : "Question ") + (index + 1) + " of " + count
@@ -99,7 +126,7 @@ public final class QuizzesPanel extends JPanel {
             save = () -> {};
             card.add(review(result.reviews().get(index)), BorderLayout.SOUTH);
             if (!last) actions.add(next);
-            JButton retry = button("retry", "Retry", () -> openQuiz(quiz.courseId()));
+            JButton retry = button("retry", "Retry", () -> start(quiz));
             actions.add(retry);
             focus = last ? retry : next;
         } else {
@@ -157,8 +184,10 @@ public final class QuizzesPanel extends JPanel {
 
     private void submit() {
         if (result != null) return;
-        result = service.evaluate(quiz.courseId(), responses);
-        progress.record(new QuizAttempt(UUID.randomUUID().toString(), quiz.courseId(), result.correct(),
+        result = service.evaluate(quiz, responses);
+        String assessment = reviews.entrySet().stream().filter(e -> e.getValue() == quiz)
+                .map(e -> "topic:" + e.getKey()).findFirst().orElse(quiz.courseId());
+        progress.record(new QuizAttempt(UUID.randomUUID().toString(), assessment, result.correct(),
                 result.total(), System.currentTimeMillis()));
         changed.run();
         showResults();
@@ -191,7 +220,7 @@ public final class QuizzesPanel extends JPanel {
         var actions = row(new FlowLayout(FlowLayout.RIGHT));
         var review = button("review", "Review answers", () -> showQuestion(0));
         actions.add(review);
-        actions.add(button("retry", "Retry", () -> openQuiz(quiz.courseId())));
+        actions.add(button("retry", "Retry", () -> start(quiz)));
         display(header, panel, actions, review);
     }
 

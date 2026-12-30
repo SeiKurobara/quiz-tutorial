@@ -14,11 +14,13 @@ public final class PracticePanel extends JPanel {
     private final ProgressService progress;
     private final Runnable changed;
     private final JComboBox<Exercise> selector;
-    private final JTextArea goal = new JTextArea(2, 20);
+    private final JTextArea goal = new JTextArea(3, 20);
     private final JLabel status = new JLabel();
     private final JTextArea output = new JTextArea(6, 25);
     private final JTextField input = new JTextField(16);
     private PracticeSession session;
+    private int hints;
+    private int step;
 
     public PracticePanel(PracticeService service, ProgressService progress, Runnable changed, int fontSize) {
         super(new BorderLayout());
@@ -58,7 +60,10 @@ public final class PracticePanel extends JPanel {
         input.addActionListener(e -> run());
         var actions = new JPanel(new GridLayout(1, 3, 6, 0));
         actions.add(button("Run", this::run));
-        actions.add(button("Hint", () -> append("\nHint: " + selected().hint() + "\n" + session.prompt())));
+        actions.add(button("Hint", () -> {
+            String hint = hints++ == 0 ? selected().hint() : "Try: " + selected().answers().get(step);
+            append("\nHint: " + hint + "\n" + session.prompt());
+        }));
         actions.add(button("Reset", this::reset));
         var bottom = new JPanel(new BorderLayout(8, 0));
         bottom.add(new JLabel("$"), BorderLayout.WEST);
@@ -100,10 +105,17 @@ public final class PracticePanel extends JPanel {
 
     public void reset() {
         session = service.start(selected().id());
+        step = hints = 0;
         goal.setText(selected().goal());
         status.setText(progress.current().exercises().contains(selected().id()) ? "Completed" : "Ready");
         input.setText("");
-        output.setText("Simulated terminal  ·  Local practice only\n");
+        output.setText(switch (selected().engine()) {
+            case "challenge" -> "Recall challenge  ·  Match the lesson example. Input is never executed.\n";
+            case "project" -> "Scripted project  ·  One command per step. Hint twice for syntax.\n";
+            default -> "Simulated terminal  ·  Local practice only\n";
+        });
+        output.setLineWrap(true);
+        output.setWrapStyleWord(true);
         append(session.prompt());
     }
 
@@ -112,6 +124,10 @@ public final class PracticePanel extends JPanel {
         input.setText("");
         output.append(command + "\n");
         var result = session.run(command);
+        if (selected().engine().equals("project") && !result.error() && !result.solved()) {
+            step++;
+            hints = 0;
+        }
         if (!result.output().isEmpty()) output.append((result.error() ? "Error: " : "") + result.output() + "\n");
         if (result.solved()) {
             progress.completeExercise(selected().id());

@@ -87,7 +87,8 @@ class MainFrameIT {
             component("fontSize", JComboBox.class).setSelectedItem(18);
         });
         for (String step : new String[]{"nav.DASHBOARD", "nav.COURSES", "course.git", "lesson.git-2",
-                "lesson.practice", "nav.QUIZZES", "quiz.start.docker", "nav.PROGRESS", "nav.SETTINGS"}) {
+                "lesson.practice", "nav.QUIZZES", "quiz.start.docker", "nav.PROGRESS", "nav.SETTINGS",
+                "nav.REFERENCE", "nav.MASTERY"}) {
             onEdt(() -> click(step));
             var image = new BufferedImage(960, 640, BufferedImage.TYPE_INT_RGB);
             onEdt(() -> {
@@ -113,6 +114,50 @@ class MainFrameIT {
             Path path = Files.createDirectories(Path.of("target/screenshots"));
             ImageIO.write(image, "png", path.resolve(step + ".png").toFile());
         }
+    }
+
+    @Test
+    void referenceToTransferProjectAndTopicReview() throws Exception {
+        onEdt(() -> {
+            click("nav.REFERENCE");
+            var filter = component("reference.search", JTextField.class);
+            filter.setText("no-such-topic");
+            assertThat(component("reference.matches", javax.swing.JList.class).getModel().getSize()).isZero();
+            filter.setText("uniq");
+            click("reference.open");
+            assertThat(context.progress().current().recent().getFirst()).isEqualTo("linux-uniq");
+            click("lesson.practice.2");
+            var input = component("practice.input", JTextField.class);
+            input.setText("sort stock | uniq -d");
+            input.postActionEvent();
+            assertThat(context.progress().current().exercises()).isEmpty();
+            input.setText("sort stock | uniq -D");
+            input.postActionEvent();
+            click("nav.COURSES");
+            click("lesson.practice.3");
+            for (String command : new String[]{"sort stock", "sort stock | uniq -d", "sort stock | uniq -D"}) {
+                input.setText(command);
+                input.postActionEvent();
+            }
+            click("nav.COURSES");
+            click("lesson.review");
+            for (String answer : new String[]{"-c", "sort stock | uniq -d", "sort stock | uniq -D"}) {
+                component("quiz.answer", JTextField.class).setText(answer);
+                click(answer.endsWith("-D") ? "quiz.submit" : "quiz.next");
+            }
+            assertThat(component("quiz.score", javax.swing.JLabel.class).getText()).contains("100%");
+            click("quiz.retry");
+            assertThat(component("quiz.answer", JTextField.class).getText()).isEmpty();
+            click("nav.MASTERY");
+            assertThat(component("mastery.xp", javax.swing.JLabel.class).getText()).startsWith("40 XP");
+            component("mastery.tabs", javax.swing.JTabbedPane.class).setSelectedIndex(1);
+            click("mastery.reveal");
+            click("mastery.again");
+        });
+        disposeFrame();
+        showFrame();
+        assertThat(context.progress().current().exercises()).containsExactlyInAnyOrder("linux-uniq-lab-2", "project-stock");
+        assertThat(context.progress().current().attempts().getFirst().courseId()).isEqualTo("topic:linux-uniq");
     }
 
     @Test

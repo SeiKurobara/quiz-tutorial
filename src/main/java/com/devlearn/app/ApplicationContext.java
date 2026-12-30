@@ -5,6 +5,7 @@ import com.devlearn.ui.MainFrame;
 import com.devlearn.config.ThemeConfig;
 import com.devlearn.service.SettingsService;
 import com.devlearn.model.Course;
+import com.devlearn.curriculum.Curriculum;
 import com.devlearn.practice.PracticeService;
 import com.devlearn.repository.local.JsonCourseRepository;
 import com.devlearn.repository.local.JsonProgressRepository;
@@ -17,16 +18,21 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 
-public record ApplicationContext(SettingsService settings, ProgressService progress, List<Course> courses,
+public record ApplicationContext(SettingsService settings, ProgressService progress, Curriculum curriculum,
                                  QuizService quizzes, PracticeService practice) {
+    public List<Course> courses() {
+        return curriculum.courses();
+    }
     /** Read bundled resources and the local profile before scheduling Swing work. */
     public static ApplicationContext load(Path directory) {
         var settings = new SettingsService(new JsonSettingsRepository(directory.resolve("settings.json")));
         var progress = new ProgressService(new JsonProgressRepository(directory.resolve("progress.json")));
-        return new ApplicationContext(settings, progress,
-                loadContent(() -> new CourseService(new JsonCourseRepository()).courses(), List.of()),
+        var base = loadContent(() -> new CourseService(new JsonCourseRepository()).courses(), List.<Course>of());
+        var curriculum = loadContent(() -> Curriculum.load(base),
+                new Curriculum(base, java.util.Map.of(), List.of(), java.util.Map.of()));
+        return new ApplicationContext(settings, progress, curriculum,
                 loadContent(() -> new QuizService(new JsonQuizRepository()), null),
-                loadContent(PracticeService::new, null));
+                loadContent(() -> new PracticeService(curriculum.exercises()), null));
     }
 
     @FunctionalInterface

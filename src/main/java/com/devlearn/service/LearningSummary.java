@@ -10,7 +10,11 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 /** Only count progress for lessons still included in the installed catalog. */
-public record LearningSummary(List<Course> courses, UserProgress progress) {
+public record LearningSummary(List<Course> courses, UserProgress progress, java.util.Set<String> exerciseIds) {
+    public LearningSummary(List<Course> courses, UserProgress progress) {
+        this(courses, progress, courses.stream().flatMap(c -> c.lessons().stream())
+                .map(Lesson::id).collect(java.util.stream.Collectors.toSet()));
+    }
     public List<Lesson> lessons() {
         return courses.stream().flatMap(course -> course.lessons().stream()).toList();
     }
@@ -24,7 +28,7 @@ public record LearningSummary(List<Course> courses, UserProgress progress) {
     }
 
     public int exercises() {
-        return (int) lessons().stream().filter(l -> progress.exercises().contains(l.id())).count();
+        return (int) exerciseIds.stream().filter(progress.exercises()::contains).count();
     }
 
     public String quizAverage() {

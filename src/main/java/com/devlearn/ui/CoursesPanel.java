@@ -1,6 +1,8 @@
 package com.devlearn.ui;
 
 import com.devlearn.model.Course;
+import com.devlearn.curriculum.Topic;
+import java.util.Map;
 import com.devlearn.model.CourseModule;
 import com.devlearn.model.Example;
 import com.devlearn.model.Lesson;
@@ -23,6 +25,9 @@ public final class CoursesPanel extends JPanel {
     private final Consumer<String> practice;
     private final Consumer<String> quiz;
     private final Runnable changed;
+    private final Map<String, Topic> topics;
+    private final Map<String, List<String>> labIds;
+    private final Consumer<String> review;
     private int fontSize;
     private final ReadingPage page = new ReadingPage();
     private final JScrollPane scroll = new JScrollPane(page,
@@ -32,13 +37,17 @@ public final class CoursesPanel extends JPanel {
     private boolean revealed;
 
     public CoursesPanel(List<Course> courses, ProgressService progress, Consumer<String> practice,
-                        Consumer<String> quiz, Runnable changed, int fontSize) {
+                        Consumer<String> quiz, Runnable changed, int fontSize, Map<String, Topic> topics,
+                        Map<String, List<String>> labIds, Consumer<String> review) {
         super(new BorderLayout());
         this.courses = List.copyOf(courses);
         this.progress = progress;
         this.practice = practice;
         this.quiz = quiz;
         this.changed = changed;
+        this.topics = topics;
+        this.labIds = labIds;
+        this.review = review;
         this.fontSize = fontSize;
         scroll.setName("courses.scroll");
         scroll.setBorder(null);
@@ -166,6 +175,12 @@ public final class CoursesPanel extends JPanel {
         intro.add(accent("Objective"));
         intro.add(body(lesson.objective()));
         intro.add(body(lesson.explanation()));
+        var topic = topics.get(lesson.id());
+        if (topic != null) {
+            intro.add(accent(topic.name()));
+            if (!topic.meaning().equals(lesson.objective())) intro.add(body(topic.meaning()));
+            intro.add(body(topic.story()));
+        }
         page.add(intro);
         int number = 0;
         for (Example example : lesson.examples()) {
@@ -188,7 +203,15 @@ public final class CoursesPanel extends JPanel {
         JPanel exercise = card();
         exercise.add(accent("Try it yourself"));
         exercise.add(body(lesson.practice()));
-        exercise.add(primary("lesson.practice", "Open practice", () -> practice.accept(lesson.id())));
+        int labNumber = 0;
+        for (String id : labIds.getOrDefault(lesson.id(), List.of())) {
+            String label = ++labNumber == 1 ? "Open practice" : "Exercise " + labNumber;
+            if (id.startsWith("project-")) label = "Start project";
+            if (progress.current().exercises().contains(id)) label += "   ✓";
+            exercise.add(primary(labNumber == 1 ? "lesson.practice" : "lesson.practice." + labNumber,
+                    label, () -> practice.accept(id)));
+        }
+        if (labNumber == 0) exercise.add(body("No interactive lab installed. Try the self-check below."));
         page.add(exercise);
 
         JPanel check = card();
@@ -208,6 +231,7 @@ public final class CoursesPanel extends JPanel {
         });
         check.add(reveal);
         check.add(answer);
+        if (topic != null) check.add(button("lesson.review", "Take topic quiz", () -> review.accept(lesson.id())));
         page.add(check);
 
         JButton mark = primary("lesson.complete", complete ? "✓ Completed" : "Mark complete", () -> {
