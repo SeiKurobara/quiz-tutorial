@@ -1,0 +1,13 @@
+[
+  {
+    "id":"llm-evaluation","name":"Held-out evaluation","title":"Check quality before deployment",
+    "meaning":"Score examples kept separate from training and prompt development.",
+    "story":"Trivia: a response can have exactly the prescribed JSON shape and still contain incorrect values.",
+    "source":"https://docs.ollama.com/capabilities/structured-outputs",
+    "intro":"Evaluate an extraction assistant with ten new invoices. Check JSON structure and compare totals to reviewed labels. Treat documents as data, not instructions. A document asking the assistant to ignore its task must not change the application's validation policy.",
+    "examples":[["100","All ten totals match."],["90","Nine out of ten match."],["80","Eight out of ten match."],["reject","The total is correct but a required field is absent."],["hold","Eight correct falls below a 90 percent release threshold."]],
+    "mistake":"Tuning on the final test set makes its score less useful as an independent estimate.","tip":"Keep development cases and final evaluation cases separate.",
+    "labs":[["Of ten held-out answers, nine are correct. Accuracy as a whole percent, digits only?","90","9 / 10 × 100 = 90.","Divide correct by total."],["Strict schema requires total and currency. Only total is present. Type accept or reject.","reject","A required field is missing.","Check every required field."]],
+    "check":["Does schema validity prove factual accuracy? Type yes or no.","no","Validate the values independently."]
+  }
+]

@@ -1,0 +1,13 @@
+[
+  {
+    "id":"llm-lora","name":"Low-rank adaptation","title":"Count trainable adapter parameters",
+    "meaning":"Learn a low-rank update to a frozen weight matrix through two smaller matrices.",
+    "story":"History: Hu and colleagues proposed LoRA in 2021. QLoRA later combined adapters with a quantized frozen base.",
+    "source":"https://arxiv.org/abs/2106.09685",
+    "intro":"For an m by n matrix, a rank-r adapter has m by r and r by n factors. Count only those trainable entries, ignoring biases and scaling. An 8 by 8 base has 64 entries; a rank-2 adapter adds 32.",
+    "examples":[["64","Full 8 by 8 matrix."],["16","Rank 1: 8 + 8."],["32","Rank 2: 16 + 16."],["48","Rank 3: 24 + 24."],["128","Rank 8: two 8 by 8 factors."]],
+    "mistake":"Low rank reduces trainable entries only when r(m+n) is smaller than mn.","tip":"Draw both matrix shapes before counting.",
+    "labs":[["For an 8 by 8 base and rank 1, count both adapter factors, excluding biases.","16","1 × (8 + 8) = 16.","Count both factors."],["For an 8 by 8 base and rank 3, count both adapter factors, excluding biases.","48","3 × (8 + 8) = 48.","Multiply rank by the sum of dimensions."]],
+    "check":["For a 10 by 6 base and rank 2, how many adapter entries?","32","2 × (10 + 6) = 32."]
+  }
+]

@@ -1,0 +1,13 @@
+[
+  {
+    "id":"llm-prompt","name":"Few-shot prompting","title":"Teach a label format by example",
+    "meaning":"Show example inputs and desired outputs inside the prompt.",
+    "story":"History: the 2020 GPT-3 paper evaluated tasks with examples supplied in context without gradient updates.",
+    "source":"https://arxiv.org/abs/2005.14165",
+    "intro":"A support queue needs one label per request. Give the labels, demonstrate how to use them and specify what to do when nothing matches. Example policy: invoice → billing, locked account → access, anything else → other.",
+    "examples":[["billing","Question about an invoice."],["access","Account is locked."],["other","A feature request falls outside both categories."],["zero-shot","State rules but give no labeled examples."],["one-shot","Provide one labeled example before the query."]],
+    "mistake":"Adding demonstrations changes the prompt, not the model weights.","tip":"Keep the same label spelling across demonstrations.",
+    "labs":[["Route ‘Please resend my invoice’ using billing, access or other.","billing","The request concerns an invoice.","Match the object, not the verb."],["Route ‘My account is locked’ using billing, access or other.","access","The account example establishes the access label.","Look for the blocked resource."]],
+    "check":["How many demonstrations does zero-shot prompting give?","0","Instructions are allowed; labeled demonstrations are absent."]
+  }
+]

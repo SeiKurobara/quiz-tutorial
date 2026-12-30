@@ -1,0 +1,13 @@
+[
+  {
+    "id":"llm-sampling","name":"Nucleus sampling","title":"Control the candidate pool",
+    "meaning":"Keep the smallest ranked prefix whose probability reaches a chosen threshold.",
+    "story":"Trivia: top-k fixes a count; top-p uses cumulative probability.",
+    "source":"https://huggingface.co/docs/transformers/main_classes/text_generation",
+    "intro":"Imagine four ranked candidates with probabilities 0.50, 0.30, 0.15 and 0.05. Their cumulative masses are 0.50, 0.80, 0.95 and 1.00. After filtering, normalize again. In our lab lower positive temperatures sharpen unequal scores; zero selects greedily.",
+    "examples":[["1","At p=0.4 the first word already covers the threshold."],["2","At p=0.8 the first two suffice."],["3","At p=0.9 keep three."],["4","At p=1 all four positive entries survive."],["0.625","After keeping two, the leader has probability 0.5/0.8."]],
+    "mistake":"Top-p of 0.9 does not mean keep 90 percent of vocabulary entries.","tip":"Sum largest to smallest until reaching the threshold.",
+    "labs":[["Masses .50, .30, .15, .05. How many survive top-p .75?","2","The first two cover .80.","One covers only .50."],["Masses .50, .30, .15, .05. How many survive top-p .92?","3","The third brings coverage to .95.","Stop at the first sufficient prefix."]],
+    "check":["Which filter sets a fixed candidate count: top-k or top-p?","top-k","K is the count in this teaching sampler."]
+  }
+]

@@ -1,0 +1,13 @@
+[
+  {
+    "id":"llm-memory","name":"Weight quantization","title":"Estimate memory before loading",
+    "meaning":"Represent weights using fewer bits to reduce their storage cost.",
+    "story":"Trivia: some methods retain selected operations at a higher precision than the stored weights.",
+    "source":"https://huggingface.co/docs/transformers/quantization/overview",
+    "intro":"Use decimal GB, exactly one billion parameters per B, and eight bits per byte. Ideal packed weight GB = billions of parameters × bits / 8. Real footprints include scales, metadata, activations, runtime buffers and the key-value cache.",
+    "examples":[["28","14B at 16 bits needs 28 GB for weights."],["14","14B at 8 bits needs 14 GB."],["7","14B at 4 bits needs 7 GB."],["4","8B at 4 bits needs 4 GB."],["16","8B at 16 bits needs 16 GB."]],
+    "mistake":"A 7 GB weight estimate does not guarantee a fit in 7 GB VRAM.","tip":"Budget separately for context-dependent memory.",
+    "labs":[["14B weights at 4 bits each. Ideal decimal GB, digits only?","7","14 × 4 / 8 = 7.","Four bits is half a byte."],["8B weights at 16 bits each. Ideal decimal GB, digits only?","16","8 × 2 = 16.","Each weight uses two bytes."]],
+    "check":["At fixed precision, doubling the number of weights multiplies ideal storage by what factor?","2","Storage scales linearly with weight count."]
+  }
+]

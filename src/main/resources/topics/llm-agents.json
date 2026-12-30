@@ -1,0 +1,13 @@
+[
+  {
+    "id":"llm-tools","name":"Tool calling","title":"Separate a proposal from an action",
+    "meaning":"Let a model request a named operation with structured arguments for the application to evaluate.",
+    "story":"Trivia: a single model response can propose several calls.",
+    "source":"https://docs.ollama.com/capabilities/tool-calling",
+    "intro":"A coding assistant proposes a tool and arguments. The host checks permissions and schema, runs an allowed operation and sends its result back. In our mock registry only add accepts exactly two integers. All other requests are rejected.",
+    "examples":[["allow","add with [4,5] meets the mock policy."],["reject","add with a string violates the integer schema."],["9","The calculator result for [4,5]."],["host","The application enforces permissions."],["model","The generator proposes an operation."]],
+    "mistake":"Valid JSON does not authorize an operation.","tip":"Use a small explicit tool registry and bound the number of steps.",
+    "labs":[["Policy: only add with two integers. Decide allow or reject for add [2,3].","allow","Name and argument types match.","Count the operands."],["Policy: only add with two integers. Decide allow or reject for add [2].","reject","One argument is missing.","Check arity as well as types."]],
+    "check":["Who enforces tool permissions: host or model?","host","Application policy governs execution."]
+  }
+]

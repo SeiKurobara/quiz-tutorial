@@ -1,0 +1,13 @@
+[
+  {
+    "id":"llm-stream","name":"Streaming responses","title":"Choose a parser for generated text",
+    "meaning":"Read a sequence of response objects while generation is still in progress.",
+    "story":"Trivia: Ollama can deliver newline-delimited JSON rather than one large JSON array.",
+    "source":"https://docs.ollama.com/api/streaming",
+    "intro":"A Java client sends POST /api/generate. For stream=true, buffer complete lines, parse each JSON object and append response fragments. For stream=false, parse a single object. Keep blocking reads off the Swing event thread.",
+    "examples":[["true","Enable incremental output."],["false","Request one complete JSON object."],["response","The generated text field for this endpoint."],["done","The completion flag."],["NDJSON","Newline-delimited JSON objects."]],
+    "mistake":"Network reads can split a line or combine many lines.","tip":"Parse records at newline boundaries, not socket read boundaries.",
+    "labs":[["Which JSON boolean requests one non-streaming Ollama response?","false","Set stream to false.","Disable streaming."],["Name the completion flag in a generation record.","done","A true done flag marks completion.","Use its lowercase field name."]],
+    "check":["Give the uppercase abbreviation for newline-delimited JSON.","NDJSON","Each nonempty record is a JSON value on its own line."]
+  }
+]

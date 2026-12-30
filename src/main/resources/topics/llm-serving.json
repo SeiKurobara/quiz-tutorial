@@ -1,0 +1,13 @@
+[
+  {
+    "id":"llm-throughput","name":"Generation throughput","title":"Compare local inference speeds",
+    "meaning":"Measure generated tokens per second over the decoding interval.",
+    "story":"Trivia: Ollama reports generation time separately from prompt evaluation and loading time.",
+    "source":"https://docs.ollama.com/api/usage",
+    "intro":"Read eval_count and eval_duration. Convert nanoseconds to seconds by dividing by one billion. Divide output tokens by those seconds. Compare repeated runs on the same hardware and workload, and check output quality separately.",
+    "examples":[["20","60 tokens in 3 seconds."],["30","60 tokens in 2 seconds."],["15","60 tokens in 4 seconds."],["2","Two billion nanoseconds in seconds."],["undefined","A zero duration cannot be a divisor."]],
+    "mistake":"End-to-end latency includes more than decoding time.","tip":"Record warm and cold starts separately.",
+    "labs":[["eval_count 60, eval_duration 2000000000 ns. Tokens per second, digits only?","30","60 / 2 = 30.","Convert to seconds first."],["eval_count 45, eval_duration 3000000000 ns. Tokens per second, digits only?","15","45 / 3 = 15.","One billion nanoseconds is one second."]],
+    "check":["100 output tokens in 4 decoding seconds. What is the generation rate in tokens per second?","25","100 / 4 = 25."]
+  }
+]
