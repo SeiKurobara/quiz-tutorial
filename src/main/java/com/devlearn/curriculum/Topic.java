@@ -50,14 +50,34 @@ public record Topic(String id, String name, String title, String meaning, String
         return result;
     }
 
-    List<Question> questions() {
+    List<Question> questions(Lesson lesson) {
         var result = new ArrayList<Question>();
-        result.add(new Question(id + "-check", QuestionType.FILL_IN_THE_BLANK, check.get(0),
-                List.of(), List.of(check.get(1)), check.get(2)));
+        boolean binary = List.of("yes", "no").contains(check.get(1));
+        result.add(new Question(id + "-check", binary ? QuestionType.MULTIPLE_CHOICE : QuestionType.FILL_IN_THE_BLANK,
+                check.get(0), binary ? List.of("yes", "no") : List.of(), List.of(check.get(1)), check.get(2)));
         for (var lab : labs) {
-            result.add(new Question(id + "-recall-" + result.size(), QuestionType.COMMAND,
+            result.add(new Question(id + "-recall-" + result.size(),
+                    id.startsWith("llm-") ? QuestionType.FILL_IN_THE_BLANK : QuestionType.COMMAND,
                     lab.get(0), List.of(), List.of(lab.get(1)), lab.get(2) + " " + lab.get(3)));
         }
+        result.add(match(lesson, false));
         return result;
+    }
+
+    /** The clue and every alternative come from examples visible in the lesson viewer. */
+    Question match(Lesson lesson, boolean foundation) {
+        var samples = lesson.examples();
+        var unused = samples.stream().filter(e -> labs.stream().noneMatch(l -> l.get(1).equals(e.command()))).toList();
+        if (unused.size() < (foundation ? 2 : 1)) throw new IllegalArgumentException("Missing distinct example: " + id);
+        var target = foundation ? unused.getLast() : unused.getFirst();
+        var choices = new ArrayList<>(samples.stream().filter(e -> !e.equals(target))
+                .sorted(java.util.Comparator.comparing(e -> !unused.contains(e))).limit(2).toList());
+        choices.add(Math.floorMod(id.hashCode() + (foundation ? 1 : 0), choices.size() + 1), target);
+        var contrast = choices.stream().filter(e -> !e.equals(target))
+                .map(e -> e.command() + " — " + e.explanation()).collect(java.util.stream.Collectors.joining("\n"));
+        return new Question(id + (foundation ? "-foundation" : "-match"), QuestionType.MULTIPLE_CHOICE,
+                "Which example was paired with this explanation?\n" + target.explanation(),
+                choices.stream().map(Example::command).toList(), List.of(target.command()),
+                "Compare the other examples:\n" + contrast);
     }
 }

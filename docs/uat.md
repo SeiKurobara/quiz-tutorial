@@ -1,4 +1,4 @@
-# DevLearn 1.0.0-rc.4 acceptance walkthrough
+# DevLearn 1.0.0-rc.5 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
@@ -20,7 +20,10 @@ after downloading the artifact if testing offline.
 | Optional: choose Ollama experiment and Find local models. | A stopped service produces a readable error. With a compatible local model, Run locally displays ungraded text and the decode rate when available. |
 | Start Linux, reveal the quick check, copy `pwd` and open practice. | `pwd` reports a simulated project path. No real directory is accessed. |
 | Select Next challenge, solve `pwd -P`, use Back to Courses and mark complete. | The lesson and scroll position are retained. Next stays locked until the quiz passes. |
-| Try the topic quiz with a blank answer. Retry with `-L` and `pwd -P`. | Each correct answer shows feedback. Back to lesson now allows the second lesson. |
+| Before finishing practice, check Quizzes and the lesson quiz button. | The topic is unavailable until both the lesson and all linked exercises are complete. |
+| Submit a blank topic quiz. Review answers, check the `pwd -L` citation and choose Review lesson. Retry with `-L`, `pwd -P` and `pwd`. | Review returns to the source. Passing unlocks the second lesson. |
+| Clear the first two Linux checkpoints. Open Quizzes and start the first module assessment. | Only material from the cleared module appears. Scores are separate from topic and foundation progress. |
+| Finish all first LLM lesson exercises, including the decoder, and mark the lesson complete. | The last quiz item shows probability bars for `write java`. `code` has the highest probability. |
 | In Hidden files compare `ls`, `ls -a`, `ls -A`. | Only the last meets the goal. Hint helps; Reset restores lab state. |
 | Search for `git add README.md` before starting Git. | The first Git checkpoint opens with requirements. Linux progress is independent. |
 | Try the Docker practice selector before starting Docker. | Only exercises for its first lesson are available for Docker. |

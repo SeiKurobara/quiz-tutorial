@@ -85,8 +85,8 @@ public final class MainFrame extends JFrame {
                         this::startQuiz, this::refreshSummary, fontSize, context.curriculum().reference(), labIds,
                         this::reviewTopic, path);
         if (practice != null) practice.connect(this::returnToLesson, this::celebrate);
-        if (quizzes != null) quizzes.connect(id -> path.unlocked(id), id -> path.foundationReady(id),
-                this::celebrate, this::returnToLesson);
+        if (quizzes != null) quizzes.connect(id -> path.topicReady(id), id -> path.foundationReady(id),
+                id -> path.unlocked(id) && path.cleared(id), this::celebrate, this::returnToLesson);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override public void windowClosed(WindowEvent event) {

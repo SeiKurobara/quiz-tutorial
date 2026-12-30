@@ -1,0 +1,17 @@
+{
+  "linux-pwd":["linux-1:1","linux-2:3","linux-3:1"],
+  "linux-hidden":["linux-2:1","linux-2:2"],
+  "linux-cd":["linux-3:1"],
+  "linux-mkdir":["linux-4:1"],
+  "linux-list":["linux-2:1","linux-2:2"],
+  "git-status":["git-1:intro","git-1:1","git-3:2","git-4:5"],
+  "git-add":["git-2:intro","git-2:1"],
+  "git-diff":["git-3:1","git-3:intro"],
+  "git-commit":["git-4:1"],
+  "git-inspect":["git-1:1","git-3:1","git-2:1","git-4:1"],
+  "docker-version":["docker-1:1","docker-1:2","docker-3:2"],
+  "docker-images":["docker-2:1","docker-3:2"],
+  "docker-all":["docker-3:1"],
+  "docker-start":["docker-4:1"],
+  "docker-list":["docker-3:1","docker-3:2","docker-2:1"]
+}

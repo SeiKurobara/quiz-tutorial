@@ -1,6 +1,8 @@
 package com.devlearn.ui;
 
 import com.devlearn.model.Question;
+import com.devlearn.curriculum.Assessment;
+import com.devlearn.visual.DecoderQuestion;
 import com.devlearn.model.QuestionType;
 import com.devlearn.model.Quiz;
 import com.devlearn.model.QuizAttempt;
@@ -8,6 +10,7 @@ import com.devlearn.quiz.QuizEvaluator;
 import com.devlearn.service.ProgressService;
 import com.devlearn.service.QuizService;
 import com.devlearn.ui.components.CardPanel;
+import com.devlearn.ui.learning.ReadingPage;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -35,12 +38,16 @@ public final class QuizzesPanel extends JPanel {
     private java.util.function.Consumer<String> celebrate = message -> {};
     private java.util.function.Consumer<String> back;
     private String topicId;
+    private Assessment assessment;
+    private java.util.function.Predicate<String> cleared = id -> false;
 
     void connect(java.util.function.Predicate<String> unlocked, java.util.function.Predicate<String> foundationReady,
+                 java.util.function.Predicate<String> cleared,
                  java.util.function.Consumer<String> celebrate,
                  java.util.function.Consumer<String> back) {
         this.unlocked = unlocked;
         this.foundationReady = foundationReady;
+        this.cleared = cleared;
         this.celebrate = celebrate;
         this.back = back;
         refreshChoices();
@@ -69,6 +76,7 @@ public final class QuizzesPanel extends JPanel {
         saveCurrent = () -> {};
         summary = false;
         quiz = null;
+        assessment = null;
         result = null;
         responses.clear();
         JPanel choices = row(new GridLayout(0, 1, 0, 12));
@@ -76,7 +84,7 @@ public final class QuizzesPanel extends JPanel {
             CardPanel card = card();
             card.add(heading(entry.title(), "title." + entry.courseId()), BorderLayout.WEST);
             boolean ready = foundationReady.test(entry.courseId());
-            card.add(new JLabel(ready ? entry.questions().size() + " questions" : "Finish foundation lessons first",
+            card.add(new JLabel(ready ? entry.questions().size() + " questions" : "Finish foundations first",
                     SwingConstants.CENTER));
             var start = button("start." + entry.courseId(), ready ? "Start quiz" : "Locked", () -> openQuiz(entry.courseId()));
             start.setEnabled(ready);
@@ -94,18 +102,37 @@ public final class QuizzesPanel extends JPanel {
             topic.add(button("topic", "Start topic quiz", () -> openReview(keys.get(selector.getSelectedIndex()))),
                     BorderLayout.EAST);
             if (!keys.isEmpty()) choices.add(topic);
+            else choices.add(new JLabel("Topic quizzes unlock after you mark a lesson complete and finish its exercises."));
         }
-        display(heading("Foundations & topic quizzes", "title"), choices, null, null);
+        var available = service.assessments().stream().filter(a -> a.required().stream().allMatch(cleared)).toList();
+        if (!available.isEmpty()) {
+            var picker = new JComboBox<>(available.toArray(Assessment[]::new));
+            picker.setName("quiz.assessments");
+            picker.getAccessibleContext().setAccessibleName("Completed material");
+            var cumulative = card();
+            cumulative.add(picker);
+            cumulative.add(button("cumulative", "Start assessment", () -> {
+                var selected = (Assessment) picker.getSelectedItem();
+                if (selected == null || !selected.required().stream().allMatch(cleared)) return;
+                topicId = null;
+                assessment = selected;
+                start(selected.quiz());
+            }), BorderLayout.EAST);
+            choices.add(cumulative);
+        }
+        display(heading("Quizzes & assessments", "title"), choices, null, null);
     }
 
     public void openQuiz(String courseId) {
         if (!foundationReady.test(courseId)) return;
+        assessment = null;
         topicId = null;
         start(service.quiz(courseId));
     }
 
     public void openReview(String lessonId) {
         if (!unlocked.test(lessonId)) return;
+        assessment = null;
         topicId = lessonId;
         start(reviews.get(lessonId));
     }
@@ -130,6 +157,7 @@ public final class QuizzesPanel extends JPanel {
         header.add(button("list", "All quizzes", this::reset), BorderLayout.EAST);
 
         CardPanel card = card();
+        card.setLayout(new ReadingPage.Stack(12));
         String instruction = switch (question.type()) {
             case MULTIPLE_CHOICE -> "Choose one";
             case TRUE_FALSE -> "True or false";
@@ -138,7 +166,7 @@ public final class QuizzesPanel extends JPanel {
             case FILL_IN_THE_BLANK -> "Fill in the blank";
         };
         card.add(new JLabel((reviewing ? "Review " : "Question ") + (index + 1) + " of " + count
-                + (reviewing ? "" : "   ·   " + instruction)), BorderLayout.NORTH);
+                + (reviewing ? "" : "   ·   " + instruction)));
         card.add(text("prompt", question.prompt(), true));
         JPanel actions = row(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         JButton previous = button("previous", "Previous");
@@ -150,7 +178,11 @@ public final class QuizzesPanel extends JPanel {
         Runnable save;
         if (reviewing) {
             save = () -> {};
-            card.add(review(result.reviews().get(index)), BorderLayout.SOUTH);
+            card.add(review(result.reviews().get(index)));
+            var sources = service.sources(question);
+            if (back != null && !sources.isEmpty()) {
+                actions.add(button("lesson", "Review lesson", () -> back.accept(sources.getFirst().lessonId())));
+            }
             if (!last) actions.add(next);
             JButton retry = button("retry", "Retry", () -> start(quiz));
             actions.add(retry);
@@ -158,10 +190,11 @@ public final class QuizzesPanel extends JPanel {
         } else {
             JPanel answers = row(new GridLayout(0, 1, 0, 6));
             Supplier<List<String>> selected = editor(question, answers, next);
-            card.add(answers, BorderLayout.SOUTH);
+            card.add(answers);
             save = () -> responses.put(question.id(), selected.get());
             actions.add(next);
-            focus = (JComponent) answers.getComponent(0);
+            focus = answers.getComponent(0) instanceof JPanel line
+                    ? (JComponent) line.getComponent(0) : (JComponent) answers.getComponent(0);
         }
         saveCurrent = save;
         previous.addActionListener(e -> {
@@ -206,19 +239,37 @@ public final class QuizzesPanel extends JPanel {
                 group.add(choice);
             }
             choice.setOpaque(false);
+            choice.setActionCommand(option);
+            if (option.length() > 48) {
+                String escaped = option.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+                choice.setText("<html><div style='width: 360px'>" + escaped + "</div></html>");
+                choice.getAccessibleContext().setAccessibleName(option);
+            }
             choice.setName("quiz.option." + buttons.size());
             choice.setSelected(saved.contains(option));
             buttons.add(choice);
-            answers.add(choice);
+            if (question.id().equals(DecoderQuestion.ID)) {
+                int units = DecoderQuestion.perThousand(buttons.size() - 1);
+                var line = row(new BorderLayout(12, 0));
+                var bar = new JProgressBar(0, 1000);
+                bar.setValue(units);
+                bar.setStringPainted(true);
+                bar.setString(String.format(java.util.Locale.ROOT, "%.1f%%", units / 10.0));
+                choice.getAccessibleContext().setAccessibleName(option + ", " + bar.getString());
+                choice.setPreferredSize(new Dimension(fontSize * 6, choice.getPreferredSize().height));
+                line.add(choice, BorderLayout.WEST);
+                line.add(bar);
+                answers.add(line);
+            } else answers.add(choice);
         }
-        return () -> buttons.stream().filter(AbstractButton::isSelected).map(AbstractButton::getText).toList();
+        return () -> buttons.stream().filter(AbstractButton::isSelected).map(AbstractButton::getActionCommand).toList();
     }
 
     private void submit() {
         if (result != null) return;
         result = service.evaluate(quiz, responses);
-        String assessment = topicId == null ? quiz.courseId() : "topic:" + topicId;
-        progress.record(new QuizAttempt(UUID.randomUUID().toString(), assessment, result.correct(),
+        String attemptId = assessment != null ? assessment.id() : topicId == null ? quiz.courseId() : "topic:" + topicId;
+        progress.record(new QuizAttempt(UUID.randomUUID().toString(), attemptId, result.correct(),
                 result.total(), System.currentTimeMillis()));
         changed.run();
         showResults();
@@ -250,6 +301,8 @@ public final class QuizzesPanel extends JPanel {
         if (topicId != null) advice = result.percent() >= com.devlearn.mastery.Mastery.PASS
                 ? "Topic quiz passed! Return to finish any remaining lesson tasks."
                 : "This attempt is below 80%. Review your answers and retry. Your best score is kept.";
+        if (assessment != null) advice = (result.percent() >= assessment.pass() ? "Passed" : "Review and retry")
+                + " · Target: " + assessment.pass() + "%. This assessment is optional.";
         panel.add(text("feedback", advice, false), BorderLayout.SOUTH);
         var actions = row(new FlowLayout(FlowLayout.RIGHT));
         if (topicId != null && back != null) actions.add(button("back", "Back to lesson", () -> back.accept(topicId)));
@@ -260,25 +313,30 @@ public final class QuizzesPanel extends JPanel {
     }
 
     private JPanel review(QuizEvaluator.Review review) {
-        JPanel details = row(new BorderLayout(0, 10));
+        JPanel details = row(new ReadingPage.Stack(10));
         String response = review.response().isEmpty() ? "Unanswered" : String.join(", ", review.response());
         details.add(text("response", (review.correct() ? "Correct" : "Incorrect") + "   ·   Your answer: "
-                + response, false), BorderLayout.NORTH);
+                + response, false));
         String separator = review.question().options().isEmpty() ? " or " : ", ";
         details.add(text("key", "Correct answer: " + String.join(separator, review.question().answers()), true));
-        details.add(text("explanation", review.question().explanation(), false), BorderLayout.SOUTH);
+        var explanation = new StringBuilder(review.question().explanation());
+        for (var source : service.sources(review.question())) {
+            explanation.append("\n\n").append(source.title()).append(" · ").append(source.section())
+                    .append("\n").append(source.excerpt());
+        }
+        details.add(text("explanation", explanation.toString(), false));
         return details;
     }
 
     private void display(JComponent header, JPanel content, JPanel actions, JComponent focus) {
         removeAll();
-        JPanel canvas = new JPanel(new BorderLayout(0, 16));
-        canvas.add(header, BorderLayout.NORTH);
+        var canvas = new ReadingPage();
+        canvas.add(header);
         canvas.add(content);
         if (actions != null) add(actions, BorderLayout.SOUTH);
-        JPanel top = new JPanel(new BorderLayout());
-        top.add(canvas, BorderLayout.NORTH);
-        JScrollPane scroll = new JScrollPane(top);
+        JScrollPane scroll = new JScrollPane(canvas);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
         scroll.setBorder(null);
         scroll.getVerticalScrollBar().setUnitIncrement(fontSize * 2);
         add(scroll);

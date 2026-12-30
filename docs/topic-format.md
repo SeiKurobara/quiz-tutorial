@@ -4,10 +4,30 @@ For a **standalone subject**, use `topics/subjects.json` as demonstrated by
 `llm`. Provide a unique `id`, `title`, `description`, ordered `modules` with
 `title`, `level` and `file`, and `activities` (possibly `[]`). Each file
 points to a topic array in `topics/`. The first module supplies foundation
-lessons and its short checks form the foundation review. Every topic generates
-two exercises and three quiz items when using the layout below. Activity
+lessons and a distinct example per lesson for the foundation review. Each
+standard topic generates two exercises and four quiz items. Activity
 IDs must be globally unique. The decoder activity uses a UI completion event,
-not a typed command. No other indexes need updates for this format.
+not a typed command.
+
+## Quiz evidence rule (all subjects)
+
+Use only visible lesson material and completed exercises. A hidden answer,
+external link, future lesson or optional model response cannot serve as evidence.
+For each topic put `"lesson-id":["reviewed key","section"]` in
+`quizzes/check-sources.json`. Section is a one-based example number or
+`objective`, `intro`, `tip`, `mistake` or `story`. For base courses, check
+the actual `courses/` lesson, not just its Reference entry. A numerical
+transfer question needs the method in the cited section and all inputs in
+the prompt. For authored foundation questions add ordered
+`"question-id":["lesson-id:section", ...]` entries in
+`quizzes/foundation-sources.json`. The first source is the review destination.
+Cover distractors and alternate answers as well as the preferred answer.
+
+`QuizGuide` resolves these references offline. `ContentIT` checks scope,
+unique prompts and coverage across the installed catalog. Verify meaning,
+arithmetic, command case and plausible alternatives manually: a matching
+string alone cannot prove a question is fair. Update the reviewed catalog
+count when intentionally adding or removing items.
 
 For an existing subject with separately authored base lessons and quizzes,
 use the original layout below.

@@ -11,6 +11,7 @@ public final class LearningPath {
     private final Map<String, String> requirements = new HashMap<>();
     private final Set<String> passed = new HashSet<>();
     private final Set<String> foundationReady = new HashSet<>();
+    private final Set<String> topicReady = new HashSet<>();
 
     public LearningPath(List<Course> courses, UserProgress progress,
                         Map<String, List<String>> labs, Set<String> reviews) {
@@ -31,6 +32,7 @@ public final class LearningPath {
                 long remaining = labs.getOrDefault(id, List.of()).stream()
                         .filter(lab -> !progress.exercises().contains(lab)).count();
                 if (remaining > 0) todo.add("finish " + remaining + " exercise" + (remaining == 1 ? "" : "s"));
+                if (firstGap == null && todo.isEmpty()) topicReady.add(id);
                 if (reviews.contains(id) && !passed.contains("topic:" + id)) todo.add("pass topic quiz (80%)");
                 requirements.put(id, String.join(" · ", todo));
                 if (firstGap == null && !todo.isEmpty()) firstGap = lesson;
@@ -46,5 +48,6 @@ public final class LearningPath {
     public String remaining(String id) { return requirements.get(id); }
     public boolean cleared(String id) { return "".equals(remaining(id)); }
     public boolean passed(String id) { return passed.contains("topic:" + id); }
+    public boolean topicReady(String id) { return topicReady.contains(id); }
     public boolean foundationReady(String courseId) { return foundationReady.contains(courseId); }
 }

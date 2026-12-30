@@ -55,7 +55,7 @@
           "objective": "Locate an existing container even when its process has exited.",
           "explanation": "A container can survive after its main process exits. The default process listing hides stopped containers. Include all states and read NAMES alongside STATUS to find the right instance.",
           "examples": [
-            {"command": "docker ps -a", "explanation": "Find web in NAMES. Exited (0) means its main process ended with exit code zero."},
+            {"command": "docker ps -a", "explanation": "Both docker ps -a and docker ps --all include stopped containers. Find web in NAMES. Exited (0) means its main process ended with exit code zero."},
             {"command": "docker ps", "explanation": "Show running containers. A stopped web container drops out of this view."},
             {"command": "docker ps -a --filter status=exited", "explanation": "Limit the all-states listing to containers whose processes have exited, regardless of exit code."},
             {"command": "docker ps -a --filter name=web", "explanation": "Find names containing web across all states. Read the full name because web-test can match too."},
@@ -73,7 +73,7 @@
           "objective": "Start an existing stopped container by name.",
           "explanation": "Starting a stopped container launches its configured process again using the same container ID, writable layer and port mappings. The old process's memory is gone, so the application initializes again.",
           "examples": [
-            {"command": "docker start web", "explanation": "Start the existing container named web using its saved configuration."},
+            {"command": "docker start web", "explanation": "Start the existing container named web using its saved configuration. The longer form is docker container start web."},
             {"command": "docker ps -a", "explanation": "Check for Up in the status column. If web exited again, inspect its logs."},
             {"command": "docker start -a web", "explanation": "Start a stopped web container and attach to its output. The terminal stays attached while the service runs."},
             {"command": "docker logs --tail 10 web", "explanation": "Read the last ten available log lines from web to look for startup errors without starting it again."},

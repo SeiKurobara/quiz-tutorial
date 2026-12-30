@@ -108,7 +108,11 @@ public final class CoursesPanel extends JPanel {
         render(false);
     }
 
-    void updatePath(LearningPath path) { this.path = path; }
+    void updatePath(LearningPath path) {
+        boolean changed = lesson != null && this.path.topicReady(lesson.id()) != path.topicReady(lesson.id());
+        this.path = path;
+        if (changed) refresh();
+    }
 
     void backTo(String id) {
         if (lesson == null || !lesson.id().equals(id)) openLesson(id);
@@ -263,8 +267,13 @@ public final class CoursesPanel extends JPanel {
         });
         check.add(reveal);
         check.add(answer);
-        if (topic != null) check.add(button("lesson.review", path.passed(lesson.id())
-                ? "Topic quiz passed  ✓  ·  Retry" : "Take topic quiz", () -> review.accept(lesson.id())));
+        if (topic != null) {
+            var quiz = button("lesson.review", path.passed(lesson.id())
+                    ? "Topic quiz passed  ✓  ·  Retry" : "Take topic quiz", () -> review.accept(lesson.id()));
+            quiz.setEnabled(path.topicReady(lesson.id()));
+            check.add(quiz);
+            if (!quiz.isEnabled()) check.add(body("Mark this lesson complete and finish its exercises to unlock the quiz."));
+        }
         page.add(check);
 
         JButton mark = primary("lesson.complete", complete ? "✓ Completed" : "Mark complete", () -> {

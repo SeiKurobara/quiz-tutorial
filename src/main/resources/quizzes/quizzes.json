@@ -42,8 +42,8 @@
       {
         "id": "git-status", "type": "MULTIPLE_CHOICE",
         "prompt": "Which command summarizes staged, unstaged and untracked files?",
-        "options": ["git log", "git diff", "git status"], "answers": ["git status"],
-        "explanation": "git status summarizes the working tree and staging area. git diff shows changes in detail."
+        "options": ["git log -1 --oneline", "git diff", "git status"], "answers": ["git status"],
+        "explanation": "git status covers all three groups. git diff shows unstaged tracked edits; git log -1 --oneline shows the newest commit."
       },
       {
         "id": "git-add", "type": "TRUE_FALSE",
@@ -55,7 +55,7 @@
         "id": "git-diff", "type": "FILL_IN_THE_BLANK",
         "prompt": "Complete git diff ___ with the long flag that shows staged changes.",
         "options": [], "answers": ["--staged", "--cached"],
-        "explanation": "git diff --staged compares the index with HEAD. --cached is a synonym."
+        "explanation": "git diff --staged compares the index with the last commit. --cached is a synonym."
       },
       {
         "id": "git-commit", "type": "COMMAND",
@@ -66,7 +66,7 @@
       {
         "id": "git-inspect", "type": "MULTIPLE_SELECT",
         "prompt": "Which commands let you inspect changes without staging or committing them?",
-        "options": ["git status", "git add README.md", "git diff --staged", "git commit -m \"Edit\""],
+        "options": ["git status", "git add README.md", "git diff --staged", "git commit -m \"Update docs\""],
         "answers": ["git status", "git diff --staged"],
         "explanation": "status summarizes changes and diff --staged shows the pending patch. add and commit change repository state."
       }
@@ -78,9 +78,9 @@
     "questions": [
       {
         "id": "docker-version", "type": "MULTIPLE_CHOICE",
-        "prompt": "With the daemon running, which command shows both client and server versions?",
+        "prompt": "With the engine running, which command shows both client and server versions?",
         "options": ["docker version", "docker --version", "docker ps"], "answers": ["docker version"],
-        "explanation": "docker version asks the daemon for server details too. docker --version prints the CLI version."
+        "explanation": "docker version asks the engine for server details too. docker --version prints the client version; docker ps lists running containers."
       },
       {
         "id": "docker-images", "type": "TRUE_FALSE",

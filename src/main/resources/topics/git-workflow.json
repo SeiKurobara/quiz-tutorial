@@ -153,7 +153,7 @@
       ["git branch -a","List both local and remote-tracking branches."]
     ],
     "mistake":"Creating feature with git branch does not make it the current branch.",
-    "tip":"Check the current branch before recording the first feature commit.",
+    "tip":"In a plain git branch listing, * main means main is current. Check the asterisk before recording the first feature commit.",
     "labs":[
       ["Create feature at HEAD without switching. Use git branch with only the new name.","git branch feature","Both names point to the same commit. Main remains current.","Omit the starting revision to use HEAD."],
       ["Print only the current branch name using git branch and its --show-current option.","git branch --show-current","Git prints main.","Ask for the current name rather than the full list."]

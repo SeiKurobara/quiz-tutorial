@@ -15,7 +15,7 @@
           "explanation": "Git compares three versions: the last commit, the staging area and your working files. Status groups paths by where those versions differ. New files Git has never tracked appear separately.",
           "examples": [
             {"command": "git status", "explanation": "Look for README.md under Changes not staged for commit. Its edits are still outside the next snapshot."},
-            {"command": "git status --short", "explanation": "In short output, the first column describes the index and the second describes the working tree."},
+            {"command": "git status --short", "explanation": "The first column describes the index and the second describes the working tree. A new untracked file appears with two question marks, for example ?? notes.txt."},
             {"command": "git status --short --branch", "explanation": "Add a branch header above the compact file list so you can check where the next commit will land."},
             {"command": "git status -- README.md", "explanation": "Limit the report to README.md. Other files can still have changes even when this report is clean."},
             {"command": "git status --untracked-files=all", "explanation": "Expand untracked directories to see individual files, useful when a new folder contains both drafts and finished work."}
@@ -35,7 +35,7 @@
             {"command": "git add README.md", "explanation": "Stage the current README without picking up unrelated notes."},
             {"command": "git status", "explanation": "Confirm README.md appears under Changes to be committed."},
             {"command": "git add --dry-run README.md", "explanation": "Before staging, preview whether Git would add README.md. The index stays as it was."},
-            {"command": "git add -p README.md", "explanation": "Review chunks of the edit interactively. Accept a setup fix and skip a separate unfinished section."},
+            {"command": "git add -p README.md", "explanation": "Review chunks of the edit (hunks) interactively. Accept a setup fix and skip a separate unfinished section."},
             {"command": "git add -u -- README.md", "explanation": "Stage a modification or deletion of the tracked README. The update option skips a brand-new untracked file."}
           ],
           "mistake": "Using git add . can pick up unrelated files beneath the current directory.",
@@ -55,7 +55,7 @@
           "objective": "Inspect the exact patch staged for commit.",
           "explanation": "A diff compares two snapshots. With --staged, Git compares the index with the last commit. In a patch hunk, a minus marks a removed line and a plus marks an added line.",
           "examples": [
-            {"command": "git diff --staged", "explanation": "Review the proposed README change and check for unexpected file headers."},
+            {"command": "git diff --staged", "explanation": "Review the proposed README change and check for unexpected file headers. The flag --cached means the same as --staged."},
             {"command": "git diff", "explanation": "Compare working files with the index to see tracked edits still left out."},
             {"command": "git diff --staged --name-only", "explanation": "List only the staged paths. An unexpected filename is a reason to pause before committing."},
             {"command": "git diff --staged --stat", "explanation": "Summarize the size of each staged change. A large deletion can stand out even before you read the patch."},
@@ -73,10 +73,10 @@
           "objective": "Save the reviewed snapshot with a message.",
           "explanation": "An ordinary commit records the staged snapshot in local history and moves the current branch forward. The message describes the change for someone reading that history later.",
           "examples": [
-            {"command": "git commit -m \"Update docs\"", "explanation": "Record the staged README with Update docs as one message argument."},
+            {"command": "git commit -m \"Update docs\"", "explanation": "Record the staged README with Update docs as one message argument. For this message git commit -m 'Update docs' works too."},
             {"command": "git status", "explanation": "Check whether any unrelated edits remain after the commit."},
             {"command": "git commit --dry-run", "explanation": "Before recording anything, preview which paths would go into the commit and which would stay behind."},
-            {"command": "git commit -m \"Document setup\" -m \"Point readers to the setup guide.\"", "explanation": "For a staged change, use the first message as a subject and the second as a separate paragraph explaining it."},
+            {"command": "git commit -m \"Document setup\" -m \"Point readers to the setup guide.\"", "explanation": "This creates one commit. Use the first message as a subject and the second as a separate paragraph explaining it."},
             {"command": "git log -1 --oneline", "explanation": "Read the newest commit's abbreviated ID and subject to confirm the message you just saved."}
           ],
           "mistake": "Leaving the quotes off a multiword message lets the shell pass docs as a separate argument.",

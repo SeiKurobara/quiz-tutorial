@@ -61,7 +61,7 @@
       ["COPY --chmod=755 start.sh /usr/local/bin/start","Install the script with executable permissions."]
     ],
     "mistake":"With a single file, a destination such as /app/config can become a filename when the directory does not exist.",
-    "tip":"End a directory destination with a slash to make the intent clear.",
+    "tip":"Write sources first and the destination last. End a directory destination with a slash to make the intent clear.",
     "labs":[
       ["Use COPY to place requirements.txt in the working directory using ./ as the destination.","COPY requirements.txt ./","The dependency file keeps its original name.","Write the source before the destination."],
       ["Use COPY to save settings.json as /etc/service.json.","COPY settings.json /etc/service.json","The image contains the settings at /etc/service.json.","Use the full new filename as the destination."]
@@ -176,7 +176,7 @@
       ["ENTRYPOINT [\"cat\"]","Treat arguments supplied by the caller as inputs to cat."]
     ],
     "mistake":"Shell-form ENTRYPOINT ignores CMD and arguments supplied after the image name.",
-    "tip":"Pair an exec-form ENTRYPOINT with an exec-form CMD for replaceable default arguments.",
+    "tip":"Pair an exec-form ENTRYPOINT with an exec-form CMD for replaceable default arguments. At runtime, docker run --entrypoint /bin/sh demo replaces the configured executable with /bin/sh.",
     "labs":[
       ["Use exec-form ENTRYPOINT to run /usr/local/bin/report with no fixed arguments.","ENTRYPOINT [\"/usr/local/bin/report\"]","The report executable starts when the container runs.","Put the absolute path in a one-item JSON array."],
       ["Use exec-form ENTRYPOINT to run wc with -l. Separate array items with a comma and space.","ENTRYPOINT [\"wc\", \"-l\"]","The container invokes wc in line-counting mode.","Put wc and its flag in separate strings."]
@@ -188,7 +188,7 @@
     "name":"HEALTHCHECK",
     "title":"Check whether a service responds",
     "meaning":"Define a command Docker runs periodically inside a container to determine its health.",
-    "story":"Trivia: A container with a health check starts with health status starting and becomes healthy after a successful check.",
+    "story":"A health check starts in the starting state. Exit code 0 means success and makes the container healthy. Exit code 1 signals failure.",
     "source":"https://docs.docker.com/reference/dockerfile/#healthcheck",
     "intro":"A web process can stay alive while it stops responding. Assume the image includes curl and a shell, and the service listens on port 80.",
     "examples":[

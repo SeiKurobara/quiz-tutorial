@@ -20,9 +20,12 @@ and `ls -A`: which one hides the current and parent directory entries?
 - Guided examples, common mistakes, tips, self-checks and resettable simulations.
 - 12 stateful labs, 260 short-answer challenges, 18 three-step projects and one visual lab.
   Recall and project inputs match scripted syntax; they are never executed.
-- Four foundation quizzes and 136 topic quizzes (414 question slots, including
-  three foundation review questions reused from LLM topics) with explanations,
-  answer review and retries. Unanswered questions count as incorrect.
+- Four foundation quizzes and 136 topic quizzes with 551 distinct prompts.
+  After submission choose **Review answers** for the relevant lesson text,
+  worked example or lab evidence. **Review lesson** opens the source.
+  Unanswered questions count as incorrect. Retry starts a fresh attempt.
+- Optional module, level, course and project assessments draw only from
+  completed checkpoints. They count in quiz history but do not gate lessons.
 - Resume suggestions, XP, badges, review recommendations and flashcards.
 - Keyboard navigation, light and dark themes and adjustable text.
 
@@ -75,8 +78,8 @@ Reset in Settings clears the learning history and recovery copy after
 confirmation. Practice Reset restores only the simulated lab state.
 Each subject starts independently. To unlock the next lesson, mark the
 current one complete, finish all linked exercises (including any project)
-and score at least 80% on its topic quiz. With two or three questions this
-requires all answers correct. Your best result counts. The foundation quiz
+to unlock its topic quiz, then score at least 80%. Three- and four-item
+quizzes require all answers correct; five require four. Your best result counts. The foundation quiz
 opens after the foundation lessons. Reference remains available for study;
 filter by subject and module, then search within that selection.
 

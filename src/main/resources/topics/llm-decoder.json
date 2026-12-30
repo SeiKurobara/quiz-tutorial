@@ -6,7 +6,7 @@
     "source":"https://arxiv.org/abs/1706.03762",
     "intro":"Index A B C from 1. In full causal self-attention each query can use its own key and earlier keys. Write 1 for allowed and 0 for masked. The mask shows permission, not the learned weights.",
     "examples":[["100","A sees only A."],["110","B can use A and B."],["111","C can use all three."],["0.5","Two equal allowed scores split attention equally."],["0","A masked key receives zero weight."]],
-    "mistake":"C attending to A is legal. A attending to C would leak a future token.","tip":"Read the heatmap across a row, not down a column.",
+    "mistake":"C attending to A is legal. A attending to C would leak a future token.","tip":"Read across a row. Equal allowed scores split a total weight of 1 evenly: for n visible positions each gets 1/n.",
     "labs":[["For A B C, enter B's three-bit causal visibility mask.","110","A and B are visible. C is still in the future.","Include the diagonal."],["For A B C, enter the last position's three-bit mask.","111","No positions remain in the future.","All three positions are allowed."]],
     "check":["Three permitted equal scores share attention. Give each weight as a fraction.","1/3","Softmax divides equal mass among the three positions."]
   }

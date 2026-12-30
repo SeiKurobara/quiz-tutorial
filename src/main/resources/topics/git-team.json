@@ -245,7 +245,7 @@
       ["git shortlog -sn v1.0..HEAD", "Rank authors for commits reachable from HEAD but not from v1.0."]
     ],
     "mistake": "A commit count does not measure lines changed or the amount of effort involved.",
-    "tip": "Specify a revision explicitly so shortlog knows which history to use even when standard input is redirected.",
+    "tip": "Use git shortlog -n HEAD to sort by commit count, largest first. HEAD specifies which history to summarize even when standard input is redirected.",
     "labs": [
       ["Use git shortlog with only -s and explicit HEAD to show counts by author without commit subjects.", "git shortlog -s HEAD", "Each author has a count instead of a list of subjects.", "Put the summary flag before HEAD."],
       ["Rank author counts since v1.0 using git shortlog with combined -sn and a two-dot range ending at HEAD.", "git shortlog -sn v1.0..HEAD", "Authors are listed by descending count for commits in HEAD's history outside v1.0's history.", "Join v1.0 and HEAD with two dots."]

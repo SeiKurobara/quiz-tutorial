@@ -15,6 +15,59 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ContentIT {
     @Test
+    void everyAssessmentUsesEvidenceFromItsOwnPrerequisites(@TempDir Path home) {
+        var app = ApplicationContext.load(home);
+        try (var progress = app.progress(); var settings = app.settings()) {
+            var quizzes = app.quizzes();
+            var prompts = new java.util.HashSet<String>();
+            app.curriculum().reviews().forEach((id, quiz) -> {
+                assertThat(quiz.questions()).hasSizeBetween(3, 5);
+                for (var q : quiz.questions()) {
+                    assertThat(prompts.add(q.prompt())).as(q.id()).isTrue();
+                    assertThat(quizzes.sources(q)).isNotEmpty().allMatch(s -> s.lessonId().equals(id)
+                            && !s.excerpt().isBlank());
+                }
+            });
+            for (var quiz : quizzes.quizzes()) {
+                for (var q : quiz.questions()) {
+                    assertThat(prompts.add(q.prompt())).as(q.id()).isTrue();
+                    assertThat(quizzes.sources(q)).isNotEmpty()
+                            .allMatch(s -> app.curriculum().foundations().contains(s.lessonId()));
+                }
+            }
+            assertThat(prompts).hasSize(551);
+            assertThat(quizzes.assessments()).extracting(a -> a.id()).doesNotHaveDuplicates();
+            for (var assessment : quizzes.assessments()) {
+                for (var q : assessment.quiz().questions()) {
+                    assertThat(quizzes.sources(q)).as(q.id()).isNotEmpty()
+                            .allMatch(s -> assessment.required().contains(s.lessonId()));
+                }
+            }
+        }
+    }
+
+    @Test
+    void refusesNewUntaughtFoundationOptionsAndChangedKeys(@TempDir Path home) {
+        var app = ApplicationContext.load(home);
+        try (var progress = app.progress(); var settings = app.settings()) {
+            var catalog = app.curriculum();
+            var bad = new com.devlearn.model.Question("linux-pwd", com.devlearn.model.QuestionType.MULTIPLE_CHOICE,
+                    "Print a path", java.util.List.of("pwd", "chmod"), java.util.List.of("pwd"), "Explain");
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> new com.devlearn.quiz.QuizGuide(catalog,
+                    java.util.List.of(new Quiz("linux", "Linux", java.util.List.of(bad)))))
+                    .isInstanceOf(java.io.IOException.class).hasMessageContaining("Untaught foundation option");
+            var reviews = new java.util.LinkedHashMap<>(catalog.reviews());
+            var wrong = new com.devlearn.model.Question("linux-1-check", com.devlearn.model.QuestionType.FILL_IN_THE_BLANK,
+                    "Logical path", java.util.List.of(), java.util.List.of("-P"), "Wrong case");
+            reviews.put("linux-1", new Quiz("linux", "Path", java.util.List.of(wrong)));
+            var altered = new com.devlearn.curriculum.Curriculum(catalog.courses(), catalog.reference(), catalog.exercises(),
+                    reviews, catalog.foundations(), catalog.subjectQuizzes());
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> new com.devlearn.quiz.QuizGuide(altered, app.quizzes().quizzes()))
+                    .isInstanceOf(java.io.IOException.class).hasMessageContaining("Unreviewed check");
+        }
+    }
+
+    @Test
     void everyPublishedLessonHasASolvableLabAndEveryCourseHasAQuiz(@TempDir Path home) {
         var app = ApplicationContext.load(home);
         try (var progress = app.progress(); var settings = app.settings()) {

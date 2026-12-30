@@ -130,7 +130,7 @@
       ["head -n -2 stops.txt","With GNU head, print everything except the last two lines."]
     ],
     "mistake":"The header counts as a line. Asking for two lines gives you only one delivery stop.",
-    "tip":"Use -n for whole lines. A byte limit with -c can cut through a line.",
+    "tip":"Without options, head prints the first 10 lines or the whole file if shorter. Use -n for a different line count. A byte limit with -c can cut through a line.",
     "labs":[
       ["Use head with -n and a separate positive number to print the first three lines of stops.txt.","head -n 3 stops.txt","The three lines are STOP, A01 and A02.","Count the header as line one."],
       ["Use head with -c and a separate positive number to print the first four bytes of stops.txt.","head -c 4 stops.txt","You see STOP with no trailing newline.","Put the byte count between -c and the filename."]

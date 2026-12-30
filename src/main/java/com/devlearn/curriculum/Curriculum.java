@@ -53,7 +53,8 @@ public record Curriculum(List<Course> courses, Map<String, Topic> reference,
                 throw new IOException("Unknown or duplicate foundation " + topic.id());
             }
             labs.addAll(topic.exercises(courses.get(owner).title(), true));
-            reviews.put(topic.id(), new Quiz(owner, topic.name(), topic.questions()));
+            var lesson = courses.get(owner).lessons().stream().filter(l -> l.id().equals(topic.id())).findFirst().orElseThrow();
+            reviews.put(topic.id(), new Quiz(owner, topic.name(), topic.questions(lesson)));
         }
         var foundations = new HashSet<>(reference.keySet());
         for (var pack : read(loader, "index", Pack[].class)) {
@@ -69,7 +70,7 @@ public record Curriculum(List<Course> courses, Map<String, Topic> reference,
                 lessons.add(topic.lesson());
                 reference.put(topic.id(), topic);
                 labs.addAll(topic.exercises(course.title(), false));
-                reviews.put(topic.id(), new Quiz(course.id(), topic.name(), topic.questions()));
+                reviews.put(topic.id(), new Quiz(course.id(), topic.name(), topic.questions(lessons.getLast())));
             }
             var modules = new ArrayList<>(course.modules());
             modules.add(new CourseModule(pack.level() + " · " + pack.title(), lessons));
@@ -91,17 +92,23 @@ public record Curriculum(List<Course> courses, Map<String, Topic> reference,
                     lessons.add(topic.lesson());
                     reference.put(topic.id(), topic);
                     labs.addAll(topic.exercises(subject.title(), false));
-                    var questions = topic.questions();
+                    var questions = topic.questions(lessons.getLast());
                     reviews.put(topic.id(), new Quiz(subject.id(), topic.name(), questions));
                     if (modules.isEmpty()) {
                         foundations.add(topic.id());
-                        checks.add(questions.getFirst());
+                        checks.add(topic.match(lessons.getLast(), true));
                     }
                 }
                 modules.add(new CourseModule(unit.level() + " · " + unit.title(), lessons));
             }
             for (var lab : subject.activities()) {
                 if (!ids.contains(lab.lessonId())) throw new IOException("Unlinked activity " + lab.id());
+                if (lab.engine().equals("decoder")) {
+                    var review = reviews.get(lab.lessonId());
+                    var items = new ArrayList<>(review.questions());
+                    items.add(com.devlearn.visual.DecoderQuestion.create());
+                    reviews.put(lab.lessonId(), new Quiz(review.courseId(), review.title(), items));
+                }
                 labs.add(lab);
             }
             var course = new Course(subject.id(), subject.title(), subject.description(), "Mixed levels", ids.size() * 8, modules);

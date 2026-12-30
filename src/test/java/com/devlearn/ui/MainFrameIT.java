@@ -55,6 +55,42 @@ class MainFrameIT {
     }
 
     @Test
+    void completedDecoderUnlocksOnlyItsOwnVisualQuestion() throws Exception {
+        completeCheckpoint("llm-predict");
+        disposeFrame();
+        showFrame();
+        onEdt(() -> {
+            frame.setSize(960, 640);
+            click("nav.QUIZZES");
+            assertThat(component("quiz.topics", JComboBox.class).getItemCount()).isOne();
+            assertThat(find(frame, "quiz.assessments")).isNull();
+            click("quiz.topic");
+            for (int i = 0; i < 4; i++) click("quiz.next");
+            assertThat(component("quiz.prompt", javax.swing.JTextArea.class).getText()).contains("write java");
+            chooseExample("code");
+            captureQuiz("quiz-chart");
+            click("quiz.submit");
+            assertThat(component("quiz.score", javax.swing.JLabel.class).getText()).contains("1/5");
+            click("quiz.review");
+            for (int i = 0; i < 4; i++) click("quiz.next");
+            assertThat(component("quiz.explanation", javax.swing.JTextArea.class).getText()).contains("Visual lab", "code:");
+            captureQuiz("quiz-evidence");
+        });
+    }
+
+    private void captureQuiz(String name) {
+        frame.validate();
+        var image = new BufferedImage(frame.getWidth(), frame.getHeight(), BufferedImage.TYPE_INT_RGB);
+        var g = image.createGraphics();
+        try {
+            frame.printAll(g);
+            ImageIO.write(image, "png", Files.createDirectories(Path.of("target/screenshots")).resolve(name + ".png").toFile());
+        } catch (java.io.IOException error) {
+            throw new AssertionError(error);
+        } finally { g.dispose(); }
+    }
+
+    @Test
     void quizSelectionSurvivesThemeChangeAndResultSurvivesRestart() throws Exception {
         for (var lesson : context.courses().stream().filter(c -> c.id().equals("git")).findFirst().orElseThrow().lessons()) {
             if (context.curriculum().foundations().contains(lesson.id())) completeCheckpoint(lesson.id());
@@ -63,6 +99,11 @@ class MainFrameIT {
         showFrame();
         onEdt(() -> {
             click("nav.QUIZZES");
+            var picker = component("quiz.assessments", JComboBox.class);
+            assertThat(picker.getItemCount()).isEqualTo(2);
+            click("quiz.cumulative");
+            assertThat(component("quiz.title", javax.swing.JLabel.class).getText()).contains("Module");
+            click("quiz.list");
             click("quiz.start.git");
             click("quiz.option.2");
             click("themeToggle");
@@ -92,7 +133,7 @@ class MainFrameIT {
             component("fontSize", JComboBox.class).setSelectedItem(18);
         });
         for (String step : new String[]{"nav.DASHBOARD", "nav.COURSES", "course.git", "lesson.git-1",
-                "lesson.practice", "nav.QUIZZES", "quiz.topic", "nav.PROGRESS", "nav.SETTINGS",
+                "lesson.practice", "nav.QUIZZES", "nav.PROGRESS", "nav.SETTINGS",
                 "nav.REFERENCE", "nav.MASTERY"}) {
             onEdt(() -> click(step));
             var image = new BufferedImage(960, 640, BufferedImage.TYPE_INT_RGB);
@@ -206,11 +247,26 @@ class MainFrameIT {
             click("practice.back");
             frame.validate();
             assertThat(scroll.getViewport().getViewPosition().y).isEqualTo(before);
-            click("lesson.review");
+            assertThat(component("lesson.review", AbstractButton.class).isEnabled()).isFalse();
+            click("lesson.complete");
+            assertThat(component("lesson.review", AbstractButton.class).isEnabled()).isFalse();
+            click("lesson.practice");
+            var input = component("practice.input", JTextField.class);
+            input.setText("pwd");
+            input.postActionEvent();
+            click("practice.next");
+            input.setText("pwd -P");
+            input.postActionEvent();
+            click("practice.back");
+            click("nav.QUIZZES");
+            assertThat(component("quiz.topics", JComboBox.class).getItemCount()).isOne();
+            click("quiz.topic");
             click("quiz.next");
-            assertThat(frame.getGlassPane().isVisible()).isFalse();
+            click("quiz.next");
             click("quiz.submit");
-            click("quiz.back");
+            click("quiz.review");
+            assertThat(component("quiz.explanation", javax.swing.JTextArea.class).getText()).contains("Example 2", "pwd -L");
+            click("quiz.lesson");
             assertThat(component("lesson.next", AbstractButton.class).isEnabled()).isFalse();
         });
     }
@@ -224,7 +280,7 @@ class MainFrameIT {
             assertThat(context.progress().current().recent()).containsExactly("linux-1");
             click("nav.QUIZZES");
             assertThat(component("quiz.start.linux", AbstractButton.class).isEnabled()).isFalse();
-            assertThat(component("quiz.topics", JComboBox.class).getItemCount()).isEqualTo(context.courses().size());
+            assertThat(find(frame, "quiz.topics")).isNull();
             click("nav.PRACTICE");
             var first = context.courses().stream().map(c -> c.lessons().getFirst().id()).toList();
             assertThat(component("practice.exercise", JComboBox.class).getItemCount()).isEqualTo(
@@ -275,6 +331,11 @@ class MainFrameIT {
             input.setText("sort stock | uniq -D");
             input.postActionEvent();
             click("nav.COURSES");
+            click("lesson.complete");
+            click("lesson.practice");
+            input.setText("sort stock | uniq -d");
+            input.postActionEvent();
+            click("practice.back");
             click("lesson.practice.3");
             for (String command : new String[]{"sort stock", "sort stock | uniq -d", "sort stock | uniq -D"}) {
                 input.setText(command);
@@ -284,13 +345,15 @@ class MainFrameIT {
             click("lesson.review");
             for (String answer : new String[]{"-c", "sort stock | uniq -d", "sort stock | uniq -D"}) {
                 component("quiz.answer", JTextField.class).setText(answer);
-                click(answer.endsWith("-D") ? "quiz.submit" : "quiz.next");
+                click("quiz.next");
             }
+            chooseExample("uniq stock");
+            click("quiz.submit");
             assertThat(component("quiz.score", javax.swing.JLabel.class).getText()).contains("100%");
             click("quiz.retry");
             assertThat(component("quiz.answer", JTextField.class).getText()).isEmpty();
             click("nav.MASTERY");
-            assertThat(component("mastery.xp", javax.swing.JLabel.class).getText()).startsWith((initial + 170) + " XP");
+            assertThat(component("mastery.xp", javax.swing.JLabel.class).getText()).startsWith((initial + 200) + " XP");
             component("mastery.tabs", javax.swing.JTabbedPane.class).setSelectedIndex(1);
             click("mastery.reveal");
             click("mastery.again");
@@ -331,6 +394,8 @@ class MainFrameIT {
             click("quiz.next");
             assertThat(frame.getGlassPane().isVisible()).isTrue();
             component("quiz.answer", JTextField.class).setText("pwd -P");
+            click("quiz.next");
+            chooseExample("pwd");
             click("quiz.submit");
             click("quiz.back");
             click("lesson.next");
@@ -346,6 +411,17 @@ class MainFrameIT {
             click("dashboard.COURSES");
             assertThat(context.progress().current().recent().getFirst()).isEqualTo("linux-2");
         });
+    }
+
+    private void chooseExample(String text) {
+        for (int i = 0; i < 3; i++) {
+            String name = "quiz.option." + i;
+            if (text.equals(component(name, AbstractButton.class).getText())) {
+                click(name);
+                return;
+            }
+        }
+        throw new AssertionError("Missing example: " + text);
     }
 
     private void click(String name) {

@@ -32,7 +32,7 @@
           "objective": "List dotfiles without the special directory entries.",
           "explanation": "A project can look empty when it contains only names beginning with a dot. A plain listing skips these names, including configuration files such as .editorconfig.",
           "examples": [
-            {"command": "ls -A", "explanation": "Show ordinary names and dotfiles, omitting . and .. only."},
+            {"command": "ls -A", "explanation": "Show ordinary names like src and dotfiles like .env, omitting . and .. only."},
             {"command": "ls -a", "explanation": "Also show . for this directory and .. for its parent."},
             {"command": "ls", "explanation": "Compare the default listing with the earlier ones. README.md stays visible while .gitignore disappears."},
             {"command": "ls -A1", "explanation": "Combine almost-all with the digit 1 to put each name on its own line for easier scanning."},
@@ -73,7 +73,7 @@
           "objective": "Create a directory relative to your current location.",
           "explanation": "mkdir adds a directory entry under an existing parent. A simple name uses the working directory as that parent. Creating the folder leaves your shell in place.",
           "examples": [
-            {"command": "mkdir docs", "explanation": "Create an empty child directory named docs."},
+            {"command": "mkdir docs", "explanation": "Create an empty child directory named docs. The equivalent mkdir ./docs spells out the current directory with ./."},
             {"command": "ls -A", "explanation": "Check that docs now appears beside the existing entries."},
             {"command": "mkdir notes drafts", "explanation": "Create two sibling directories. Each space-separated name is a separate destination."},
             {"command": "mkdir -p guides/setup", "explanation": "Create guides if needed, then create setup inside it. Repeating this succeeds if both are already directories."},

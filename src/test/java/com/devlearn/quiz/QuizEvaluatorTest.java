@@ -15,6 +15,18 @@ import static org.assertj.core.api.Assertions.*;
 
 class QuizEvaluatorTest {
     @Test
+    void acceptsOrdinaryWordCaseAndSimpleSpacingButPreservesFlagsAndQuotedText() {
+        var quiz = new Quiz("sample", "Recall", List.of(
+                new Question("word", QuestionType.FILL_IN_THE_BLANK, "Role", List.of(), List.of("host"), "Application"),
+                new Question("flag", QuestionType.FILL_IN_THE_BLANK, "Flag", List.of(), List.of("-D"), "All copies"),
+                new Question("simple", QuestionType.COMMAND, "Physical path", List.of(), List.of("pwd -P"), "Physical"),
+                new Question("quoted", QuestionType.COMMAND, "Directory", List.of(), List.of("cd 'a b'"), "One space")));
+        var result = QuizEvaluator.evaluate(quiz, Map.of("word", List.of("Host"), "flag", List.of("-d"),
+                "simple", List.of("pwd   -P"), "quoted", List.of("cd 'a  b'")));
+        assertThat(result.reviews()).extracting(QuizEvaluator.Review::correct).containsExactly(true, false, true, false);
+    }
+
+    @Test
     void scoresSevenOutOfTenByIdAndSnapshotsAnswersInQuestionOrder() {
         var questions = IntStream.rangeClosed(1, 10).mapToObj(i ->
                 new Question("q" + i, QuestionType.COMMAND, "Command " + i, List.of(),

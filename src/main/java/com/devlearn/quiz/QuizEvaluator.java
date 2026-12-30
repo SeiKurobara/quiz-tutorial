@@ -49,7 +49,23 @@ public final class QuizEvaluator {
         if (question.type() == QuestionType.MULTIPLE_SELECT) {
             return response.size() == question.answers().size() && response.containsAll(question.answers());
         }
-        // Text keys may list equivalent commands. Preserve case and internal whitespace.
-        return response.size() == 1 && question.answers().contains(response.getFirst().strip());
+        if (response.size() != 1) return false;
+        String value = response.getFirst().strip();
+        if (question.answers().contains(value)) return true;
+        if (question.type() == QuestionType.COMMAND) {
+            // Never collapse quoted spaces, escapes or tabs that could change an argument.
+            return question.answers().stream().anyMatch(key -> simple(key) && simple(value)
+                    && key.replaceAll(" +", " ").equals(value.replaceAll(" +", " ")));
+        }
+        if (question.type() != QuestionType.FILL_IN_THE_BLANK) return false;
+        return question.answers().stream().anyMatch(key -> switch (key) {
+            case "host", "token", "top-k", "tab", "tcp", "first", "last", "network", "base", "Server" ->
+                    key.equalsIgnoreCase(value);
+            default -> false;
+        });
+    }
+
+    private static boolean simple(String value) {
+        return value.matches("[a-zA-Z0-9 ./_:=@-]+");
     }
 }

@@ -38,7 +38,7 @@
       ["umask 002","Block only write access for others. New files get 0664 and directories get 0775."]
     ],
     "mistake":"A mask never adds execute permission to a file requested with mode 0666.",
-    "tip":"Read each set mask bit as a permission to remove from the requested mode.",
+    "tip":"Read each set mask bit as a permission to remove from the requested mode. Changing the mask affects new files, never existing ones.",
     "labs":[
       ["Use umask with a short flag to display allowed permissions symbolically.","umask -S","Bash displays u=rwx,g=rx,o=rx.","Use uppercase S for symbolic output."],
       ["Use umask with three digits to block group write and all permissions for others only.","umask 027","New files requested as 0666 get 0640.","Mask 2 clears write; 7 clears all three bits."]
@@ -144,7 +144,7 @@
     "meaning":"Assign a value to a name and expand that name to reuse the value.",
     "story":"Trivia: Bash permits digits in a variable name after the first character.",
     "source":"https://www.gnu.org/software/bash/manual/html_node/Shell-Parameters.html",
-    "intro":"A release label needs a short base name and a suffix. Each example starts with the Bash variable tag set to beta and tag_2 unset.",
+    "intro":"A release label needs a short base name and a suffix. Each example starts with tag set to beta and tag_2 unset. Bash reads the entire name in $tag_2, including the underscore and digit. Use ${tag}_2 to append a suffix instead.",
     "examples":[
       ["tag=stable","Replace beta with stable in the current shell."],
       ["tag='release candidate'","Store both words in a single value without the quote characters."],
@@ -176,7 +176,7 @@
       ["printf '[%s]' \"$city\"'!'","Adjacent quoted pieces form one word, producing [New York!]."]
     ],
     "mistake":"Single quotes around a variable reference prevent its value from being substituted.",
-    "tip":"Use double quotes when you want the value and single quotes when you want the exact text.",
+    "tip":"Double quotes keep the expanded value New York together as 1 argument. Use single quotes when you want the exact literal text.",
     "labs":[
       ["Use printf '[%s]' followed by double-quoted $city to show its value as one argument.","printf '[%s]' \"$city\"","The result is [New York] with one pair of brackets.","Enclose the dollar sign and name together."],
       ["Use printf '[%s]' followed by single-quoted $city to show the literal reference.","printf '[%s]' '$city'","The result is [$city].","Use the same quote style as the format."]
@@ -245,7 +245,7 @@
       ["set +o pipefail","Disable pipefail. The next false | true pipeline will again return 0."]
     ],
     "mistake":"Pipefail does not select the largest status or stop the pipeline at the first failure.",
-    "tip":"Read $? immediately after the pipeline, before another command replaces its status.",
+    "tip":"With pipefail, the rightmost nonzero status wins: 5, 2, 0 gives 2. All zeros give zero. Read $? immediately after the pipeline.",
     "labs":[
       ["Enable pipefail in Bash using set and the named option syntax.","set -o pipefail","The option is on. A subsequent false | true returns 1.","Use minus o before the option name."],
       ["Disable pipefail in Bash using set and the named option syntax.","set +o pipefail","The option is off. A subsequent false | true returns 0.","Use plus o to turn a named option off."]
