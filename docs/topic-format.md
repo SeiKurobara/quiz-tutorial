@@ -1,5 +1,28 @@
 # DevLearn topic packs
 
+All paths below are relative to `src/main/resources`. To add a subject:
+
+1. Add its stable lowercase slug to `courses/index.json`, a base course
+   in `courses/<slug>.json` and a foundation quiz in `quizzes/quizzes.json`.
+   Follow the existing course, module, lesson and quiz schemas.
+2. Add an entry in `topics/foundations.json` for each base lesson, using
+   its existing ID and examples, with one transfer lab. Supply the primary
+   lab in `exercises/<slug>.json` using the exercise schema in `exercises/labs.json`.
+   Use `engine: "challenge"` with accepted `answers` and nonempty `output`
+   for new subjects without a specialized Java simulator.
+3. Add ordered `{course,file,level,title}` entries to `topics/index.json`.
+   Each file is a slug without extension. The pack generates lessons,
+   reference cards, labs and topic quizzes. Keep lesson IDs globally unique
+   and never reorder published labs: IDs use `<lesson>-lab-<number>`.
+4. Optional: add a `project-` ID in `topics/projects.json` linked by `lessonId`.
+   A project uses ordered, distinct `answers`, one feedback line per step in
+   `output`, and a `goal` describing the first input. Later feedback introduces
+   the next step. The project engine tracks a cursor, not a shell.
+5. Run `./mvnw clean verify` with a graphical display. Check the answer keys
+   against their sources and test negative cases before publishing. New
+   stateful behaviors implement `PracticeEngine` and register in `PracticeService`.
+   Ordinary topic additions need no Java or UI changes.
+
 Each `src/main/resources/topics/<pack>.json` is an array of topics in lesson
 order. Each topic has these fields (example only):
 

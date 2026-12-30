@@ -12,11 +12,15 @@ Type the command or paste it into the simulated terminal and press Enter.
 Return to Courses to mark the lesson complete. Next, experiment with `ls -a`
 and `ls -A`: which one hides the current and parent directory entries?
 
-- Three beginner courses, six modules, twelve lessons and twelve linked labs.
+- Linux, Git and Docker from beginner through advanced: 15 modules, 120 lessons
+  and 600 examples. Search 120 entries in Reference, including command meanings,
+  trivia, history and clearly labeled memory aids.
 - Guided examples, common mistakes, tips, self-checks and resettable simulations.
-- Three five-question quizzes with previous/next navigation, explanations,
+- 12 stateful labs, 228 example-recall challenges and 12 three-step projects.
+  Recall and project inputs match scripted syntax; they are never executed.
+- Three foundation quizzes and 120 topic quizzes (363 questions) with explanations,
   answer review and retries. Unanswered questions count as incorrect.
-- Resume suggestions, recent lessons, completion bars and quiz history.
+- Resume suggestions, XP, badges, review recommendations and flashcards.
 - Keyboard navigation, light and dark themes and adjustable text.
 
 ## Install
@@ -41,8 +45,9 @@ FlatLaf and runs offline with Java 21+ and a graphical desktop.
 
 Use the sidebar or press Ctrl+K (Cmd+K on macOS) to search pages, courses,
 lesson titles and example commands, then
-Enter to open the first match. Alt+1 through Alt+6 select pages in sidebar
-order. Switch themes in Settings or the top bar, and choose 14, 16 or 18 pt
+Enter to open the first match. Alt+1 through Alt+5 select Dashboard through
+Progress; Alt+6 opens Settings, Alt+7 Reference and Alt+8 Mastery.
+Switch themes in Settings or the top bar, and choose 14, 16 or 18 pt
 text in Settings. Preferences are saved to `~/.devlearn/settings.json`.
 On Windows, close the application before rebuilding to release the JAR.
 
@@ -74,6 +79,7 @@ Tests use JUnit 5, AssertJ, Mockito and Swing's EDT APIs.
 ## Documentation and roadmap
 
 - [UAT walkthrough and limitations](docs/uat.md)
+- [Adding subjects and topic packs](docs/topic-format.md)
 - [Research and content review](docs/learning/README.md)
 - [Future backend integration](docs/backend-integration.md)
 
