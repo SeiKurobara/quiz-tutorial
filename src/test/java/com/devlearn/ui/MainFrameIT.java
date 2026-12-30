@@ -496,14 +496,11 @@ class MainFrameIT {
             assertThat(component("practice.exercise", JComboBox.class).getItemCount()).isEqualTo(
                     (int) context.practice().exercises().stream().filter(e -> first.contains(e.lessonId())).count());
             click("nav.MASTERY");
-            component("mastery.tabs", javax.swing.JTabbedPane.class).setSelectedIndex(3);
-            click("game.Command Match");
-            for (int i = 0; i < Math.min(5, first.size()); i++) {
-                assertThat(component("game.next", AbstractButton.class).isEnabled()).isFalse();
-                click("game.pick.0");
-                assertThat(component("game.pick.1", AbstractButton.class).isEnabled()).isFalse();
-                click("game.next");
-            }
+            var tabs = component("mastery.tabs", javax.swing.JTabbedPane.class);
+            assertThat(tabs.indexOfTab("Games")).isNegative();
+            tabs.setSelectedIndex(tabs.indexOfTab("Flashcards"));
+            click("mastery.reveal");
+            click("mastery.known");
             assertThat(context.progress().current().attempts()).isEmpty();
             assertThat(context.progress().current().exercises()).isEmpty();
         });

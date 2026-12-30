@@ -45,7 +45,7 @@ after downloading the artifact if testing offline.
 | Return to that lesson, start the project and enter `sort stock`. Try Reset and Hint twice. | Reset restores step one. The second hint shows syntax. Finish with sort, then the `-d` and `-D` pipelines in order. |
 | Take the topic quiz, review and retry. | Topic history is separate from the foundation quiz used for mastery. Retry clears the answers. |
 | Open Mastery, then Flashcards. Press F, 1, F, 2. | A missed card returns at the end of this session's deck. The second card counts as recalled. |
-| Open Mastery → Games and play Command Match. | One pick per round, immediate feedback, no change to XP or graded progress. |
+| Open Mastery → Flashcards and grade a recalled card. | The streak advances without changing graded progress. Roadmap and Badges remain available. |
 | Disable reward animations and retry a passed quiz. | Static feedback appears. A repeated perfect score earns no extra XP. |
 | Close and restart with the same profile. | Theme, size, completed lessons, exercises, quiz results and recent lessons persist. |
 | Cancel Reset, then confirm it on the test profile. Restart. | Cancel preserves progress; confirming clears learning history but keeps appearance. |

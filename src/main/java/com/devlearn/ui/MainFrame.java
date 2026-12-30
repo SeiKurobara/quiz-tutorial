@@ -282,8 +282,7 @@ public final class MainFrame extends JFrame {
             }
         }
         mastery.removeAll();
-        mastery.add(new MasteryPanel(achievements, this::openLesson, fontSize,
-                context.curriculum().reference(), this::celebrate));
+        mastery.add(new MasteryPanel(achievements, this::openLesson, fontSize));
         dashboard.removeAll();
         dashboard.add(new DashboardPanel(controller, fontSize, summary, this::openLesson, this::openCourse, appearance(), this::openRoadmap));
         progressView.removeAll();

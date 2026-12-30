@@ -10,7 +10,7 @@ The following are release targets, not claims of completion.
 | 28 | Reusable interactive labs: attention, tokenization, embeddings, training, hardware, retrieval and orchestration. | RC.9 onward |
 | 29 | Optional local model comparisons, sampling, throughput, memory where supported, embeddings, retrieval and experiment history. | RC.10 |
 | 30 | Stateful offline Linux files and processes, Git graphs and conflicts, Docker lifecycles and networks. | RC.11 |
-| 31 | Mini-games, spaced review, daily challenges, adaptive difficulty and skill maps. | RC.12 |
+| 31 | Adaptive learning and personalized mastery: spaced review, targeted practice and skill maps. | RC.12 |
 | 32 | English Pre-A1 to C2, independent language skills and professional specializations. | RC.13 |
 | 33 | Mathematics from arithmetic through calculus, linear algebra, probability and advanced branches. | RC.14 |
 | 34 | SQL, Java, Python, web development, networking, algorithms, data structures, DevOps and cloud. | RC.15 |

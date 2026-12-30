@@ -119,8 +119,7 @@ opens after the foundation lessons. Reference remains available for study;
 filter by subject and module, then search within that selection.
 
 Mastery shows your level, badges, remaining requirements and unlocked
-flashcards. Gain a level every 250 XP. In **Mastery → Games**, play Command
-Match using unlocked topics. Game scores are temporary. Turn off confetti
+flashcards. Gain a level every 250 XP. Turn off confetti
 or enable the optional reward beep in Settings.
 
 The current build reads previous settings and progress. Existing completions

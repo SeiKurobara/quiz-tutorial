@@ -21,11 +21,10 @@ public final class MasteryPanel extends JPanel {
 
     public MasteryPanel(List<Course> courses, UserProgress progress, Map<String, List<String>> exerciseIdsByLesson,
                         Consumer<String> openLesson, int fontSize) {
-        this(Mastery.from(courses, progress, exerciseIdsByLesson), openLesson, fontSize, Map.of(), text -> {});
+        this(Mastery.from(courses, progress, exerciseIdsByLesson), openLesson, fontSize);
     }
 
-    MasteryPanel(Mastery mastery, Consumer<String> openLesson, int fontSize,
-                 Map<String, com.devlearn.curriculum.Topic> topics, Consumer<String> celebrate) {
+    MasteryPanel(Mastery mastery, Consumer<String> openLesson, int fontSize) {
         super(new BorderLayout(0, 6));
         this.fontSize = fontSize;
         var score = new JLabel(mastery.xp() + " XP   ·   Level " + mastery.level() + "   ·   " +
@@ -51,8 +50,6 @@ public final class MasteryPanel extends JPanel {
                 .filter(Mastery.Step::unlocked).map(Mastery.Step::lesson).toList();
         tabs.addTab("Flashcards", flashcards(new Flashcards(available)));
         tabs.addTab("Badges", badges(mastery));
-        tabs.addTab("Games", new GamesPanel(available.stream().map(l -> topics.get(l.id()))
-                .filter(java.util.Objects::nonNull).toList(), celebrate));
         add(tabs);
     }
 
