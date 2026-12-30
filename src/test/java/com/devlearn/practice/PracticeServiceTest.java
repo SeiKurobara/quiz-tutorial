@@ -18,10 +18,16 @@ class PracticeServiceTest {
     }
 
     @Test void catalogHasUniqueNamedLabsWithInstructions() {
-        assertThat(service.exercises()).hasSize(12).allSatisfy(lab -> {
+        assertThat(service.exercises()).hasSizeGreaterThanOrEqualTo(12).allSatisfy(lab -> {
             assertThat(lab.toString()).isNotBlank();
+            assertThat(lab.lessonId()).isNotBlank();
             assertThat(lab.goal()).isNotBlank();
             assertThat(lab.hint()).isNotBlank();
+            for (String answer : lab.answers()) {
+                var result = service.start(lab.id()).run(answer);
+                assertThat(result.solved()).as(lab.id()).isTrue();
+                if (lab.engine().equals("challenge")) assertThat(result.output()).isEqualTo(lab.output());
+            }
         }).extracting(PracticeService.Exercise::id).doesNotHaveDuplicates();
         assertThatThrownBy(() -> service.start("other")).isInstanceOf(IllegalArgumentException.class);
     }
@@ -117,6 +123,11 @@ class PracticeServiceTest {
         assertThat(shell.run("git commit -m 'Update docs'").output()).contains("1 insertion");
         assertThat(shell.run("git status").output()).contains("clean");
         assertThat(shell.run("git diff --cached").output()).isEmpty();
+        assertThat(service.start("git-2").run("git status").output()).contains("not staged");
+        var commit = service.start("git-4");
+        assertThat(commit.run("git commit -m 'Update docs'").solved()).isTrue();
+        commit.reset();
+        assertThat(commit.run("git status").output()).contains("to be committed");
     }
 
     @Test void dockerDistinguishesStoppedAndRunningContainers() {
