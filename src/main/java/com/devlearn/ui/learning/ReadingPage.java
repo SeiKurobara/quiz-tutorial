@@ -6,6 +6,18 @@ import java.awt.*;
 
 /** Measures wrapped paragraphs at the viewport width, including inside cards. */
 public final class ReadingPage extends JPanel implements Scrollable {
+    private int columnWidth = Integer.MAX_VALUE;
+
+    public void setColumnWidth(int width) {
+        columnWidth = width;
+        revalidate();
+    }
+
+    @Override public Insets getInsets() {
+        Insets in = super.getInsets();
+        int extra = Math.max(0, getWidth() - columnWidth) / 2;
+        return new Insets(in.top, in.left + extra, in.bottom, in.right + extra);
+    }
     public ReadingPage() {
         super(new Stack(14));
         setOpaque(false);

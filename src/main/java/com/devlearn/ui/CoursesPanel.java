@@ -8,7 +8,8 @@ import com.devlearn.model.CourseModule;
 import com.devlearn.model.Example;
 import com.devlearn.model.Lesson;
 import com.devlearn.service.ProgressService;
-import com.devlearn.ui.components.CardPanel;
+import com.devlearn.ui.learning.LearningLayout;
+import static com.devlearn.ui.learning.LearningLayout.*;
 import com.devlearn.ui.learning.CommandPane;
 import com.devlearn.ui.learning.ReadingPage;
 import com.devlearn.model.AppSettings.Appearance;
@@ -136,6 +137,7 @@ public final class CoursesPanel extends JPanel {
     private void render(boolean reset) {
         if (getRootPane() != null) getRootPane().repaint();
         page.removeAll();
+        page.setColumnWidth(lesson == null ? Integer.MAX_VALUE : 900);
         tracker.removeAll();
         tracker.setVisible(lesson != null);
         Set<String> done = progress.current().lessons();
@@ -217,10 +219,9 @@ public final class CoursesPanel extends JPanel {
         if (notice != null && !path.cleared(lesson.id())) intro.add(body(notice));
         intro.add(accent("Lesson " + (index + 1) + " of " + lessons.size() + (complete ? "   ·   ✓ Completed" : "")));
         intro.add(heading(lesson.title()));
-        intro.add(accent(path.cleared(lesson.id()) ? "Checkpoint passed" : "Checkpoint"));
-        if (!path.cleared(lesson.id())) intro.add(body(path.remaining(lesson.id())));
-        intro.add(accent("Objective"));
+        intro.add(accent("Learning objective"));
         intro.add(body(lesson.objective()));
+        intro.add(accent("How it works"));
         intro.add(body(lesson.explanation()));
         var topic = topics.get(lesson.id());
         if (topic != null) {
@@ -229,14 +230,15 @@ public final class CoursesPanel extends JPanel {
             intro.add(body(topic.story()));
         }
         page.add(intro);
+        page.add(heading("Worked examples"));
         int number = 0;
         for (Example example : lesson.examples()) {
-            JPanel sample = card();
-            sample.add(accent("Example " + ++number));
-            sample.add(new CommandPane(example.command(), fontSize));
-            JButton copy = button("lesson.copy." + (number - 1), "Copy example");
+            JPanel sample = section(new ReadingPage.Stack(SM), MD);
+            JButton copy = button("lesson.copy." + number, "Copy example");
+            copy.putClientProperty("FlatLaf.style", "margin: 3,10,3,10");
             copy.addActionListener(event -> copyCommand(copy, example.command()));
-            sample.add(copy);
+            sample.add(actions(accent("Example " + ++number), copy));
+            sample.add(new CommandPane(example.command(), fontSize));
             sample.add(body(example.explanation()));
             page.add(sample);
         }
@@ -339,9 +341,9 @@ public final class CoursesPanel extends JPanel {
         var meter = new JPanel(new BorderLayout());
         meter.setOpaque(false);
         meter.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 12));
-        var summary = new JLabel((complete ? "✓" : "○") + " Lesson     "
+        var summary = body((complete ? "✓" : "○") + " Lesson   "
                 + (ids.size() - pending.size()) + "/" + ids.size() + " activities"
-                + (quiz ? (path.passed(lesson.id()) ? "     ✓ Quiz" : "     ○ Quiz") : ""));
+                + (quiz ? (path.passed(lesson.id()) ? "   ✓ Quiz" : "   ○ Quiz 80%") : ""));
         meter.add(summary);
         meter.add(bar, BorderLayout.SOUTH);
         tracker.add(meter);
@@ -384,9 +386,7 @@ public final class CoursesPanel extends JPanel {
     }
 
     private JPanel card() {
-        JPanel panel = new CardPanel(new ReadingPage.Stack(10));
-        panel.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
-        return panel;
+        return section(new ReadingPage.Stack(MD), LG);
     }
 
     private JPanel pair(JButton left, JButton right) {
@@ -413,7 +413,7 @@ public final class CoursesPanel extends JPanel {
 
     private JTextArea heading(String value) {
         JTextArea text = body(value);
-        text.setFont(text.getFont().deriveFont(Font.BOLD, fontSize + 5f));
+        text.setFont(LearningLayout.heading(fontSize));
         return text;
     }
 

@@ -136,6 +136,47 @@ class MainFrameIT {
         });
     }
 
+    @Test void adaptiveLessonAndPracticeLayouts() throws Exception {
+        onEdt(() -> {
+            frame.setSize(1440, 900);
+            click("nav.COURSES");
+            click("course.linux");
+            click("lesson.linux-1");
+            captureQuiz("reading-dark");
+            assertThat(component("lesson.complete", AbstractButton.class).getWidth()).isBetween(600, 900);
+            click("lesson.practice");
+        });
+        onEdt(() -> {
+            var split = component("practice.split", javax.swing.JSplitPane.class);
+            assertThat(split.getOrientation()).isEqualTo(javax.swing.JSplitPane.HORIZONTAL_SPLIT);
+            captureQuiz("practice-dark");
+            click("themeToggle");
+            captureQuiz("practice-light");
+            click("practice.back");
+            captureQuiz("reading-light");
+            click("nav.SETTINGS");
+            component("fontSize", JComboBox.class).setSelectedItem(18);
+            frame.setSize(960, 640);
+            click("nav.COURSES");
+            captureQuiz("reading-18");
+            click("lesson.practice");
+        });
+        onEdt(() -> {
+            var split = component("practice.split", javax.swing.JSplitPane.class);
+            assertThat(split.getOrientation()).isEqualTo(javax.swing.JSplitPane.VERTICAL_SPLIT);
+            captureQuiz("practice-small");
+            var input = component("practice.input", JTextField.class);
+            assertThat(input.getVisibleRect().width).isGreaterThan(150);
+            input.setText("pwd");
+            input.postActionEvent();
+            assertThat(context.progress().current().exercises()).contains("linux-1");
+            click("nav.SETTINGS");
+            click("settings.contrast");
+            click("nav.PRACTICE");
+            captureQuiz("practice-contrast");
+        });
+    }
+
     private void captureQuiz(String name) {
         frame.validate();
         var image = new BufferedImage(frame.getWidth(), frame.getHeight(), BufferedImage.TYPE_INT_RGB);

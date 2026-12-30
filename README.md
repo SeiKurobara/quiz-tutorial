@@ -31,6 +31,11 @@ and `ls -A`: which one hides the current and parent directory entries?
 
 ### Course artwork and button help
 
+Lessons use a centered reading column with copyable examples and a pinned
+checkpoint tracker. In Practice, drag the divider to resize the instructions
+and the simulated terminal. Narrow windows stack the instructions above the
+terminal. Press Enter to submit; resizing keeps the current session.
+
 Linux, Git, Docker and Large language models have individual palettes and
 offline vector backgrounds. Adjust course themes, background designs,
 intensity, animation, high contrast and reduced motion in **Settings**.

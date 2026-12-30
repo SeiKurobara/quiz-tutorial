@@ -10,6 +10,7 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.util.function.Consumer;
 import com.devlearn.mastery.LearningPath;
+import static com.devlearn.ui.learning.LearningLayout.*;
 
 public final class PracticePanel extends JPanel {
     private final PracticeService service;
@@ -17,6 +18,11 @@ public final class PracticePanel extends JPanel {
     private final Runnable changed;
     private final JComboBox<Exercise> selector;
     private final JTextArea goal = new JTextArea(3, 20);
+    private final JLabel meter = new JLabel();
+    private final JSplitPane split = new JSplitPane();
+    private final JPanel instructions = section(new BorderLayout(SM, SM), MD);
+    private final JLabel terminalTitle = new JLabel("  ›_   Simulated terminal");
+    private int splitMode = -1;
     private final JLabel status = new JLabel();
     private final JTextArea output = new JTextArea(6, 25);
     private final JTextField input = new JTextField(16);
@@ -57,7 +63,13 @@ public final class PracticePanel extends JPanel {
         goal.setOpaque(false);
         goal.setLineWrap(true);
         goal.setWrapStyleWord(true);
-        top.add(goal, BorderLayout.SOUTH);
+        var goalScroll = new JScrollPane(goal);
+        goalScroll.setBorder(null);
+        goalScroll.setOpaque(false);
+        goalScroll.getViewport().setOpaque(false);
+        instructions.add(goalScroll);
+        instructions.add(meter, BorderLayout.NORTH);
+        goal.getAccessibleContext().setAccessibleName("Challenge instructions and hints");
 
         var mono = new Font(Font.MONOSPACED, Font.PLAIN, fontSize);
         output.setName("practice.output");
@@ -78,6 +90,7 @@ public final class PracticePanel extends JPanel {
             if (selected() == null) return;
             assisted = true;
             String hint = hints++ == 0 ? selected().hint() : "Try: " + selected().answers().get(step);
+            goal.setText(selected().goal() + "\n\nHint: " + hint);
             append("\nHint: " + hint + "\n" + session.prompt());
         }));
         actions.add(button("Reset", this::reset));
@@ -86,16 +99,50 @@ public final class PracticePanel extends JPanel {
         bottom.add(new JLabel("$"), BorderLayout.WEST);
         bottom.add(input);
         bottom.add(actions, BorderLayout.EAST);
-        var content = new JPanel(new BorderLayout(0, 10));
-        content.add(top, BorderLayout.NORTH);
-        content.add(new JScrollPane(output));
+        var content = new JPanel(new BorderLayout(0, SM));
+        terminalTitle.setFont(terminalTitle.getFont().deriveFont(Font.BOLD));
+        content.add(terminalTitle, BorderLayout.NORTH);
+        var terminal = new JScrollPane(output);
+        terminal.setBorder(null);
+        content.add(terminal);
         var footer = new JPanel(new BorderLayout());
         for (var panel : new JPanel[]{footer, actions, content, top}) panel.setOpaque(false);
         footer.add(bottom);
         footer.add(launch, BorderLayout.SOUTH);
         content.add(footer, BorderLayout.SOUTH);
-        add(content);
+        split.setName("practice.split");
+        split.setBorder(null);
+        split.setOpaque(false);
+        split.setContinuousLayout(true);
+        split.setResizeWeight(.35);
+        split.setLeftComponent(instructions);
+        split.setRightComponent(content);
+        split.setDividerSize(SM);
+        split.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override public void componentResized(java.awt.event.ComponentEvent e) { adapt(); }
+        });
+        var workspace = new JPanel(new BorderLayout(0, SM));
+        workspace.setOpaque(false);
+        workspace.add(top, BorderLayout.NORTH);
+        workspace.add(split);
+        add(workspace);
         reset();
+    }
+
+    private void adapt() {
+        if (split.getWidth() == 0) return;
+        int mode = split.getWidth() >= Math.max(760, 45 * input.getFont().getSize())
+                ? JSplitPane.HORIZONTAL_SPLIT : JSplitPane.VERTICAL_SPLIT;
+        if (mode == splitMode) return;
+        splitMode = mode;
+        split.setOrientation(mode);
+        boolean compact = mode == JSplitPane.VERTICAL_SPLIT;
+        instructions.remove(meter);
+        instructions.add(meter, compact ? BorderLayout.WEST : BorderLayout.NORTH);
+        terminalTitle.setVisible(!compact);
+        split.getLeftComponent().setMinimumSize(new Dimension(210, 86));
+        split.getRightComponent().setMinimumSize(new Dimension(390, 110));
+        split.setDividerLocation(.35);
     }
 
     void connect(Consumer<String> back, Consumer<String> celebrate) {
@@ -135,6 +182,10 @@ public final class PracticePanel extends JPanel {
 
     private void updateNext() {
         boolean solved = progress.current().exercises().contains(selected().id());
+        var group = service.exercises().stream().filter(e -> e.lessonId().equals(selected().lessonId())).toList();
+        long done = group.stream().filter(e -> progress.current().exercises().contains(e.id())).count();
+        meter.setText(done + "/" + group.size() + " complete");
+        meter.getAccessibleContext().setAccessibleName("Lesson activities: " + meter.getText());
         Availability.set(next, solved && nextExercise().isPresent(), solved
                 ? "All exercises for this lesson are complete. Return to Courses." : "Solve this exercise first.");
     }
@@ -181,7 +232,10 @@ public final class PracticePanel extends JPanel {
         updateBanner();
         input.setFont(input.getFont().deriveFont((float) size));
         output.setFont(output.getFont().deriveFont((float) size));
-        goal.setFont(goal.getFont().deriveFont(size + 2f));
+        goal.setFont(goal.getFont().deriveFont((float) size));
+        status.setFont(status.getFont().deriveFont(Font.BOLD, (float) size));
+        terminalTitle.setFont(terminalTitle.getFont().deriveFont(Font.BOLD, (float) size));
+        adapt();
     }
 
     public void openExercise(String lessonId) {
@@ -201,6 +255,7 @@ public final class PracticePanel extends JPanel {
         step = hints = 0;
         assisted = false;
         goal.setText(selected().goal());
+        goal.setCaretPosition(0);
         status.setText(progress.current().exercises().contains(selected().id()) ? "Completed" : "Ready");
         input.setText("");
         output.setText(switch (selected().engine()) {
@@ -255,7 +310,8 @@ public final class PracticePanel extends JPanel {
             updateNext();
             celebrate.accept("Exercise complete!");
         } else if (!progress.current().exercises().contains(selected().id())) {
-            status.setText(result.error() ? "Try again" : "In progress");
+            status.setText(result.error() ? (result.output().startsWith("Unknown command")
+                    ? "! Unsupported command" : "× Try again") : "› In progress");
             if (!result.error()) output.append("Command accepted. Keep working toward the goal.\n");
         }
         append(session.prompt());

@@ -1,4 +1,4 @@
-# DevLearn 1.0.0-rc.6 acceptance walkthrough
+# DevLearn 1.0.0-rc.7 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
@@ -14,6 +14,7 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| Open a lesson, copy an example and enter practice. Resize from a large window to 960×640. | The reading column stays centered. Instructions move above the terminal. Resizing preserves input and history. |
 | Browse each course in light and dark mode, then open its first lesson and practice. | Green terminal, orange branches, blue containers and purple network artwork follow the selected course. |
 | Hover over a locked lesson, click its disabled row, then try F1 or the header question mark. | Help identifies the first prerequisite. No action changes progress. Escape dismisses help. |
 | Follow the tracker into an exercise, solve it and return. | Task counts advance; the shortcut moves to the next unfinished activity. |
