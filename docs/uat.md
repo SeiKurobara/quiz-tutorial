@@ -1,4 +1,4 @@
-# DevLearn 1.0.0-rc.3 acceptance walkthrough
+# DevLearn 1.0.0-rc.4 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
@@ -14,6 +14,10 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| Start Large language models, choose Visual learning lab and open it in Practice. | With no Ollama service, all six offline stages work. Play stops at the prediction. |
+| With default `my pet`, choose `tea`, then `cat` and Predict & draw. | The first guess gives a hint; the second earns completion. Append returns to tokenization. |
+| Reset, apply `write java`, rotate embeddings, inspect the mask, then set temperature to zero. | Future cells are masked; `code` receives all the probability mass. |
+| Optional: choose Ollama experiment and Find local models. | A stopped service produces a readable error. With a compatible local model, Run locally displays ungraded text and the decode rate when available. |
 | Start Linux, reveal the quick check, copy `pwd` and open practice. | `pwd` reports a simulated project path. No real directory is accessed. |
 | Select Next challenge, solve `pwd -P`, use Back to Courses and mark complete. | The lesson and scroll position are retained. Next stays locked until the quiz passes. |
 | Try the topic quiz with a blank answer. Retry with `-L` and `pwd -P`. | Each correct answer shows feedback. Back to lesson now allows the second lesson. |
@@ -49,7 +53,7 @@ Retries cannot farm XP. Old completed IDs still count; expanded totals change
 the percentage. The quiz average includes topic attempts. Flashcard queues
 and unfinished projects are temporary.
 
-The 228 recall challenges and 12 scripted projects match the illustrated
+The 260 short-answer challenges and 18 scripted projects match the illustrated
 syntax, including case, quoting and flag order. Equivalent commands can be
 rejected. Only the original twelve labs model a mutable subject environment.
 

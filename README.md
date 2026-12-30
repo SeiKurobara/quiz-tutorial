@@ -1,7 +1,7 @@
 # DevLearn
 
 DevLearn is an offline-first desktop learning platform for Linux CLI, Docker,
-and Git. The application uses Java 21, Swing, FlatLaf, Jackson and Maven.
+Git and large language models. The application uses Java 21, Swing, FlatLaf, Jackson and Maven.
 All content is free. No account, server, Docker daemon or shell installation
 is required.
 
@@ -14,16 +14,32 @@ Choose **Next challenge**, solve the physical-path exercise, then use
 Next, experiment with `ls -a`
 and `ls -A`: which one hides the current and parent directory entries?
 
-- Linux, Git and Docker from beginner through advanced: 15 modules, 120 lessons
-  and 600 examples. Search 120 entries in Reference, including command meanings,
+- Four subjects with 29 modules, 136 lessons and 680 examples.
+  Search 136 entries in Reference, including command meanings,
   trivia, history and clearly labeled memory aids.
 - Guided examples, common mistakes, tips, self-checks and resettable simulations.
-- 12 stateful labs, 228 example-recall challenges and 12 three-step projects.
+- 12 stateful labs, 260 short-answer challenges, 18 three-step projects and one visual lab.
   Recall and project inputs match scripted syntax; they are never executed.
-- Three foundation quizzes and 120 topic quizzes (363 questions) with explanations,
+- Four foundation quizzes and 136 topic quizzes (414 question slots, including
+  three foundation review questions reused from LLM topics) with explanations,
   answer review and retries. Unanswered questions count as incorrect.
 - Resume suggestions, XP, badges, review recommendations and flashcards.
 - Keyboard navigation, light and dark themes and adjustable text.
+
+## Visual learning lab
+
+Open **Courses → Large language models → Start course → Visual learning lab**.
+In Practice choose **Open visual lab**. Follow `my pet` through a six-stage
+hand-built model. Try `write java` and `drink tea`. Rotate the three-dimensional
+vectors, read the attention grid, compare scores, adjust temperature, top-k
+and top-p, then predict a highest-probability word. The sampled word can
+differ. Use Append to feed the sample into the next step. This exercise
+counts toward the first checkpoint.
+
+The optional **Ollama experiment** tab contacts `127.0.0.1:11434` only on
+request. Find installed models, enter a prompt and choose Run locally. This
+experiment reports generated tokens per decoding second. It never downloads
+models or grades model output. All required exercises work without Ollama.
 
 ## Install
 
@@ -97,6 +113,7 @@ Tests use JUnit 5, AssertJ, Mockito and Swing's EDT APIs.
 
 - [UAT walkthrough and limitations](docs/uat.md)
 - [Adding subjects and topic packs](docs/topic-format.md)
+- [Parallel development and local model routing](docs/worktrees.md)
 - [Research and content review](docs/learning/README.md)
 - [Future backend integration](docs/backend-integration.md)
 

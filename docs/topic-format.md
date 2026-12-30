@@ -1,5 +1,17 @@
 # DevLearn topic packs
 
+For a **standalone subject**, use `topics/subjects.json` as demonstrated by
+`llm`. Provide a unique `id`, `title`, `description`, ordered `modules` with
+`title`, `level` and `file`, and `activities` (possibly `[]`). Each file
+points to a topic array in `topics/`. The first module supplies foundation
+lessons and its short checks form the foundation review. Every topic generates
+two exercises and three quiz items when using the layout below. Activity
+IDs must be globally unique. The decoder activity uses a UI completion event,
+not a typed command. No other indexes need updates for this format.
+
+For an existing subject with separately authored base lessons and quizzes,
+use the original layout below.
+
 All paths below are relative to `src/main/resources`. To add a subject:
 
 1. Add its stable lowercase slug to `courses/index.json`, a base course
