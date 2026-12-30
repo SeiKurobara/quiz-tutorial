@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class PracticePanelTest {
+    @org.junit.jupiter.api.io.TempDir java.nio.file.Path profile;
     @Test void onlySolvedCommandsNotifyProgressAndResetPreservesCompletion() throws Exception {
         var service = new PracticeService();
         var changes = new AtomicInteger();
@@ -22,7 +23,8 @@ class PracticePanelTest {
             public void reset() {}
         })) {
             SwingUtilities.invokeAndWait(() -> {
-                var panel = new PracticePanel(service, progress, changes::incrementAndGet, 16);
+                var panel = new PracticePanel(service, progress, changes::incrementAndGet, 16,
+                        new com.devlearn.repository.local.ExperimentHistory(profile));
                 panel.openExercise("docker-4");
                 var input = (JTextField) find(panel, "practice.input");
                 var output = (JTextArea) find(panel, "practice.output");

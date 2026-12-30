@@ -4,6 +4,10 @@
 These are baseline images, including Games before removal. Completion and scores
 are test fixtures. The optional Ollama tab was opened without querying models.
 
+**RC.10 follow-up:** [Retrieval](rc10/lab-retrieval.png) →
+[Compare](rc10/lab-comparison.png) → [History](rc10/lab-history.png).
+These three additional screenshots use offline ranking and simulated model replies.
+
 ## Start here
 
 | Page | 1366 × 768, dark, 16 pt | Other states |

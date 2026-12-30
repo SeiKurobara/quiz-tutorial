@@ -1,4 +1,4 @@
-# DevLearn 1.0.0-rc.9 acceptance walkthrough
+# DevLearn 1.0.0-rc.10 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
@@ -28,7 +28,10 @@ after downloading the artifact if testing offline.
 | Start Large language models, choose Visual learning lab and open it in Practice. | With no Ollama service, all six offline stages work. Play stops at the prediction. |
 | With default `my pet`, choose `tea`, then `cat` and Predict & draw. | The first guess gives a hint; the second earns completion. Append returns to tokenization. |
 | Reset, apply `write java`, rotate embeddings, inspect the mask, then set temperature to zero. | Future cells are masked; `code` receives all the probability mass. |
-| Optional: choose Ollama experiment and Find local models. | A stopped service produces a readable error. With a compatible local model, Run locally displays ungraded text and the decode rate when available. |
+| Without starting Ollama, choose Ollama experiment → Retrieval → Rank sources. | The Git passages rank ahead of Docker. Use in Compare copies a numbered prompt. Editing sources requires ranking again. |
+| Optional on an idle test machine: find local models and inspect Resources. | Discovery reports eligible models, RAM and available allocation metrics. Offline activities still work if the service is stopped. |
+| With installed models, rank using an embedding candidate, copy the prompt and compare two generators. | Each column shows the selected model and response. Decode rate and total duration are distinct. No XP or checkpoint is awarded. |
+| Save a run, reopen the lab and select History → View saved. Clear history and reopen. | The saved prompt, settings and outputs survive reopening until cleared. Learning progress is independent. |
 | Start Linux, reveal the quick check, copy `pwd` and open practice. | `pwd` reports a simulated project path. No real directory is accessed. |
 | Select Next challenge, solve `pwd -P`, use Back to Courses and mark complete. | The lesson and scroll position are retained. Next stays locked until the quiz passes. |
 | Before finishing practice, check Quizzes and the lesson quiz button. | The topic is unavailable until both the lesson and all linked exercises are complete. |

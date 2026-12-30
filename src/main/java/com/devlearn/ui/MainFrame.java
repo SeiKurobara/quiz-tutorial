@@ -116,7 +116,7 @@ public final class MainFrame extends JFrame {
                 new QuizzesPanel(context.quizzes(), context.progress(), this::refreshSummary, fontSize,
                         context.curriculum().reviews());
         practice = context.practice() == null ? null :
-                new PracticePanel(context.practice(), context.progress(), this::refreshSummary, fontSize);
+                new PracticePanel(context.practice(), context.progress(), this::refreshSummary, fontSize, context.history());
         courses = context.courses().isEmpty() ? null :
                 new CoursesPanel(context.courses(), context.progress(), this::startExercise,
                         this::startQuiz, this::refreshSummary, fontSize, context.curriculum().reference(), labIds,

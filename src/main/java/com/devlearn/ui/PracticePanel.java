@@ -4,6 +4,8 @@ import com.devlearn.practice.PracticeService;
 import com.devlearn.practice.PracticeService.Exercise;
 import com.devlearn.practice.PracticeSession;
 import com.devlearn.service.ProgressService;
+import com.devlearn.repository.local.ExperimentHistory;
+import com.devlearn.visual.LocalExperiment;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -39,8 +41,12 @@ public final class PracticePanel extends JPanel {
     private com.devlearn.model.AppSettings.Appearance appearance = com.devlearn.model.AppSettings.Appearance.defaults();
     private final java.util.Map<String, com.devlearn.model.Course> owners = new java.util.HashMap<>();
 
-    public PracticePanel(PracticeService service, ProgressService progress, Runnable changed, int fontSize) {
+    private final ExperimentHistory history;
+
+    public PracticePanel(PracticeService service, ProgressService progress, Runnable changed, int fontSize,
+                         ExperimentHistory history) {
         super(new BorderLayout(0, 10));
+        this.history = history;
         this.service = service;
         this.progress = progress;
         this.changed = changed;
@@ -286,7 +292,10 @@ public final class PracticePanel extends JPanel {
         });
         var tabs = new JTabbedPane();
         tabs.addTab("Offline decoder", lab);
-        tabs.addTab("Ollama experiment", new ExperimentPanel());
+        tabs.addTab("Ollama experiment", new ExperimentPanel(new LocalExperiment(), history));
+        tabs.addChangeListener(e -> {
+            if (tabs.getSelectedIndex() != 0) dialog.setTitle("Visual learning lab");
+        });
         for (var scenario : java.util.List.of(com.devlearn.visual.TransformerTrace.HEADS, com.devlearn.visual.TransformerTrace.CACHE))
             tabs.addTab(scenario.title(), new TraceLab(scenario, appearance.reducedMotion()));
         dialog.setContentPane(tabs);

@@ -61,10 +61,32 @@ and top-p, then predict a highest-probability word. The sampled word can
 differ. Use Append to feed the sample into the next step. This exercise
 counts toward the first checkpoint.
 
-The optional **Ollama experiment** tab contacts `127.0.0.1:11434` only on
-request. Find installed models, enter a prompt and choose Run locally. This
-experiment reports generated tokens per decoding second. It never downloads
-models or grades model output. All required exercises work without Ollama.
+### Local AI laboratory
+
+Open **Large language models → first lesson → Visual learning lab** in
+Practice, then select **Ollama experiment**. All graded activities work offline.
+
+1. **Retrieval** works without a model. Edit the question and one passage per
+   line, then choose **Rank sources**. Offline mode compares word counts using
+   cosine similarity. Try rephrasing the question without shared words.
+   **Use in Compare** copies the best two positive matches and question into
+   an editable prompt. Check citations against the numbered passages.
+2. **Find local models** queries only `127.0.0.1:11434`. Models with `embed`
+   in the name are candidates for semantic retrieval. Selecting one and
+   ranking sends the question and passages to the local embedding endpoint.
+3. **Compare** runs one or two installed models sequentially on the same
+   prompt with temperature, top-k and top-p controls. **Run locally** caps
+   each generation at 128 tokens. Tokens/s measures decoding, whereas total
+   duration includes setup. Answers are unverified and never graded.
+4. **Resources** shows the last discovery snapshot. Compare installed file
+   sizes with free system RAM and check Ollama-reported VRAM allocations.
+   Refresh with **Find local models**. Disk size alone cannot predict fit.
+5. **Save run** explicitly stores the last comparison, including the prompt
+   and replies, in plain text in `~/.devlearn/experiments.json` and its
+   `.bak` copy. **History** shows up to 20 saves. Clear history removes
+   both copies independently of learning progress.
+
+See the [RC.9 UI audit](docs/ui-audit/README.md) for the pre-redesign screenshots.
 
 ## Install
 

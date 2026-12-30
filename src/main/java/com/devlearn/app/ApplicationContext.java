@@ -11,6 +11,7 @@ import com.devlearn.repository.local.JsonCourseRepository;
 import com.devlearn.repository.local.JsonProgressRepository;
 import com.devlearn.repository.local.JsonQuizRepository;
 import com.devlearn.repository.local.JsonSettingsRepository;
+import com.devlearn.repository.local.ExperimentHistory;
 import com.devlearn.service.CourseService;
 import com.devlearn.service.ProgressService;
 import com.devlearn.service.QuizService;
@@ -20,7 +21,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 public record ApplicationContext(SettingsService settings, ProgressService progress, Curriculum curriculum,
-                                 QuizService quizzes, PracticeService practice, Roadmap roadmap) {
+                                 QuizService quizzes, PracticeService practice, Roadmap roadmap, ExperimentHistory history) {
     public List<Course> courses() {
         return curriculum.courses();
     }
@@ -36,7 +37,8 @@ public record ApplicationContext(SettingsService settings, ProgressService progr
                         new JsonQuizRepository().load().stream(), curriculum.subjectQuizzes().stream()).toList(), curriculum), null),
                 loadContent(() -> new PracticeService(curriculum.exercises()), null),
                 loadContent(() -> Roadmap.load(curriculum.courses(),
-                        ApplicationContext.class.getResourceAsStream("/topics/roadmap.json")), null));
+                        ApplicationContext.class.getResourceAsStream("/topics/roadmap.json")), null),
+                new ExperimentHistory(directory));
     }
 
     @FunctionalInterface
