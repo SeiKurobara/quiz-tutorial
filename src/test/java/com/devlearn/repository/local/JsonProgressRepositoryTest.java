@@ -16,6 +16,16 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.*;
 
 class JsonProgressRepositoryTest {
+    @Test void upgradesLegacyProgressWithoutInventingHintHistory(@TempDir Path directory) throws Exception {
+        var file = Files.writeString(directory.resolve("progress.json"), """
+                {"lessons":["linux-1"],"exercises":["linux-1"],"attempts":[],"recent":["linux-1"]}
+                """);
+        var saved = new JsonProgressRepository(file).load();
+        assertThat(saved.unassisted()).isEmpty();
+        assertThat(saved.exercises()).containsExactly("linux-1");
+        assertThat(saved.lessons()).containsExactly("linux-1");
+    }
+
     @Test
     void latestBackupSurvivesCorruptionAndMissingPrimaryUntilReset(@TempDir Path directory) throws Exception {
         var file = directory.resolve("nested/progress.json");

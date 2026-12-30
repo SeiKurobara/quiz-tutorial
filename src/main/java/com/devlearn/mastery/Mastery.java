@@ -15,12 +15,15 @@ import java.util.OptionalInt;
 public record Mastery(List<Track> tracks, int xp, List<Badge> badges) {
     public static final int PASS = 80;
     public static final int LESSON_XP = 10, LAB_XP = 20, QUIZ_XP = 50;
+    public static final int LEVEL_XP = 250;
+    public int level() { return 1 + xp / LEVEL_XP; }
 
     public record Badge(String title, String goal, boolean earned) {}
     public record Review(Lesson lesson, String reason) {}
-    public record Step(Lesson lesson, boolean read, List<String> labs, int done) {
+    public record Step(Lesson lesson, boolean read, List<String> labs, int done, boolean quizRequired,
+                       boolean quizPassed, boolean unlocked) {
         public boolean complete() {
-            return read && done == labs.size();
+            return read && done == labs.size() && (!quizRequired || quizPassed);
         }
     }
 
@@ -32,7 +35,9 @@ public record Mastery(List<Track> tracks, int xp, List<Badge> badges) {
 
         public int percent() {
             int completed = lessonsDone + labsDone + (passed() ? 1 : 0);
-            return 100 * completed / (steps.size() + labsTotal + 1);
+            int checks = (int) steps.stream().filter(Step::quizRequired).count();
+            int passedChecks = (int) steps.stream().filter(s -> s.quizRequired() && s.quizPassed()).count();
+            return 100 * (completed + passedChecks) / (steps.size() + labsTotal + checks + 1);
         }
 
         public boolean mastered() {
@@ -42,18 +47,26 @@ public record Mastery(List<Track> tracks, int xp, List<Badge> badges) {
         private Review next() {
             for (var step : steps) {
                 if (!step.read()) return new Review(step.lesson(), "Continue the lesson path");
-                if (!step.complete()) return new Review(step.lesson(), "Practice the remaining labs");
+                if (!step.complete()) return new Review(step.lesson(), step.done() < step.labs().size()
+                        ? "Practice the remaining labs" : "Pass the topic quiz to continue");
             }
             return new Review(steps.getFirst().lesson(), "Refresh before your first quiz");
         }
     }
 
     public static Mastery from(List<Course> courses, UserProgress progress, Map<String, List<String>> ids) {
+        return from(courses, progress, ids, java.util.Set.of());
+    }
+
+    public static Mastery from(List<Course> courses, UserProgress progress, Map<String, List<String>> ids,
+                               java.util.Set<String> reviews) {
+        var path = new LearningPath(courses, progress, ids, reviews);
         var tracks = courses.stream().map(course -> {
             var steps = course.lessons().stream().map(lesson -> {
                 var labs = ids.getOrDefault(lesson.id(), List.of()).stream().distinct().toList();
                 int done = (int) labs.stream().filter(progress.exercises()::contains).count();
-                return new Step(lesson, progress.lessons().contains(lesson.id()), labs, done);
+                return new Step(lesson, progress.lessons().contains(lesson.id()), labs, done,
+                        reviews.contains(lesson.id()), path.passed(lesson.id()), path.unlocked(lesson.id()));
             }).toList();
             var labs = steps.stream().flatMap(s -> s.labs().stream()).distinct().toList();
             var best = progress.attempts().stream().filter(a -> a.courseId().equals(course.id()))
@@ -67,12 +80,40 @@ public record Mastery(List<Track> tracks, int xp, List<Badge> badges) {
                 .distinct().filter(progress.exercises()::contains).count();
         int passed = (int) tracks.stream().filter(Track::passed).count();
         int mastered = (int) tracks.stream().filter(Track::mastered).count();
-        return new Mastery(tracks, lessons * LESSON_XP + labs * LAB_XP + passed * QUIZ_XP, List.of(
+        var badges = new java.util.ArrayList<>(List.of(
                 new Badge("First steps", "Finish a lesson", lessons > 0),
                 new Badge("Hands on", "Solve a lab", labs > 0),
                 new Badge("Quiz ace", "Score at least " + PASS + "%", passed > 0),
                 new Badge("Specialist", "Master one course", mastered > 0),
                 new Badge("All-rounder", "Master every course", mastered > 0 && mastered == tracks.size())));
+        int xp = lessons * LESSON_XP + labs * LAB_XP + passed * QUIZ_XP;
+        long projects = tracks.stream().flatMap(t -> t.steps().stream()).flatMap(s -> s.labs().stream())
+                .distinct().filter(id -> id.startsWith("project-") && progress.exercises().contains(id)).count();
+        xp += Math.toIntExact(projects * (100 - LAB_XP));
+        long perfect = progress.attempts().stream().filter(a -> a.correct() == a.total())
+                .map(QuizAttempt::courseId).distinct().filter(id -> id.startsWith("topic:")
+                        ? reviews.contains(id.substring(6)) : courses.stream().anyMatch(c -> c.id().equals(id))).count();
+        xp += Math.toIntExact(perfect * 50);
+        for (var track : tracks) {
+            for (var module : track.course().modules()) {
+                if (module.lessons().stream().allMatch(l -> path.cleared(l.id()))) xp += 150;
+            }
+            if (track.mastered()) xp += 500;
+            badges.add(new Badge(track.course().title() + " specialist", "Master " + track.course().title(), track.mastered()));
+        }
+        badges.add(new Badge("Flawless", "Get a perfect quiz score", perfect > 0));
+        badges.add(new Badge("Project builder", "Finish a three-step project", projects > 0));
+        badges.add(new Badge("On a roll", "Perfect ten different quizzes", perfect >= 10));
+        long solo = tracks.stream().flatMap(t -> t.steps().stream()).flatMap(s -> s.labs().stream())
+                .distinct().filter(progress.unassisted()::contains).count();
+        badges.add(new Badge("No hints needed", "Solve ten exercises without hints", solo >= 10));
+        int streak = 0, best = 0;
+        for (var attempt : progress.attempts()) {
+            streak = attempt.correct() == attempt.total() ? streak + attempt.correct() : 0;
+            best = Math.max(best, streak);
+        }
+        badges.add(new Badge("Sharpshooter", "Ten answers across consecutive perfect quizzes", best >= 10));
+        return new Mastery(tracks, xp, List.copyOf(badges));
     }
 
     public Optional<Review> review() {

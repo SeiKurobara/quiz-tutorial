@@ -21,24 +21,38 @@ public final class MasteryPanel extends JPanel {
 
     public MasteryPanel(List<Course> courses, UserProgress progress, Map<String, List<String>> exerciseIdsByLesson,
                         Consumer<String> openLesson, int fontSize) {
+        this(Mastery.from(courses, progress, exerciseIdsByLesson), openLesson, fontSize, Map.of(), text -> {});
+    }
+
+    MasteryPanel(Mastery mastery, Consumer<String> openLesson, int fontSize,
+                 Map<String, com.devlearn.curriculum.Topic> topics, Consumer<String> celebrate) {
         super(new BorderLayout(0, 6));
         this.fontSize = fontSize;
-        var mastery = Mastery.from(courses, progress, exerciseIdsByLesson);
-        var score = new JLabel(mastery.xp() + " XP   ·   " +
-                mastery.tracks().stream().filter(Mastery.Track::mastered).count() + "/" + courses.size()
+        var score = new JLabel(mastery.xp() + " XP   ·   Level " + mastery.level() + "   ·   " +
+                mastery.tracks().stream().filter(Mastery.Track::mastered).count() + "/" + mastery.tracks().size()
                 + " courses mastered");
         score.setName("mastery.xp");
         score.setFont(score.getFont().deriveFont(Font.BOLD, fontSize + 2f));
         score.setForeground(accent);
-        add(score, BorderLayout.NORTH);
+        var header = new JPanel(new BorderLayout(0, 4));
+        header.add(score);
+        var level = new JProgressBar(0, Mastery.LEVEL_XP);
+        level.setValue(mastery.xp() % Mastery.LEVEL_XP);
+        level.setStringPainted(true);
+        level.setString((Mastery.LEVEL_XP - level.getValue()) + " XP to level " + (mastery.level() + 1));
+        header.add(level, BorderLayout.SOUTH);
+        add(header, BorderLayout.NORTH);
 
         var tabs = new JTabbedPane();
         tabs.setName("mastery.tabs");
         tabs.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
         tabs.addTab("Roadmap", roadmap(mastery, openLesson));
-        tabs.addTab("Flashcards", flashcards(new Flashcards(courses.stream()
-                .flatMap(c -> c.lessons().stream()).toList())));
+        var available = mastery.tracks().stream().flatMap(t -> t.steps().stream())
+                .filter(Mastery.Step::unlocked).map(Mastery.Step::lesson).toList();
+        tabs.addTab("Flashcards", flashcards(new Flashcards(available)));
         tabs.addTab("Badges", badges(mastery));
+        tabs.addTab("Games", new GamesPanel(available.stream().map(l -> topics.get(l.id()))
+                .filter(java.util.Objects::nonNull).toList(), celebrate));
         add(tabs);
     }
 
@@ -69,13 +83,14 @@ public final class MasteryPanel extends JPanel {
             var best = track.best().isPresent() ? track.best().getAsInt() + "%" : "not taken";
             text(panel, "stats." + id, "Lessons " + track.lessonsDone() + "/" + track.steps().size()
                     + "   ·   Labs " + track.labsDone() + "/" + track.labsTotal()
-                    + "\nBest quiz: " + best + "   ·   Goal: " + Mastery.PASS + "%", false);
+                    + "\nBest foundation quiz: " + best + "   ·   Goal: " + Mastery.PASS + "%", false);
             int index = 0;
             for (var module : course.modules()) {
                 text(panel, "module." + id + "." + index, module.title(), true);
                 for (var lesson : module.lessons()) {
                     var step = track.steps().get(index++);
-                    String status = step.complete() ? "Complete" : !step.read() ? "Read lesson"
+                    String status = !step.unlocked() ? "Locked" : step.complete() ? "Complete" : !step.read() ? "Read lesson"
+                            : step.done() == step.labs().size() ? "Pass topic quiz"
                             : "Labs " + step.done() + "/" + step.labs().size();
                     text(panel, "step." + lesson.id(), index + ". " + lesson.title() + " · " + status, false);
                 }
@@ -89,8 +104,9 @@ public final class MasteryPanel extends JPanel {
         var rules = card(rows);
         text(rules, "rules", "Earn XP once per milestone", true);
         text(rules, "points", "Lesson +" + Mastery.LESSON_XP + "   ·   Lab +" + Mastery.LAB_XP
-                + "   ·   Passed quiz +" + Mastery.QUIZ_XP + "\nMaster a course by finishing every lesson"
-                + " and lab and scoring at least " + Mastery.PASS + "% on its quiz.", false);
+                + "   ·   Project +100   ·   Foundation pass +" + Mastery.QUIZ_XP
+                + "\nPerfect quiz +50   ·   Module +150   ·   Course +500"
+                + "\nMaster every lesson and lab and score at least " + Mastery.PASS + "% on each quiz.", false);
         int i = 0;
         for (var badge : mastery.badges()) {
             var panel = card(rows);

@@ -6,6 +6,8 @@ import com.devlearn.service.LearningSummary;
 import com.devlearn.controller.NavigationController;
 import com.devlearn.controller.Page;
 import com.devlearn.model.AppSettings;
+import com.devlearn.mastery.LearningPath;
+import com.devlearn.mastery.Mastery;
 import com.devlearn.service.SettingsService;
 import com.devlearn.ui.components.CardPanel;
 import com.formdev.flatlaf.FlatLaf;
@@ -33,6 +35,12 @@ public final class MainFrame extends JFrame {
     private final QuizzesPanel quizzes;
     private final JPanel progressView = panel(new BorderLayout());
     private final JPanel mastery = panel(new BorderLayout());
+    private LearningPath path;
+    private Mastery achievements;
+    private final Celebration celebration = new Celebration();
+    private final JCheckBox animate = new JCheckBox("Reward animations");
+    private final JCheckBox sound = new JCheckBox("Reward sound");
+    private String reward;
     private final java.util.Map<String, java.util.List<String>> labIds;
     private final JLabel warning = new JLabel();
     private final JPanel dashboard = panel(new BorderLayout());
@@ -55,12 +63,16 @@ public final class MainFrame extends JFrame {
         this.context = context;
         this.settings = context.settings();
         fontSize = settings.initial().fontSize();
+        setGlassPane(celebration);
+        animate.setSelected(settings.initial().animate());
+        sound.setSelected(settings.initial().sound());
         labIds = new java.util.LinkedHashMap<>();
         if (context.practice() != null) {
             for (var lab : context.practice().exercises()) {
                 labIds.computeIfAbsent(lab.lessonId(), key -> new java.util.ArrayList<>()).add(lab.id());
             }
         }
+        path = learningPath();
         quizzes = context.quizzes() == null ? null :
                 new QuizzesPanel(context.quizzes(), context.progress(), this::refreshSummary, fontSize,
                         context.curriculum().reviews());
@@ -69,7 +81,10 @@ public final class MainFrame extends JFrame {
         courses = context.courses().isEmpty() ? null :
                 new CoursesPanel(context.courses(), context.progress(), this::startExercise,
                         this::startQuiz, this::refreshSummary, fontSize, context.curriculum().reference(), labIds,
-                        this::reviewTopic);
+                        this::reviewTopic, path);
+        if (practice != null) practice.connect(this::returnToLesson, this::celebrate);
+        if (quizzes != null) quizzes.connect(id -> path.unlocked(id), id -> path.foundationReady(id),
+                this::celebrate, this::returnToLesson);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override public void windowClosed(WindowEvent event) {
@@ -121,6 +136,20 @@ public final class MainFrame extends JFrame {
         controller.navigate(QUIZZES);
     }
 
+    private LearningPath learningPath() {
+        return new LearningPath(context.courses(), context.progress().current(), labIds,
+                context.curriculum().reviews().keySet(), context.curriculum().foundations());
+    }
+
+    private void returnToLesson(String id) {
+        if (courses != null) courses.backTo(id);
+        controller.navigate(COURSES);
+    }
+
+    private void celebrate(String message) {
+        if (reward == null) celebration.showReward(message, animate.isSelected(), sound.isSelected());
+    }
+
     private void showWarning(String message) {
         warning.setText(message);
         warning.setVisible(message != null && !message.isBlank());
@@ -157,10 +186,26 @@ public final class MainFrame extends JFrame {
     }
 
     private void refreshSummary() {
+        path = learningPath();
+        if (courses != null) courses.updatePath(path);
+        if (practice != null) practice.updatePath(path);
+        if (quizzes != null) quizzes.refreshChoices();
         var summary = new LearningSummary(context.courses(), context.progress().current(),
-                labIds.values().stream().flatMap(java.util.List::stream).collect(java.util.stream.Collectors.toSet()));
+                labIds.values().stream().flatMap(java.util.List::stream).collect(java.util.stream.Collectors.toSet()), path);
+        var before = achievements;
+        achievements = Mastery.from(context.courses(), summary.progress(), labIds, context.curriculum().reviews().keySet());
+        if (before != null && achievements.xp() > before.xp()) {
+            var badge = achievements.badges().stream().filter(Mastery.Badge::earned)
+                    .filter(b -> !before.badges().contains(b)).findFirst();
+            reward = "Well done!  +" + (achievements.xp() - before.xp()) + " XP"
+                    + (achievements.level() > before.level() ? "  ·  Level " + achievements.level() : "")
+                    + badge.map(b -> "  ·  " + b.title()).orElse("");
+            celebration.showReward(reward, animate.isSelected(), sound.isSelected());
+            SwingUtilities.invokeLater(() -> reward = null);
+        }
         mastery.removeAll();
-        mastery.add(new MasteryPanel(context.courses(), summary.progress(), labIds, this::openLesson, fontSize));
+        mastery.add(new MasteryPanel(achievements, this::openLesson, fontSize,
+                context.curriculum().reference(), this::celebrate));
         dashboard.removeAll();
         dashboard.add(new DashboardPanel(controller, fontSize, summary, this::openLesson, this::openCourse));
         progressView.removeAll();
@@ -331,7 +376,7 @@ public final class MainFrame extends JFrame {
         JPanel card = new CardPanel(new BorderLayout(20, 12));
         card.setBorder(new EmptyBorder(24, 24, 24, 24));
         card.add(label("Appearance", 18, true), BorderLayout.NORTH);
-        JPanel controls = panel(new GridLayout(2, 2, 12, 16));
+        JPanel controls = panel(new GridLayout(3, 2, 12, 16));
         controls.add(mode);
         preference.setName("settings.theme");
         preference.addActionListener(e -> toggleTheme());
@@ -343,6 +388,10 @@ public final class MainFrame extends JFrame {
         sizeLabel.setLabelFor(sizes);
         controls.add(sizeLabel);
         controls.add(sizes);
+        for (var option : new JCheckBox[]{animate, sound}) {
+            controls.add(option);
+            option.addActionListener(e -> saveAppearance(FlatLaf.isLafDark(), fontSize));
+        }
         sizes.addActionListener(e -> {
             int selected = (Integer) sizes.getSelectedItem();
             if (selected != fontSize) applyAppearance(FlatLaf.isLafDark(), selected);
@@ -394,9 +443,13 @@ public final class MainFrame extends JFrame {
         if (quizzes != null) quizzes.updateAppearance(size);
         updateTheme();
         showPage(controller.current());
+        saveAppearance(dark, size);
+    }
+
+    private void saveAppearance(boolean dark, int size) {
         long change = ++revision;
         saveStatus.setText("Saving settings…");
-        settings.save(new AppSettings(dark, size)).whenCompleteAsync((ignored, error) -> {
+        settings.save(new AppSettings(dark, size, animate.isSelected(), sound.isSelected())).whenCompleteAsync((ignored, error) -> {
             if (change == revision && isDisplayable()) {
                 saveStatus.setText(error == null ? "Settings saved." : "Could not save settings. Check folder permissions.");
             }

@@ -49,19 +49,25 @@ public final class ProgressService implements AutoCloseable {
         var recent = new ArrayList<>(progress.recent());
         recent.remove(lessonId);
         recent.addFirst(lessonId);
-        update(new UserProgress(progress.lessons(), progress.exercises(), progress.attempts(), recent));
+        update(new UserProgress(progress.lessons(), progress.exercises(), progress.attempts(), recent, progress.unassisted()));
     }
 
     public synchronized void completeLesson(String lessonId) {
         var lessons = new HashSet<>(progress.lessons());
         lessons.add(lessonId);
-        update(new UserProgress(lessons, progress.exercises(), progress.attempts(), progress.recent()));
+        update(new UserProgress(lessons, progress.exercises(), progress.attempts(), progress.recent(), progress.unassisted()));
     }
 
     public synchronized void completeExercise(String exerciseId) {
+        completeExercise(exerciseId, false);
+    }
+
+    public synchronized void completeExercise(String exerciseId, boolean withoutHints) {
         var exercises = new HashSet<>(progress.exercises());
         exercises.add(exerciseId);
-        update(new UserProgress(progress.lessons(), exercises, progress.attempts(), progress.recent()));
+        var solo = new HashSet<>(progress.unassisted());
+        if (withoutHints) solo.add(exerciseId);
+        update(new UserProgress(progress.lessons(), exercises, progress.attempts(), progress.recent(), solo));
     }
 
     public synchronized void record(QuizAttempt attempt) {
@@ -70,7 +76,7 @@ public final class ProgressService implements AutoCloseable {
         if (attempts.stream().noneMatch(existing -> existing.id().equals(attempt.id()))) {
             attempts.add(attempt);
         }
-        update(new UserProgress(progress.lessons(), progress.exercises(), attempts, progress.recent()));
+        update(new UserProgress(progress.lessons(), progress.exercises(), attempts, progress.recent(), progress.unassisted()));
     }
 
     private void update(UserProgress next) {

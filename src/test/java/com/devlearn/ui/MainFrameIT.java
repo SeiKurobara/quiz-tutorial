@@ -56,6 +56,11 @@ class MainFrameIT {
 
     @Test
     void quizSelectionSurvivesThemeChangeAndResultSurvivesRestart() throws Exception {
+        for (var lesson : context.courses().stream().filter(c -> c.id().equals("git")).findFirst().orElseThrow().lessons()) {
+            if (context.curriculum().foundations().contains(lesson.id())) completeCheckpoint(lesson.id());
+        }
+        disposeFrame();
+        showFrame();
         onEdt(() -> {
             click("nav.QUIZZES");
             click("quiz.start.git");
@@ -72,10 +77,10 @@ class MainFrameIT {
         });
         disposeFrame();
         showFrame();
-        assertThat(context.progress().current().attempts()).hasSize(1);
+        assertThat(context.progress().current().attempts()).filteredOn(a -> a.courseId().equals("git")).hasSize(1);
         onEdt(() -> {
             click("nav.PROGRESS");
-            assertThat(component("metric.Quiz average", javax.swing.JLabel.class).getText()).isEqualTo("20%");
+            assertThat(component("metric.Quiz average", javax.swing.JLabel.class).getText()).isEqualTo("84%");
         });
     }
 
@@ -86,8 +91,8 @@ class MainFrameIT {
             click("openSettings");
             component("fontSize", JComboBox.class).setSelectedItem(18);
         });
-        for (String step : new String[]{"nav.DASHBOARD", "nav.COURSES", "course.git", "lesson.git-2",
-                "lesson.practice", "nav.QUIZZES", "quiz.start.docker", "nav.PROGRESS", "nav.SETTINGS",
+        for (String step : new String[]{"nav.DASHBOARD", "nav.COURSES", "course.git", "lesson.git-1",
+                "lesson.practice", "nav.QUIZZES", "quiz.topic", "nav.PROGRESS", "nav.SETTINGS",
                 "nav.REFERENCE", "nav.MASTERY"}) {
             onEdt(() -> click(step));
             var image = new BufferedImage(960, 640, BufferedImage.TYPE_INT_RGB);
@@ -99,7 +104,7 @@ class MainFrameIT {
                 } finally {
                     g.dispose();
                 }
-                if (step.equals("nav.COURSES") || step.equals("lesson.git-2")) {
+                if (step.equals("nav.COURSES") || step.equals("lesson.git-1")) {
                     var scroll = component("courses.scroll", javax.swing.JScrollPane.class);
                     assertThat(scroll.getVerticalScrollBar().isVisible()).isTrue();
                     assertThat(scroll.getViewport().getViewPosition().y).as(step).isZero();
@@ -117,8 +122,48 @@ class MainFrameIT {
     }
 
     @Test
-    void referenceToTransferProjectAndTopicReview() throws Exception {
+    void lockedReferenceIsReadableButCannotBypassTheFirstCheckpoint() throws Exception {
         onEdt(() -> {
+            click("nav.REFERENCE");
+            component("reference.search", JTextField.class).setText("uniq");
+            click("reference.open");
+            assertThat(context.progress().current().recent()).containsExactly("linux-1");
+            click("nav.QUIZZES");
+            assertThat(component("quiz.start.linux", AbstractButton.class).isEnabled()).isFalse();
+            assertThat(component("quiz.topics", JComboBox.class).getItemCount()).isEqualTo(3);
+            click("nav.PRACTICE");
+            assertThat(component("practice.exercise", JComboBox.class).getItemCount()).isEqualTo(6);
+            click("nav.MASTERY");
+            component("mastery.tabs", javax.swing.JTabbedPane.class).setSelectedIndex(3);
+            click("game.Command Match");
+            for (int i = 0; i < 3; i++) {
+                assertThat(component("game.next", AbstractButton.class).isEnabled()).isFalse();
+                click("game.pick.0");
+                assertThat(component("game.pick.1", AbstractButton.class).isEnabled()).isFalse();
+                click("game.next");
+            }
+            assertThat(context.progress().current().attempts()).isEmpty();
+            assertThat(context.progress().current().exercises()).isEmpty();
+        });
+    }
+
+    private void completeCheckpoint(String id) {
+        var progress = context.progress();
+        progress.completeLesson(id);
+        context.practice().exercises().stream().filter(e -> e.lessonId().equals(id))
+                .forEach(e -> progress.completeExercise(e.id()));
+        progress.record(new com.devlearn.model.QuizAttempt(id, "topic:" + id, 2, 2, 1));
+    }
+
+    @Test
+    void referenceToTransferProjectAndTopicReview() throws Exception {
+        for (var lesson : context.courses().getFirst().lessons()) {
+            if (lesson.id().equals("linux-uniq")) break;
+            completeCheckpoint(lesson.id());
+        }
+        onEdt(() -> {
+            click("themeToggle");
+            int initial = Integer.parseInt(component("mastery.xp", javax.swing.JLabel.class).getText().split(" ")[0]);
             click("nav.REFERENCE");
             var filter = component("reference.search", JTextField.class);
             filter.setText("no-such-topic");
@@ -130,7 +175,7 @@ class MainFrameIT {
             var input = component("practice.input", JTextField.class);
             input.setText("sort stock | uniq -d");
             input.postActionEvent();
-            assertThat(context.progress().current().exercises()).isEmpty();
+            assertThat(context.progress().current().exercises()).doesNotContain("linux-uniq-lab-2");
             input.setText("sort stock | uniq -D");
             input.postActionEvent();
             click("nav.COURSES");
@@ -149,15 +194,15 @@ class MainFrameIT {
             click("quiz.retry");
             assertThat(component("quiz.answer", JTextField.class).getText()).isEmpty();
             click("nav.MASTERY");
-            assertThat(component("mastery.xp", javax.swing.JLabel.class).getText()).startsWith("40 XP");
+            assertThat(component("mastery.xp", javax.swing.JLabel.class).getText()).startsWith((initial + 170) + " XP");
             component("mastery.tabs", javax.swing.JTabbedPane.class).setSelectedIndex(1);
             click("mastery.reveal");
             click("mastery.again");
         });
         disposeFrame();
         showFrame();
-        assertThat(context.progress().current().exercises()).containsExactlyInAnyOrder("linux-uniq-lab-2", "project-stock");
-        assertThat(context.progress().current().attempts().getFirst().courseId()).isEqualTo("topic:linux-uniq");
+        assertThat(context.progress().current().exercises()).contains("linux-uniq-lab-2", "project-stock");
+        assertThat(context.progress().current().attempts().getLast().courseId()).isEqualTo("topic:linux-uniq");
     }
 
     @Test
@@ -166,13 +211,12 @@ class MainFrameIT {
             frame.setSize(960, 640);
             click("nav.COURSES");
             click("course.linux");
+            assertThat(component("lesson.linux-2", AbstractButton.class).isEnabled()).isFalse();
             click("lesson.linux-1");
             click("lesson.reveal");
             assertThat(component("lesson.answer", Component.class).isShowing()).isTrue();
             click("lesson.complete");
-            click("lesson.next");
-            assertThat(context.progress().current().recent().getFirst()).isEqualTo("linux-2");
-            click("lesson.previous");
+            assertThat(component("lesson.next", AbstractButton.class).isEnabled()).isFalse();
             click("lesson.practice");
             var input = component("practice.input", JTextField.class);
             input.setText("pwd ; echo not-supported");
@@ -181,14 +225,28 @@ class MainFrameIT {
             input.setText("  pwd  ");
             input.postActionEvent();
             assertThat(context.progress().current().exercises()).containsExactly("linux-1");
+            click("practice.next");
+            input.setText("pwd -P");
+            input.postActionEvent();
+            click("practice.back");
+            assertThat(component("lesson.next", AbstractButton.class).isEnabled()).isFalse();
+            click("lesson.review");
+            component("quiz.answer", JTextField.class).setText("-L");
+            click("quiz.next");
+            assertThat(frame.getGlassPane().isVisible()).isTrue();
+            component("quiz.answer", JTextField.class).setText("pwd -P");
+            click("quiz.submit");
+            click("quiz.back");
+            click("lesson.next");
+            assertThat(context.progress().current().recent().getFirst()).isEqualTo("linux-2");
             click("nav.PROGRESS");
-            assertThat(component("metric.Exercises", javax.swing.JLabel.class).getText()).isEqualTo("1");
+            assertThat(component("metric.Exercises", javax.swing.JLabel.class).getText()).isEqualTo("2");
         });
         disposeFrame();
         showFrame();
         onEdt(() -> {
             assertThat(context.progress().current().lessons()).containsExactly("linux-1");
-            assertThat(context.progress().current().exercises()).containsExactly("linux-1");
+            assertThat(context.progress().current().unassisted()).containsExactlyInAnyOrder("linux-1", "linux-1-lab-2");
             click("dashboard.COURSES");
             assertThat(context.progress().current().recent().getFirst()).isEqualTo("linux-2");
         });

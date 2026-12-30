@@ -2,6 +2,7 @@ package com.devlearn.ui;
 
 import com.devlearn.model.Course;
 import com.devlearn.curriculum.Topic;
+import com.devlearn.mastery.LearningPath;
 import java.util.Map;
 import com.devlearn.model.CourseModule;
 import com.devlearn.model.Example;
@@ -35,10 +36,12 @@ public final class CoursesPanel extends JPanel {
     private Course course;
     private Lesson lesson;
     private boolean revealed;
+    private LearningPath path;
+    private String notice;
 
     public CoursesPanel(List<Course> courses, ProgressService progress, Consumer<String> practice,
                         Consumer<String> quiz, Runnable changed, int fontSize, Map<String, Topic> topics,
-                        Map<String, List<String>> labIds, Consumer<String> review) {
+                        Map<String, List<String>> labIds, Consumer<String> review, LearningPath path) {
         super(new BorderLayout());
         this.courses = List.copyOf(courses);
         this.progress = progress;
@@ -48,6 +51,7 @@ public final class CoursesPanel extends JPanel {
         this.topics = topics;
         this.labIds = labIds;
         this.review = review;
+        this.path = path;
         this.fontSize = fontSize;
         scroll.setName("courses.scroll");
         scroll.setBorder(null);
@@ -75,11 +79,21 @@ public final class CoursesPanel extends JPanel {
     }
 
     public void openLesson(String lessonId) {
+        if (!path.unlocked(lessonId)) {
+            var required = path.blocker(lessonId);
+            if (required != null) {
+                openLesson(required.id());
+                notice = "Locked · First finish " + required.title() + " to continue.";
+                refresh();
+            }
+            return;
+        }
         for (Course item : courses) {
             for (Lesson entry : item.lessons()) {
                 if (entry.id().equals(lessonId)) {
                     course = item;
                     lesson = entry;
+                    notice = null;
                     revealed = false;
                     progress.visit(lessonId);
                     render(true);
@@ -92,6 +106,13 @@ public final class CoursesPanel extends JPanel {
 
     public void refresh() {
         render(false);
+    }
+
+    void updatePath(LearningPath path) { this.path = path; }
+
+    void backTo(String id) {
+        if (lesson == null || !lesson.id().equals(id)) openLesson(id);
+        else refresh();
     }
 
     public void updateAppearance(int size) {
@@ -111,7 +132,7 @@ public final class CoursesPanel extends JPanel {
             if (lesson == null) {
                 page.add(home);
                 page.add(overview(course, done, false));
-                modules(done);
+                modules();
             } else {
                 page.add(pair(home, button("courses.modules", "‹  " + course.title(),
                         () -> openCourse(course.id()))));
@@ -142,25 +163,32 @@ public final class CoursesPanel extends JPanel {
         if (library) {
             card.add(primary("course." + item.id(), "View course  ›", () -> openCourse(item.id())));
         } else if (!lessons.isEmpty()) {
-            Lesson next = lessons.stream().filter(entry -> !done.contains(entry.id()))
+            Lesson next = lessons.stream().filter(entry -> !path.cleared(entry.id()))
                     .findFirst().orElse(lessons.getFirst());
-            String label = count == 0 ? "Start course" : count == lessons.size() ? "Review course" : "Continue";
+            String label = count == 0 ? "Start course" : path.cleared(next.id()) ? "Review course" : "Continue";
             card.add(pair(primary("course.start", label, () -> openLesson(next.id())), quizButton()));
         }
         return card;
     }
 
-    private void modules(Set<String> done) {
+    private void modules() {
         int index = 0;
         for (CourseModule module : course.modules()) {
             JPanel card = card();
             card.add(accent("Module " + ++index));
             card.add(heading(module.title()));
             for (Lesson entry : module.lessons()) {
-                String state = done.contains(entry.id()) ? "✓   " : "›   ";
+                boolean locked = !path.unlocked(entry.id());
+                String state = locked ? "Locked   ·   " : path.cleared(entry.id()) ? "✓   " : "›   ";
                 JButton row = button("lesson." + entry.id(), state + entry.title(), () -> openLesson(entry.id()));
+                row.setEnabled(!locked);
+                if (locked) {
+                    Lesson first = path.blocker(entry.id());
+                    row.setToolTipText("First finish " + first.title() + ": " + path.remaining(first.id()));
+                }
                 row.setHorizontalAlignment(SwingConstants.LEADING);
                 card.add(row);
+                if (!locked && !path.cleared(entry.id())) card.add(body("Next: " + path.remaining(entry.id())));
             }
             page.add(card);
         }
@@ -170,8 +198,11 @@ public final class CoursesPanel extends JPanel {
         List<Lesson> lessons = course.lessons();
         int index = lessons.indexOf(lesson);
         JPanel intro = card();
+        if (notice != null && !path.cleared(lesson.id())) intro.add(body(notice));
         intro.add(accent("Lesson " + (index + 1) + " of " + lessons.size() + (complete ? "   ·   ✓ Completed" : "")));
         intro.add(heading(lesson.title()));
+        intro.add(accent(path.cleared(lesson.id()) ? "Checkpoint passed" : "Checkpoint"));
+        if (!path.cleared(lesson.id())) intro.add(body(path.remaining(lesson.id())));
         intro.add(accent("Objective"));
         intro.add(body(lesson.objective()));
         intro.add(body(lesson.explanation()));
@@ -231,13 +262,14 @@ public final class CoursesPanel extends JPanel {
         });
         check.add(reveal);
         check.add(answer);
-        if (topic != null) check.add(button("lesson.review", "Take topic quiz", () -> review.accept(lesson.id())));
+        if (topic != null) check.add(button("lesson.review", path.passed(lesson.id())
+                ? "Topic quiz passed  ✓  ·  Retry" : "Take topic quiz", () -> review.accept(lesson.id())));
         page.add(check);
 
         JButton mark = primary("lesson.complete", complete ? "✓ Completed" : "Mark complete", () -> {
             progress.completeLesson(lesson.id());
-            refresh();
             changed.run();
+            refresh();
         });
         mark.setEnabled(!complete);
         page.add(mark);
@@ -246,6 +278,10 @@ public final class CoursesPanel extends JPanel {
         JButton next = index + 1 < lessons.size()
                 ? button("lesson.next", "Next lesson  ›", () -> openLesson(lessons.get(index + 1).id()))
                 : quizButton();
+        if (!path.cleared(lesson.id())) {
+            page.add(body("To continue: " + path.remaining(lesson.id())));
+            if (index + 1 < lessons.size()) next.setEnabled(false);
+        }
         page.add(pair(previous, next));
     }
 
@@ -266,7 +302,11 @@ public final class CoursesPanel extends JPanel {
     }
 
     private JButton quizButton() {
-        return button("course.quiz", "Take quiz", () -> quiz.accept(course.id()));
+        boolean ready = path.foundationReady(course.id());
+        var action = button("course.quiz", ready ? "Foundation quiz" : "Foundation quiz locked", () -> quiz.accept(course.id()));
+        action.setEnabled(ready);
+        if (!ready) action.setToolTipText("Complete all foundation lessons, exercises and topic quizzes first.");
+        return action;
     }
 
     private JPanel card() {

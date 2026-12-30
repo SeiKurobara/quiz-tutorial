@@ -19,6 +19,16 @@ class JsonSettingsRepositoryTest {
     Path directory;
 
     @Test
+    void legacySettingsKeepThemeAndSizeWithQuietRewards() throws IOException {
+        var file = Files.writeString(directory.resolve("settings.json"), "{\"dark\":false,\"fontSize\":18}");
+        var repository = new JsonSettingsRepository(file);
+        assertThat(repository.load()).isEqualTo(new AppSettings(false, 18, true, false));
+        var custom = new AppSettings(false, 18, false, true);
+        repository.save(custom);
+        assertThat(repository.load()).isEqualTo(custom);
+    }
+
+    @Test
     void missingFileReturnsDefaultsWithoutCreatingIt() throws IOException {
         var file = directory.resolve("settings.json");
         assertThat(new JsonSettingsRepository(file).load()).isEqualTo(new AppSettings(true, 14));

@@ -36,11 +36,14 @@ public final class JsonSettingsRepository implements SettingsRepository {
     @Override
     public AppSettings load() throws IOException {
         try (var input = Files.newInputStream(file)) {
-            var settings = JSON.readValue(input, AppSettings.class);
-            if (settings == null) {
+            var tree = JSON.readTree(input);
+            if (!(tree instanceof com.fasterxml.jackson.databind.node.ObjectNode object)) {
                 throw new IOException("Expected a settings object in " + file);
             }
-            return settings;
+            if (!object.has("animate") && !object.has("sound")) {
+                object.put("animate", true).put("sound", false);
+            }
+            return JSON.treeToValue(object, AppSettings.class);
         } catch (NoSuchFileException missing) {
             return AppSettings.defaults();
         }

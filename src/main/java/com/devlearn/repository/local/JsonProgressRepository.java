@@ -69,11 +69,12 @@ public final class JsonProgressRepository implements ProgressRepository {
 
     private static UserProgress read(Path source) throws IOException {
         try (var input = Files.newInputStream(source)) {
-            var progress = JSON.readValue(input, UserProgress.class);
-            if (progress == null) {
+            var tree = JSON.readTree(input);
+            if (!(tree instanceof com.fasterxml.jackson.databind.node.ObjectNode object)) {
                 throw new IOException("Expected progress in " + source);
             }
-            return progress;
+            if (!object.has("unassisted")) object.putArray("unassisted");
+            return JSON.treeToValue(object, UserProgress.class);
         }
     }
 

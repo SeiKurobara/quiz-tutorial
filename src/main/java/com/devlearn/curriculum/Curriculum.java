@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.util.*;
 
 public record Curriculum(List<Course> courses, Map<String, Topic> reference,
-                         List<Exercise> exercises, Map<String, Quiz> reviews) {
+                         List<Exercise> exercises, Map<String, Quiz> reviews, Set<String> foundations) {
     private record Pack(String course, String file, String level, String title) {}
     private static final JsonMapper JSON = JsonMapper.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
@@ -26,6 +26,7 @@ public record Curriculum(List<Course> courses, Map<String, Topic> reference,
         reference = Map.copyOf(reference);
         exercises = List.copyOf(exercises);
         reviews = Collections.unmodifiableMap(new LinkedHashMap<>(reviews));
+        foundations = Set.copyOf(foundations);
     }
 
     public static Curriculum load(List<Course> base) throws IOException {
@@ -50,6 +51,7 @@ public record Curriculum(List<Course> courses, Map<String, Topic> reference,
             labs.addAll(topic.exercises(courses.get(owner).title(), true));
             reviews.put(topic.id(), new Quiz(owner, topic.name(), topic.questions()));
         }
+        var foundations = Set.copyOf(reference.keySet());
         for (var pack : read(loader, "index", Pack[].class)) {
             Course course = courses.get(pack.course());
             if (course == null || pack.title().isBlank() || pack.level().isBlank()) {
@@ -76,7 +78,7 @@ public record Curriculum(List<Course> courses, Map<String, Topic> reference,
             }
             labs.add(project);
         }
-        return new Curriculum(List.copyOf(courses.values()), reference, labs, reviews);
+        return new Curriculum(List.copyOf(courses.values()), reference, labs, reviews, foundations);
     }
 
     private static <T> T[] read(ClassLoader loader, String name, Class<T[]> type) throws IOException {

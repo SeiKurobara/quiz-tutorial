@@ -8,6 +8,8 @@ import com.devlearn.service.ProgressService;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.util.function.Consumer;
+import com.devlearn.mastery.LearningPath;
 
 public final class PracticePanel extends JPanel {
     private final PracticeService service;
@@ -20,10 +22,14 @@ public final class PracticePanel extends JPanel {
     private final JTextField input = new JTextField(16);
     private PracticeSession session;
     private int hints;
+    private boolean assisted;
     private int step;
+    private final JButton next = new JButton("Next challenge  ›");
+    private Consumer<String> celebrate = message -> {};
+    private boolean updating;
 
     public PracticePanel(PracticeService service, ProgressService progress, Runnable changed, int fontSize) {
-        super(new BorderLayout());
+        super(new BorderLayout(0, 10));
         this.service = service;
         this.progress = progress;
         this.changed = changed;
@@ -31,7 +37,7 @@ public final class PracticePanel extends JPanel {
         selector.setName("practice.exercise");
         selector.getAccessibleContext().setAccessibleName("Exercise");
         selector.setMaximumRowCount(12);
-        selector.addActionListener(e -> reset());
+        selector.addActionListener(e -> { if (!updating) reset(); });
         status.setName("practice.status");
         status.setFont(status.getFont().deriveFont(Font.BOLD));
         var top = new JPanel(new BorderLayout(12, 10));
@@ -61,6 +67,8 @@ public final class PracticePanel extends JPanel {
         var actions = new JPanel(new GridLayout(1, 3, 6, 0));
         actions.add(button("Run", this::run));
         actions.add(button("Hint", () -> {
+            if (selected() == null) return;
+            assisted = true;
             String hint = hints++ == 0 ? selected().hint() : "Try: " + selected().answers().get(step);
             append("\nHint: " + hint + "\n" + session.prompt());
         }));
@@ -75,6 +83,43 @@ public final class PracticePanel extends JPanel {
         content.add(bottom, BorderLayout.SOUTH);
         add(content);
         reset();
+    }
+
+    void connect(Consumer<String> back, Consumer<String> celebrate) {
+        this.celebrate = celebrate;
+        var navigation = new JPanel(new BorderLayout());
+        var returnButton = new JButton("‹  Back to Courses");
+        returnButton.setName("practice.back");
+        returnButton.addActionListener(e -> back.accept(selected() == null ? "" : selected().lessonId()));
+        next.setName("practice.next");
+        next.addActionListener(e -> nextExercise().ifPresent(selector::setSelectedItem));
+        navigation.add(returnButton, BorderLayout.WEST);
+        navigation.add(next, BorderLayout.EAST);
+        add(navigation, BorderLayout.NORTH);
+    }
+
+    void updatePath(LearningPath path) {
+        var previous = selected();
+        var available = service.exercises().stream().filter(e -> path.unlocked(e.lessonId())).toList();
+        updating = true;
+        selector.setModel(new DefaultComboBoxModel<>(available.toArray(Exercise[]::new)));
+        if (available.contains(previous)) selector.setSelectedItem(previous);
+        updating = false;
+        if (selected() == null) {
+            input.setEnabled(false);
+            goal.setText("No exercises available. Check the course installation.");
+            next.setEnabled(false);
+        } else if (selected() != previous) reset();
+        else updateNext();
+    }
+
+    private java.util.Optional<Exercise> nextExercise() {
+        return service.exercises().stream().filter(e -> e.lessonId().equals(selected().lessonId())
+                && !progress.current().exercises().contains(e.id())).findFirst();
+    }
+
+    private void updateNext() {
+        next.setVisible(progress.current().exercises().contains(selected().id()) && nextExercise().isPresent());
     }
 
     private JButton button(String label, Runnable action) {
@@ -104,8 +149,11 @@ public final class PracticePanel extends JPanel {
     }
 
     public void reset() {
+        if (selected() == null) return;
+        updateNext();
         session = service.start(selected().id());
         step = hints = 0;
+        assisted = false;
         goal.setText(selected().goal());
         status.setText(progress.current().exercises().contains(selected().id()) ? "Completed" : "Ready");
         input.setText("");
@@ -120,6 +168,7 @@ public final class PracticePanel extends JPanel {
     }
 
     private void run() {
+        if (selected() == null) return;
         String command = input.getText();
         input.setText("");
         output.append(command + "\n");
@@ -130,10 +179,12 @@ public final class PracticePanel extends JPanel {
         }
         if (!result.output().isEmpty()) output.append((result.error() ? "Error: " : "") + result.output() + "\n");
         if (result.solved()) {
-            progress.completeExercise(selected().id());
+            progress.completeExercise(selected().id(), !assisted);
             status.setText("Completed");
             output.append("Correct! Exercise completed.\n");
             changed.run();
+            updateNext();
+            celebrate.accept("Exercise complete!");
         } else if (!progress.current().exercises().contains(selected().id())) {
             status.setText(result.error() ? "Try again" : "In progress");
             if (!result.error()) output.append("Command accepted. Keep working toward the goal.\n");

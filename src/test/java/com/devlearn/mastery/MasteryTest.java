@@ -33,9 +33,11 @@ class MasteryTest {
         var result = snapshot(Set.of("a", "b", "old"), Set.of("one", "two", "gone"),
                 new QuizAttempt("pass", "tools", 4, 5, 1), new QuizAttempt("retry", "tools", 1, 5, 2),
                 new QuizAttempt("old", "removed", 5, 5, 3));
-        assertEquals(110, result.xp());
+        assertEquals(760, result.xp());
+        assertEquals(4, result.level());
         assertTrue(result.tracks().getFirst().mastered());
-        assertTrue(result.badges().stream().allMatch(Mastery.Badge::earned));
+        assertTrue(result.badges().stream().anyMatch(b -> b.title().equals("Tools specialist") && b.earned()));
+        assertFalse(result.badges().stream().anyMatch(b -> b.title().equals("Flawless") && b.earned()));
         assertTrue(result.review().isEmpty());
     }
 
@@ -58,6 +60,28 @@ class MasteryTest {
         var empty = Mastery.from(List.of(), UserProgress.empty(), LABS);
         assertTrue(empty.badges().stream().noneMatch(Mastery.Badge::earned));
         assertTrue(empty.review().isEmpty());
+    }
+
+    @Test void bestTopicScoreUnlocksOnlyAfterAllOtherRequirementsAndRetriesCannotFarmXp() {
+        var courses = List.of(COURSE);
+        var quizzes = Set.of("a", "b");
+        var fail = new QuizAttempt("first", "topic:a", 79, 100, 1);
+        var pass = new QuizAttempt("second", "topic:a", 4, 5, 2);
+        var perfect = new QuizAttempt("third", "topic:a", 5, 5, 3);
+        var repeat = new QuizAttempt("fourth", "topic:a", 5, 5, 4);
+        var done = Set.of("one", "two");
+        var legacy = new UserProgress(Set.of("a", "b"), done, List.of(fail), List.of("b"));
+        var path = new LearningPath(courses, legacy, LABS, quizzes);
+        assertFalse(path.unlocked("b"));
+        assertEquals(A, path.blocker("b"));
+        assertTrue(path.remaining("a").contains("80%"));
+        var incomplete = new UserProgress(Set.of("a"), Set.of("one"), List.of(pass), List.of());
+        assertFalse(new LearningPath(courses, incomplete, LABS, quizzes).unlocked("b"));
+        var passed = new UserProgress(Set.of("a"), done, List.of(pass, fail), List.of());
+        assertTrue(new LearningPath(courses, passed, LABS, quizzes).unlocked("b"));
+        var retry = new UserProgress(Set.of("a"), done, List.of(perfect, repeat), List.of());
+        assertEquals(100, Mastery.from(courses, retry, LABS, quizzes).xp());
+        assertEquals(2, new Mastery(List.of(), 250, List.of()).level());
     }
 
     @Test void onlyRevealedCardsCanBeGradedAndMissesCycleUntilRecalled() {
@@ -96,7 +120,7 @@ class MasteryTest {
             assertEquals(A.answer(), answer.getText());
             ((JButton) find(panel, "again")).doClick(0);
             assertFalse(answer.isVisible());
-            assertEquals(B.check(), ((JTextArea) find(panel, "question")).getText());
+            assertEquals(A.check(), ((JTextArea) find(panel, "question")).getText(), "B is still locked");
         });
     }
 
