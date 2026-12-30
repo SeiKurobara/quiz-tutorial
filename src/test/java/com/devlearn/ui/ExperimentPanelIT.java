@@ -84,6 +84,7 @@ class ExperimentPanelIT {
     }
 
     private void capture(String name) throws Exception {
+        if (!Boolean.getBoolean("devlearn.captureScreenshots")) return;
         var image = new BufferedImage(800,520,BufferedImage.TYPE_INT_RGB);
         invokeAndWait(() -> {
             window.validate();

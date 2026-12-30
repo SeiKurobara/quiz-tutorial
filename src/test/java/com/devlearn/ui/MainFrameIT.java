@@ -29,6 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 class MainFrameIT {
+    private static final boolean CAPTURE = Boolean.getBoolean("devlearn.captureScreenshots");
     private MainFrame frame;
     @TempDir Path directory;
     private SettingsService settings;
@@ -229,6 +230,7 @@ class MainFrameIT {
 
     private void captureQuiz(String name) {
         frame.validate();
+        if (!CAPTURE) return;
         var image = new BufferedImage(frame.getWidth(), frame.getHeight(), BufferedImage.TYPE_INT_RGB);
         var g = image.createGraphics();
         try {
@@ -287,13 +289,13 @@ class MainFrameIT {
                 assertThat(graph.getModel().getSize()).isEqualTo(3);
                 graph.setSelectedIndex(1);
                 assertThat(((javax.swing.JTextArea)find(dialog,"git.detail")).getText()).contains("Document setup","README.md");
-                images.put("fork",paintDialog(dialog));
+                if (CAPTURE) images.put("fork",paintDialog(dialog));
                 var field = (JTextField)find(dialog,"git.input");
                 field.setText("git merge docs");
                 field.postActionEvent();
                 assertThat(graph.getModel().getSize()).isEqualTo(4);
                 assertThat(((javax.swing.JTextArea)find(dialog,"git.detail")).getText()).contains("C2, C1");
-                images.put("merge",paintDialog(dialog));
+                if (CAPTURE) images.put("merge",paintDialog(dialog));
                 ((AbstractButton)find(dialog,"git.undo")).doClick(0);
                 assertThat(graph.getModel().getSize()).isEqualTo(3);
                 ((AbstractButton)find(dialog,"git.redo")).doClick(0);
@@ -303,7 +305,7 @@ class MainFrameIT {
                     field.postActionEvent();
                 }
                 assertThat(((javax.swing.JLabel)find(dialog,"git.result")).getText()).contains("complete");
-                images.put("challenge",paintDialog(dialog));
+                if (CAPTURE) images.put("challenge",paintDialog(dialog));
             });
             click("themeToggle");
             click("lesson.git-1");
@@ -317,13 +319,14 @@ class MainFrameIT {
                 modes.setSelectedIndex(0);
                 assertThat(((javax.swing.JList<?>)find(dialog,"git.graph")).getModel().getSize()).isEqualTo(4);
                 modes.setSelectedIndex(1);
-                images.put("files",paintDialog(dialog));
+                if (CAPTURE) images.put("files",paintDialog(dialog));
                 ((AbstractButton)find(dialog,"git.commands")).doClick(0);
-                images.put("commands",paintDialog(dialog));
+                if (CAPTURE) images.put("commands",paintDialog(dialog));
             });
             assertThat(input.getText()).isEqualTo("git status");
             assertThat(context.progress().current()).isEqualTo(progress);
         });
+        if (!CAPTURE) return;
         var path = Files.createDirectories(Path.of("target/screenshots"));
         for (var entry : images.entrySet()) ImageIO.write(entry.getValue(),"png",path.resolve("git-"+entry.getKey()+".png").toFile());
     }
@@ -361,14 +364,12 @@ class MainFrameIT {
                 "lesson.practice", "nav.QUIZZES", "nav.PROGRESS", "nav.SETTINGS",
                 "nav.REFERENCE", "nav.MASTERY"}) {
             onEdt(() -> click(step));
-            var image = new BufferedImage(960, 640, BufferedImage.TYPE_INT_RGB);
+            var image = CAPTURE ? new BufferedImage(960, 640, BufferedImage.TYPE_INT_RGB) : null;
             onEdt(() -> {
                 frame.validate();
-                var g = image.createGraphics();
-                try {
-                    frame.printAll(g);
-                } finally {
-                    g.dispose();
+                if (CAPTURE) {
+                    var g = image.createGraphics();
+                    try { frame.printAll(g); } finally { g.dispose(); }
                 }
                 if (step.equals("nav.COURSES") || step.equals("lesson.git-1")) {
                     var scroll = component("courses.scroll", javax.swing.JScrollPane.class);
@@ -382,6 +383,7 @@ class MainFrameIT {
                     assertThat(reset.getVisibleRect().width).isEqualTo(reset.getWidth());
                 }
             });
+            if (!CAPTURE) continue;
             Path path = Files.createDirectories(Path.of("target/screenshots"));
             ImageIO.write(image, "png", path.resolve(step + ".png").toFile());
         }
@@ -397,7 +399,7 @@ class MainFrameIT {
         var saved = context.progress().current();
         disposeFrame();
         showFrame();
-        var image = new BufferedImage(790,570,BufferedImage.TYPE_INT_RGB);
+        var image = CAPTURE ? new BufferedImage(790,570,BufferedImage.TYPE_INT_RGB) : null;
         onEdt(() -> {
             click("nav.SETTINGS");
             click("settings.reduce");
@@ -428,8 +430,10 @@ class MainFrameIT {
                         input.postActionEvent();
                         assertThat(feedback.getText()).contains("Correct");
                         dialog.validate();
-                        var g = image.createGraphics();
-                        try { dialog.printAll(g); } finally { g.dispose(); }
+                        if (CAPTURE) {
+                            var g = image.createGraphics();
+                            try { dialog.printAll(g); } finally { g.dispose(); }
+                        }
                         ((AbstractButton) find(dialog,"trace.back")).doClick(0);
                         assertThat(input.getText()).isEmpty();
                         ((AbstractButton) find(dialog,"trace.reset")).doClick(0);
@@ -445,12 +449,12 @@ class MainFrameIT {
             assertThat(now.exercises()).isEqualTo(saved.exercises());
             assertThat(now.attempts()).isEqualTo(saved.attempts());
         });
-        ImageIO.write(image,"png",Files.createDirectories(Path.of("target/screenshots")).resolve("cache-trace.png").toFile());
+        if (CAPTURE) ImageIO.write(image,"png",Files.createDirectories(Path.of("target/screenshots")).resolve("cache-trace.png").toFile());
     }
 
     @Test
     void decoderRequiresACorrectPredictionAndPersistsTheVisualCheckpoint() throws Exception {
-        var image = new BufferedImage(860, 600, BufferedImage.TYPE_INT_RGB);
+        var image = CAPTURE ? new BufferedImage(860, 600, BufferedImage.TYPE_INT_RGB) : null;
         onEdt(() -> {
             click("nav.COURSES");
             click("course.llm");
@@ -473,8 +477,10 @@ class MainFrameIT {
                         assertThat(context.progress().current().exercises()).isEmpty();
                         guess.setSelectedItem("cat");
                         dialog.validate();
-                        var g = image.createGraphics();
-                        try { dialog.printAll(g); } finally { g.dispose(); }
+                        if (CAPTURE) {
+                            var g = image.createGraphics();
+                            try { dialog.printAll(g); } finally { g.dispose(); }
+                        }
                         next.doClick(0);
                         assertThat(next.getText()).isEqualTo("Append");
                         next.doClick(0);
@@ -491,7 +497,7 @@ class MainFrameIT {
             assertThat(failure.get()).isNull();
             assertThat(context.progress().current().exercises()).containsExactly("visual-decoder");
         });
-        ImageIO.write(image, "png", Files.createDirectories(Path.of("target/screenshots")).resolve("decoder.png").toFile());
+        if (CAPTURE) ImageIO.write(image, "png", Files.createDirectories(Path.of("target/screenshots")).resolve("decoder.png").toFile());
         disposeFrame();
         showFrame();
         assertThat(context.progress().current().exercises()).containsExactly("visual-decoder");
@@ -840,12 +846,12 @@ class MainFrameIT {
 
     @Test
     void dashboardFitsAtMinimumAndDesktopSizes() throws Exception {
-        Path directory = Files.createDirectories(Path.of("target/screenshots"));
+        Path directory = CAPTURE ? Files.createDirectories(Path.of("target/screenshots")) : null;
         for (int width : new int[]{960, 1280}) {
             int height = width == 960 ? 640 : 800;
             onEdt(() -> frame.setSize(width, height));
             for (String theme : new String[]{"dark", "light"}) {
-                BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+                BufferedImage image = CAPTURE ? new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB) : null;
                 onEdt(() -> {
                     if (theme.equals("dark") != com.formdev.flatlaf.FlatLaf.isLafDark()) {
                         component("themeToggle", AbstractButton.class).doClick(0);
@@ -862,6 +868,7 @@ class MainFrameIT {
                         assertThat(button.isShowing()).isTrue();
                         assertThat(button.getY() + button.getHeight()).isLessThanOrEqualTo(button.getParent().getHeight());
                     }
+                    if (!CAPTURE) return;
                     var graphics = image.createGraphics();
                     try {
                         frame.printAll(graphics);
@@ -872,7 +879,7 @@ class MainFrameIT {
                     Color fill = new Color(image.getRGB(point.x, point.y));
                     assertThat(fill.getBlue() - fill.getRed()).as("Rendered active navigation fill").isGreaterThan(100);
                 });
-                ImageIO.write(image, "png", directory.resolve(theme + "-" + width + ".png").toFile());
+                if (CAPTURE) ImageIO.write(image, "png", directory.resolve(theme + "-" + width + ".png").toFile());
             }
         }
     }
