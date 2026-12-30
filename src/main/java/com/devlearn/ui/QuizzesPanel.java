@@ -172,10 +172,14 @@ public final class QuizzesPanel extends JPanel {
         next.addActionListener(e -> {
             if (!SwingUtilities.isDescendingFrom(next, this)) return;
             save.run();
-            boolean correct = !reviewing && service.evaluate(quiz, responses).reviews().get(position).correct();
+            int streak = 0;
+            if (!reviewing) {
+                var graded = service.evaluate(quiz, responses).reviews();
+                for (int i = position; i >= 0 && graded.get(i).correct(); i--) streak++;
+            }
             if (last) submit();
             else showQuestion(position + 1);
-            if (correct) celebrate.accept("Correct! Well done.");
+            if (streak > 0) celebrate.accept(streak == 1 ? "Correct! Well done." : "Correct! " + streak + " in a row");
         });
         display(header, card, actions, focus);
     }

@@ -37,6 +37,8 @@ public final class MainFrame extends JFrame {
     private final JPanel mastery = panel(new BorderLayout());
     private LearningPath path;
     private Mastery achievements;
+    private final JLabel levelLabel = new JLabel("", SwingConstants.CENTER);
+    private final JProgressBar levelProgress = new JProgressBar(0, Mastery.LEVEL_XP);
     private final Celebration celebration = new Celebration();
     private final JCheckBox animate = new JCheckBox("Reward animations");
     private final JCheckBox sound = new JCheckBox("Reward sound");
@@ -194,14 +196,20 @@ public final class MainFrame extends JFrame {
                 labIds.values().stream().flatMap(java.util.List::stream).collect(java.util.stream.Collectors.toSet()), path);
         var before = achievements;
         achievements = Mastery.from(context.courses(), summary.progress(), labIds, context.curriculum().reviews().keySet());
-        if (before != null && achievements.xp() > before.xp()) {
+        levelLabel.setText("Level " + achievements.level() + "   ·   " + achievements.xp() + " XP");
+        levelProgress.setValue(achievements.xp() % Mastery.LEVEL_XP);
+        levelProgress.setToolTipText((Mastery.LEVEL_XP - levelProgress.getValue()) + " XP to the next level");
+        if (before != null) {
             var badge = achievements.badges().stream().filter(Mastery.Badge::earned)
                     .filter(b -> !before.badges().contains(b)).findFirst();
-            reward = "Well done!  +" + (achievements.xp() - before.xp()) + " XP"
-                    + (achievements.level() > before.level() ? "  ·  Level " + achievements.level() : "")
-                    + badge.map(b -> "  ·  " + b.title()).orElse("");
-            celebration.showReward(reward, animate.isSelected(), sound.isSelected());
-            SwingUtilities.invokeLater(() -> reward = null);
+            int gain = achievements.xp() - before.xp();
+            if (gain > 0 || badge.isPresent()) {
+                reward = "Well done!" + (gain > 0 ? "  +" + gain + " XP" : "")
+                        + (achievements.level() > before.level() ? "  ·  Level " + achievements.level() : "")
+                        + badge.map(b -> "  ·  " + b.title()).orElse("");
+                celebration.showReward(reward, animate.isSelected(), sound.isSelected());
+                SwingUtilities.invokeLater(() -> reward = null);
+            }
         }
         mastery.removeAll();
         mastery.add(new MasteryPanel(achievements, this::openLesson, fontSize,
@@ -256,6 +264,15 @@ public final class MainFrame extends JFrame {
         }
         JPanel stack = panel(new BorderLayout());
         stack.add(links, BorderLayout.NORTH);
+        JPanel level = panel(new BorderLayout(0, 5));
+        levelLabel.setName("sidebar.level");
+        levelLabel.setFont(levelLabel.getFont().deriveFont(Font.BOLD, 14f));
+        levelProgress.getAccessibleContext().setAccessibleName("Progress to next level");
+        levelProgress.setPreferredSize(new Dimension(144, 7));
+        levelProgress.setForeground(new Color(0x3B82F6));
+        level.add(levelLabel);
+        level.add(levelProgress, BorderLayout.SOUTH);
+        stack.add(level, BorderLayout.SOUTH);
         rail.add(stack);
         return rail;
     }
