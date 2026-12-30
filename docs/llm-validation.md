@@ -52,3 +52,19 @@ Primary references supplementing the lesson links:
 For future batches, inspect the raw drafts, recompute answers, verify
 sources, trace each quiz to visible instruction, and run the full build.
 An independent model's favorable review is advisory only.
+
+## First expansion batch: Attention by hand
+
+Two GPT-OSS drafts required correction. The first reversed the causal
+mask and compared scores across different queries. The second used two
+queries for one row and attributed the resulting vector to the future
+position. Follow [section 3.2.1, equation 1](https://arxiv.org/html/1706.03762v7):
+hold B's query fixed, omit C before normalization and assign the output
+to B. Scaling controls the typical score magnitude; it does not guarantee
+stable training.
+
+Independently recomputed drill pairs and checks: `(3,2;6)`,
+`(0.75,0.25;0.4)`, `(2,4;7)`. In the project the raw products are
+`(1,1,18)`, the visible scaled scores tie, weights are `(0.5,0.5,0)`
+and the output is `(1,3)`. The three new checkpoints follow the old
+last lesson to preserve the order of existing prerequisites.

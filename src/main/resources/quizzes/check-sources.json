@@ -47,5 +47,6 @@
   "llm-sampling":["top-k","story"], "llm-memory":["2","intro"], "llm-stream":["NDJSON","5"],
   "llm-cosine":["-1","3"], "llm-rag":["RAG","tip"], "llm-tools":["host","4"],
   "llm-mcp":["host","5"], "llm-lora":["32","intro"], "llm-evaluation":["no","story"],
-  "llm-throughput":["25","intro"]
+  "llm-throughput":["25","intro"],
+  "llm-query-key":["6","tip"], "llm-softmax":["0.4","tip"], "llm-values":["7","tip"]
 }

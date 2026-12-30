@@ -14,13 +14,13 @@ Choose **Next challenge**, solve the physical-path exercise, then use
 Next, experiment with `ls -a`
 and `ls -A`: which one hides the current and parent directory entries?
 
-- Four subjects with 29 modules, 136 lessons and 680 examples.
-  Search 136 entries in Reference, including command meanings,
+- Four subjects with 30 modules, 139 lessons and 695 examples.
+  Search 139 entries in Reference, including command meanings,
   trivia, history and clearly labeled memory aids.
 - Guided examples, common mistakes, tips, self-checks and resettable simulations.
-- 12 stateful labs, 260 short-answer challenges, 18 three-step projects and one visual lab.
+- 12 stateful labs, 266 short-answer challenges, 19 three-step projects and one visual lab.
   Recall and project inputs match scripted syntax; they are never executed.
-- Four foundation quizzes and 136 topic quizzes with 551 distinct prompts.
+- Four foundation quizzes and 139 topic quizzes with 563 distinct prompts.
   After submission choose **Review answers** for the relevant lesson text,
   worked example or lab evidence. **Review lesson** opens the source.
   Unanswered questions count as incorrect. Retry starts a fresh attempt.
