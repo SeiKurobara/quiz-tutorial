@@ -312,6 +312,67 @@ class MainFrameIT {
     }
 
     @Test
+    void oldLlmCheckpointsUnlockBothBranchesAndTraceIsUngraded() throws Exception {
+        var llm = context.courses().stream().filter(c -> c.id().equals("llm")).findFirst().orElseThrow();
+        for (var lesson : llm.lessons()) {
+            if (lesson.id().equals("llm-heads")) break;
+            completeCheckpoint(lesson.id());
+        }
+        var saved = context.progress().current();
+        disposeFrame();
+        showFrame();
+        var image = new BufferedImage(790,570,BufferedImage.TYPE_INT_RGB);
+        onEdt(() -> {
+            click("nav.SETTINGS");
+            click("settings.reduce");
+            component("fontSize", JComboBox.class).setSelectedItem(18);
+            click("nav.COURSES");
+            click("course.llm");
+            assertThat(component("lesson.llm-heads",AbstractButton.class).isEnabled()).isTrue();
+            assertThat(component("lesson.llm-prefill",AbstractButton.class).isEnabled()).isFalse();
+            click("lesson.llm-cache");
+            var failure = new java.util.concurrent.atomic.AtomicReference<Throwable>();
+            SwingUtilities.invokeLater(() -> {
+                for (var window : frame.getOwnedWindows()) {
+                    if (!(window instanceof javax.swing.JDialog dialog) || !dialog.isShowing()) continue;
+                    try {
+                        var play = (AbstractButton) find(dialog,"trace.play");
+                        assertThat(play.isEnabled()).isFalse();
+                        assertThat(play.getToolTipText()).contains("Reduce motion");
+                        var next = (AbstractButton) find(dialog,"trace.step");
+                        next.doClick(0);
+                        next.doClick(0);
+                        ((AbstractButton) find(dialog,"trace.math")).doClick(0);
+                        var input = (JTextField) find(dialog,"trace.answer");
+                        var feedback = (javax.swing.JTextArea) find(dialog,"trace.feedback");
+                        input.setText("80");
+                        input.postActionEvent();
+                        assertThat(feedback.getText()).contains("Try again");
+                        input.setText("96");
+                        input.postActionEvent();
+                        assertThat(feedback.getText()).contains("Correct");
+                        dialog.validate();
+                        var g = image.createGraphics();
+                        try { dialog.printAll(g); } finally { g.dispose(); }
+                        ((AbstractButton) find(dialog,"trace.back")).doClick(0);
+                        assertThat(input.getText()).isEmpty();
+                        ((AbstractButton) find(dialog,"trace.reset")).doClick(0);
+                        assertThat(((AbstractButton) find(dialog,"trace.back")).isEnabled()).isFalse();
+                    } catch (Throwable e) { failure.set(e); }
+                    finally { dialog.dispose(); }
+                }
+            });
+            click("lesson.trace");
+            assertThat(failure.get()).isNull();
+            var now = context.progress().current();
+            assertThat(now.lessons()).isEqualTo(saved.lessons());
+            assertThat(now.exercises()).isEqualTo(saved.exercises());
+            assertThat(now.attempts()).isEqualTo(saved.attempts());
+        });
+        ImageIO.write(image,"png",Files.createDirectories(Path.of("target/screenshots")).resolve("cache-trace.png").toFile());
+    }
+
+    @Test
     void decoderRequiresACorrectPredictionAndPersistsTheVisualCheckpoint() throws Exception {
         var image = new BufferedImage(860, 600, BufferedImage.TYPE_INT_RGB);
         onEdt(() -> {

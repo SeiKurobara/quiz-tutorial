@@ -7,7 +7,8 @@
     {"id":"module:docker-1","recommended":["linux-1","linux-3","linux-touch"]},
     {"id":"module:docker-from","recommended":["git-1"]}
   ]},
-  {"subjectId":"llm","mode":"SEQUENTIAL","nodes":[
+  {"subjectId":"llm","mode":"HYBRID","nodes":[
+    {"id":"module:llm-cache","optional":true,"required":["llm-values"]},
     {"id":"module:llm-local","recommended":["linux-1"]}
   ]}
 ]

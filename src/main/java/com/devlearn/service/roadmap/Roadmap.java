@@ -70,6 +70,7 @@ public final class Roadmap {
                 check(subject.equals(owner.get(rule.id())) && rules.putIfAbsent(rule.id(), rule) == null, rule.id());
                 if (rule.optional()) {
                     check(definition.mode() != Mode.SEQUENTIAL, rule.id());
+                    optional.add(rule.id());
                     optional.addAll(groups.get(rule.id()));
                 }
             }

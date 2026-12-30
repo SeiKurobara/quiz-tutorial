@@ -1,0 +1,38 @@
+[
+  {
+    "id":"llm-cache","name":"KV caching","title":"Reuse earlier keys and values",
+    "meaning":"Keep earlier key and value vectors so the decoder does not have to project the entire prefix again.",
+    "story":"A causal decoder can reuse earlier keys and values because later tokens cannot change what earlier positions saw.",
+    "source":"https://huggingface.co/docs/transformers/cache_explanation",
+    "intro":"For one sequence, layer and KV head, each position holds a key and a value. Four coordinates per vector at two bytes each cost 2 × 4 × 2 = 16 bytes per position. A four-token prompt costs 64 bytes. Processing one more token increases that to 80 bytes. Count only tensor contents here, without allocation overhead or padding.",
+    "examples":[["16","Bytes per position for two four-coordinate vectors at two bytes per coordinate."],["64","Four positions at 16 bytes each."],["80","Five positions at 16 bytes each."],["96","Six positions at 16 bytes each."],["128","Four positions at 16 bytes each in two layers."]],
+    "mistake":"Reuse avoids repeating projections. The new query still attends to previous keys. A fixed sliding window can cap storage.",
+    "tip":"For a full cache, multiply positions × layers × KV heads × 2 vectors × coordinates per vector × bytes per coordinate.",
+    "labs":[["One layer and one KV head. Four positions at 16 bytes each: total bytes?","64","4 × 16 = 64.","Multiply positions by bytes per position."],["Three positions, two layers, one KV head. Each layer stores 16 bytes per position. Total bytes?","96","3 × 2 × 16 = 96.","Count both layers."]],
+    "check":["Two positions, one layer, two KV heads, four coordinates per vector, two bytes per coordinate. Full KV cache bytes?","64","2 × 1 × 2 × 2 × 4 × 2 = 64."]
+  },
+  {
+    "id":"llm-prefill","name":"Prefill and decoding","title":"Count processed positions, not seconds",
+    "meaning":"Separate the initial prompt pass from the later passes that process generated tokens.",
+    "story":"Inference systems can schedule prompt processing and decoding separately because their workloads differ.",
+    "source":"https://arxiv.org/abs/2401.09670",
+    "intro":"Prefill processes the prompt and produces scores for the first output token. Each decode step here feeds one selected token back in. With four prompt tokens and two decode steps, full recomputation projects 4 + 5 + 6 = 15 positions. A full KV cache projects 4 + 1 + 1 = 6. This counts projected positions, not attention operations or elapsed time.",
+    "examples":[["4","Prompt positions in the initial four-token prefill."],["5","Prefix length after feeding back one token to a four-token prompt."],["6","Total positions projected with caching for prompt length 4 and two feedback steps."],["15","Full recomputation over prefix lengths 4, 5 and 6."],["9","Positions saved by projecting 6 instead of 15."]],
+    "mistake":"Selecting the first output from prefill does not yet add it to the cache. Count it when it is processed.",
+    "tip":"For prompt length P and S feedback steps, cached projections total P + S. Without caching, sum all prefix lengths from P through P + S inclusive.",
+    "labs":[["Prompt length 3, three feedback steps. Total projected positions with a full KV cache?","6","3 + 3 = 6.","Project each new position once."],["Prompt length 4, two feedback steps. Total projected positions with full recomputation?","15","4 + 5 + 6 = 15.","Include prefill."]],
+    "check":["Prompt length 3, two feedback steps, no cache. Sum the projected positions across all three passes.","12","3 + 4 + 5 = 12."]
+  },
+  {
+    "id":"llm-autoregressive","name":"Autoregressive generation","title":"Feed the selected token back",
+    "meaning":"Build an output one token at a time, conditioning each prediction on the extended prefix.",
+    "story":"Greedy decoding picks the highest-scoring next token at each step. Sampling can choose a different continuation.",
+    "source":"https://huggingface.co/docs/transformers/generation_strategies",
+    "intro":"A toy prompt has three tokens. Greedy decoding selects blue over red because 0.7 exceeds 0.3. Append blue; the prefix now has four tokens. With that new context, sky scores 0.8 and sea scores 0.2. Append sky to reach five tokens. Stop at a configured limit or a stop token.",
+    "examples":[["blue","Higher of blue 0.7 and red 0.3."],["sky","Higher of sky 0.8 and sea 0.2 after blue."],["4","Prefix length after appending one token to three."],["5","Prefix length after appending two tokens to three."],["2","Number of tokens appended in the blue sky trace."]],
+    "mistake":"Choosing the best token now does not guarantee the most likely entire sequence. Recompute scores after each append.",
+    "tip":"With no truncation, final prefix length equals initial length plus the number of appended tokens. For greedy selection compare scores only within the current step.",
+    "labs":[["Greedy choice: blue 0.6 or red 0.4? Type the winning word.","blue","0.6 is larger.","Compare the two scores."],["Start with two tokens. Append three without truncation. Final prefix length?","5","2 + 3 = 5.","Count both prompt and output."]],
+    "check":["A four-token prompt receives three appended tokens without truncation. Final prefix length?","7","4 + 3 = 7."]
+  }
+]

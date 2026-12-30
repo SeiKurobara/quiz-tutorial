@@ -1,0 +1,86 @@
+[
+  {
+    "id":"llm-heads","name":"Multi-head attention","title":"Compare two attention heads",
+    "meaning":"Combine different views of the same context without averaging the heads together.",
+    "story":"The original Transformer uses separate query, key and value projections for each head. The concatenated results then pass through an output projection.",
+    "source":"https://arxiv.org/abs/1706.03762",
+    "intro":"At one query position, let both heads read scalar values A=8 and B=4. Head 1 assigns three quarters to A and one to B: (3 × 8 + 1 × 4) / 4 = 7. Head 2 reverses those shares and gets 5. Join the outputs in order to get (7,5). Our identity output projection leaves this pair unchanged. A learned projection can mix the coordinates.",
+    "examples":[["7","Three quarters on 8, one quarter on 4."],["5","One quarter on 8, three quarters on 4."],["6","Equal weights on 8 and 4."],["7,5","Concatenate the first two results in head order."],["16","A total width of 64 split equally over four heads gives this head width."]],
+    "mistake":"A head width counts coordinates and must be an integer. Increasing the head count does not guarantee better predictions.",
+    "tip":"For an equal split, divide total width by head count. Eight heads sharing 64 coordinates have eight each.",
+    "labs":[["One head gives equal weights to 10 and 2. What is its output?","6","(10 + 2) / 2 = 6.","Average both values."],["A head places three quarters on 8 and one quarter on 4. Enter its output.","7","(24 + 4) / 4 = 7.","Weight both values before adding."]],
+    "check":["Split width 96 equally over 8 heads. How many coordinates per head?","12","96 / 8 = 12."]
+  },
+  {
+    "id":"llm-position","name":"Additive position signals","title":"Move a token to a new position",
+    "meaning":"Distinguish repeated tokens by adding a position vector to each token embedding.",
+    "story":"The 2017 Transformer used sine and cosine waves at different frequencies. Learned position tables can also supply vectors to add.",
+    "source":"https://arxiv.org/abs/1706.03762",
+    "intro":"Suppose the word go appears twice. Its toy embedding is (2,3) both times. Position zero supplies (0,1), so the first input is (2,4). Position one supplies (1,0), so the second input is (3,3). These illustrative offsets are supplied directly, not computed from the paper's frequency schedule.",
+    "examples":[["2,4","Add (0,1) to (2,3)."],["3,3","Add (1,0) to (2,3)."],["2,3","A zero offset leaves this original embedding unchanged."],["3","First coordinate after shifting 2 by +1."],["4","Second coordinate after shifting 3 by +1."]],
+    "mistake":"Moving the word changes the position signal, not its vocabulary ID.",
+    "tip":"Add matching coordinates. For (a,b) and offset (c,d), the new pair is (a+c,b+d).",
+    "labs":[["Add position (1,2) to embedding (1,2). Enter x,y without spaces.","2,4","1 + 1 = 2 and 2 + 2 = 4.","Add each coordinate separately."],["Embedding (1,3), position (2,0). Enter the sum as x,y without spaces.","3,3","(1 + 2,3 + 0) = (3,3).","Only the first coordinate moves."]],
+    "check":["Embedding (5,2) plus position (1,7): what is the second coordinate?","9","The second entries add to 2 + 7 = 9."]
+  },
+  {
+    "id":"llm-rope","name":"Rotary position embeddings","title":"Rotate a query and a key",
+    "meaning":"See how a position-dependent rotation can make a query-key dot product depend on relative position.",
+    "story":"RoFormer introduced rotary position embedding (RoPE). Different coordinate pairs can use different rotation rates.",
+    "source":"https://arxiv.org/abs/2104.09864",
+    "intro":"Use one pair and a teaching rate of 90 degrees counterclockwise per position. Starting from (1,0), one turn gives (0,1). A query and key both pointing right have dot product 1. Rotate just the key once and the dot becomes 0. Rotate both once and it stays 1. This is a simplified rate for practice.",
+    "examples":[["0,1","Rotate (1,0) one quarter turn."],["-1,0","Rotate (1,0) two quarter turns."],["0,-1","Rotate (1,0) three quarter turns."],["1,0","Four turns bring the right-pointing vector home."],["0","Dot product of the right and up unit vectors."]],
+    "mistake":"Standard RoPE rotates query and key pairs; it does not add the angle to the token ID.",
+    "tip":"A counterclockwise quarter turn maps (x,y) to (-y,x). Repeat the rule for each turn.",
+    "labs":[["Rotate (0,1) one counterclockwise quarter turn. Enter x,y without spaces.","-1,0","Negate 1 and keep the old x as y.","Use (-y,x)."],["Rotate (0,-1) one counterclockwise quarter turn. Enter x,y without spaces.","1,0","Negating -1 gives 1.","The down arrow turns right."]],
+    "check":["Rotate (2,3) one quarter turn counterclockwise. What is the new second coordinate?","2","The new pair is (-3,2)."]
+  },
+  {
+    "id":"llm-ffn","name":"Position-wise feed-forward network","title":"Transform features with ReLU",
+    "meaning":"Apply the same small network independently at every position in a layer.",
+    "story":"Section 3.3 of the original Transformer describes two linear transformations separated by a ReLU activation.",
+    "source":"https://arxiv.org/abs/1706.03762",
+    "intro":"A toy scalar network first computes z = 2x − 3. ReLU keeps positive values and replaces negatives with zero. The second transformation adds 1 to the result. At x=1 the output is 1; at x=3 it is 4. Changing another position does not change this calculation.",
+    "examples":[["1","Input 1: ReLU(-1) + 1."],["2","Input 2: ReLU(1) + 1."],["4","Input 3: ReLU(3) + 1."],["6","Input 4: ReLU(5) + 1."],["8","Input 5: ReLU(7) + 1."]],
+    "mistake":"Apply the final bias after ReLU. Clipping the final output instead would implement a different function.",
+    "tip":"Compute max(0,2x − 3) + 1 in that order. The maximum chooses the larger argument.",
+    "labs":[["For max(0,2x − 3) + 1 at x=0, enter the final output.","1","The negative intermediate becomes zero before adding 1.","Keep the final bias."],["At x=4, what is max(0,2x − 3) + 1?","6","8 − 3 + 1 = 6.","The intermediate is positive."]],
+    "check":["Evaluate max(0,2x − 3) + 1 at x=6.","10","12 − 3 = 9, then add 1."]
+  },
+  {
+    "id":"llm-residual","name":"Residual addition","title":"Preserve the skip path",
+    "meaning":"Treat a branch output as an update to its input, rather than a replacement.",
+    "story":"Residual connections around Transformer sublayers require compatible shapes at the addition.",
+    "source":"https://arxiv.org/abs/1706.03762",
+    "intro":"The skip path carries the input unchanged to an addition. The branch computes an update. For input (4,5,6) and update (1,2,3), add matching entries to get (5,7,9). A negative update can decrease an entry. A zero update leaves it intact.",
+    "examples":[["5","First coordinate: 4 + 1."],["7","Second coordinate: 5 + 2."],["9","Third coordinate: 6 + 3."],["4","A skip value of 4 plus a zero update."],["3","A skip value of 5 with update -2."]],
+    "mistake":"Do not add the input twice when the branch output is already given as an update.",
+    "tip":"At each coordinate the residual sum is input + update. To recover the update subtract the input from the sum.",
+    "labs":[["Skip input 8, branch update -3. Enter the residual sum.","5","8 − 3 = 5.","The update reduces the input."],["Residual sum 11 and skip input 4. What update was added?","7","11 − 4 = 7.","Subtract the skip input."]],
+    "check":["A skip input of 12 receives an update of -4. What is the residual sum?","8","12 + (-4) = 8."]
+  },
+  {
+    "id":"llm-norm","name":"Layer normalization","title":"Center and scale one token",
+    "meaning":"Measure the spread of features within one token before applying a learned scale and shift.",
+    "story":"LayerNorm uses the population variance of the normalized features. A small positive epsilon inside the square root protects against division by zero.",
+    "source":"https://docs.pytorch.org/docs/stable/generated/torch.nn.LayerNorm.html",
+    "intro":"For features (2,6), the mean is (2+6)/2 = 4. Subtract it to get (-2,2). Average the squared deviations: (4+4)/2 = 4. Divide each centered value by the square root of variance plus epsilon. For hand calculations with nonzero variance, ignore epsilon and use scale 1 and shift 0. This gives (-1,1).",
+    "examples":[["4","Mean of 2 and 6."],["2","Standard deviation of 2 and 6."],["1","Normalized upper feature for (2,6), ignoring epsilon."],["0","Population variance of two identical features."],["9","Population variance of (1,7): both squared deviations are 9."]],
+    "mistake":"Do not divide by one less than the feature count. Never omit epsilon for constant inputs.",
+    "tip":"For two features a and b, compute m=(a+b)/2. Population variance is ((a−m)² + (b−m)²)/2.",
+    "labs":[["Compute the mean of the two features (1,7).","4","(1+7)/2 = 4.","Divide the sum by two."],["Population variance of features (2,8)?","9","The mean is 5 and both squared differences are 9.","Average the squares, not the differences."]],
+    "check":["What is the population variance of (2,10)?","16","Mean 6 gives deviations -4 and 4, each with square 16."]
+  },
+  {
+    "id":"llm-block","name":"Pre-norm decoder block","title":"Trace both residual updates",
+    "meaning":"Follow one coordinate through a causal attention branch and a feed-forward branch.",
+    "story":"Pre-norm places normalization inside each residual branch, unlike the original post-norm arrangement.",
+    "source":"https://arxiv.org/abs/2002.04745",
+    "intro":"Normalize the input for attention, then add the attention update to the original input. Normalize that sum for the feed-forward network and add its update to the sum. In this trace the branch outputs are given. Input 5 plus attention update 3 gives 8. The feed-forward update -2 gives 6. A separate readout that doubles this result gives score 12.",
+    "examples":[["5","The original skip coordinate in the trace."],["8","The first residual sum: 5 + 3."],["6","The second residual sum: 8 − 2."],["12","The illustrative readout doubles 6."],["3","The attention update needed to change 5 into 8."]],
+    "mistake":"Do not replace the skip input with the normalized branch input. The readout is outside the block.",
+    "tip":"With supplied updates a and f, first compute h = x + a, then output = h + f. In a real block f depends on h.",
+    "labs":[["Input 6 and attention update 2. Enter the first residual sum.","8","6 + 2 = 8.","Use the original input."],["First residual sum 9 and feed-forward update -3. Enter the block output.","6","9 − 3 = 6.","Do not apply a readout."]],
+    "check":["Input 7, attention update 4, feed-forward update -1. Enter the block output.","10","7 + 4 − 1 = 10."]
+  }
+]

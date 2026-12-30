@@ -68,3 +68,28 @@ Independently recomputed drill pairs and checks: `(3,2;6)`,
 `(1,1,18)`, the visible scaled scores tie, weights are `(0.5,0.5,0)`
 and the output is `(1,3)`. The three new checkpoints follow the old
 last lesson to preserve the order of existing prerequisites.
+
+## RC.9 — Transformer architecture and inference
+
+Retained the 19 existing gates. The new core path and optional inference
+path both follow `llm-values`. The project traces `5+3=8`, `8−2=6`, then
+the separate readout `2×6=12`. All 20 drill keys and 10 check keys were
+recomputed independently. The comparison tabs use illustrative fixtures.
+
+Rejected fractional head widths, incorrect cosine signs, a misplaced
+residual and invented speed ratios from the drafts. The QA review also
+incorrectly proposed a common rotation rate, sample variance and moving the
+second bias before ReLU. References:
+
+* [Transformer §§3.2–3.5](https://arxiv.org/html/1706.03762v7): concatenate
+  heads, add position signals, and keep the second bias after ReLU.
+* [RoFormer](https://arxiv.org/html/2104.09864v5): rotation frequencies
+  depend on pair index. The lesson uses a single illustrative pair.
+* [LayerNorm](https://docs.pytorch.org/docs/stable/generated/torch.nn.LayerNorm.html)
+  uses population variance. For (3,5,7) this is 8/3, not 4/3.
+  [Pre-LN](https://arxiv.org/abs/2002.04745) normalizes inside the branch.
+* [KV caching](https://huggingface.co/docs/transformers/cache_explanation)
+  and [prefill](https://arxiv.org/abs/2401.09670): count both vectors for
+  each processed position. Four prompt tokens and two feedback passes
+  project 6 positions versus 15 with full recomputation. The first token
+  selected after prefill is not yet stored. These counts do not measure speed.

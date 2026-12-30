@@ -287,6 +287,8 @@ public final class PracticePanel extends JPanel {
         var tabs = new JTabbedPane();
         tabs.addTab("Offline decoder", lab);
         tabs.addTab("Ollama experiment", new ExperimentPanel());
+        for (var scenario : java.util.List.of(com.devlearn.visual.TransformerTrace.HEADS, com.devlearn.visual.TransformerTrace.CACHE))
+            tabs.addTab(scenario.title(), new TraceLab(scenario, appearance.reducedMotion()));
         dialog.setContentPane(tabs);
         dialog.setMinimumSize(new Dimension(800, 560));
         dialog.pack();

@@ -235,6 +235,21 @@ public final class CoursesPanel extends JPanel {
         intro.add(body(lesson.objective()));
         intro.add(accent("How it works"));
         intro.add(body(lesson.explanation()));
+        for (var scenario : com.devlearn.visual.TransformerTrace.values()) {
+            if (!scenario.lessonId.equals(lesson.id())) continue;
+            intro.add(primary("lesson.trace", "Explore " + scenario.title() + "  ›", () -> {
+                var dialog = new JDialog(SwingUtilities.getWindowAncestor(this), scenario.title(), Dialog.ModalityType.APPLICATION_MODAL);
+                dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                Availability.install(dialog.getRootPane());
+                dialog.getRootPane().registerKeyboardAction(e -> dialog.dispose(), KeyStroke.getKeyStroke("ESCAPE"),
+                        JComponent.WHEN_IN_FOCUSED_WINDOW);
+                dialog.setContentPane(new TraceLab(scenario, appearance.reducedMotion()));
+                dialog.setMinimumSize(new Dimension(680, 440));
+                dialog.setSize(790, 570);
+                dialog.setLocationRelativeTo(this);
+                dialog.setVisible(true);
+            }));
+        }
         var topic = topics.get(lesson.id());
         if (topic != null) {
             intro.add(accent(topic.name()));
@@ -315,7 +330,8 @@ public final class CoursesPanel extends JPanel {
         JButton previous = button("lesson.previous", "‹  Previous", () -> earlier.ifPresent(l -> openLesson(l.id())));
         Availability.set(previous, earlier.isPresent(), "This is the first available lesson in the course.");
         var following = lessons.subList(index + 1, lessons.size()).stream()
-                .filter(l -> !path.roadmap().optional(l.id()) && path.unlocked(l.id())).findFirst();
+                .filter(l -> path.roadmap().optional(l.id()) == path.roadmap().optional(lesson.id())
+                        && path.unlocked(l.id())).findFirst();
         JButton next = following.isPresent() || index + 1 < lessons.size()
                 ? button("lesson.next", "Next lesson  ›", () -> following.ifPresent(l -> openLesson(l.id())))
                 : quizButton();

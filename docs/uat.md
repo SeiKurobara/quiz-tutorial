@@ -1,4 +1,4 @@
-# DevLearn 1.0.0-rc.8 acceptance walkthrough
+# DevLearn 1.0.0-rc.9 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
@@ -14,6 +14,9 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| Open the visual lab from the first LLM lesson. Compare Attention heads and KV cache. | Head outputs start at 7 and 5. With four prompt tokens and two decode steps the cache stores 96 bytes. Checking answers in these tabs never awards a checkpoint. |
+| In a trace, try Play, Pause, Back, Math and Reset. Repeat with Reduce motion. | Playback stops on leaving the tab. Reduce motion disables Play with an explanation and keeps manual controls available. |
+| Finish Attention by hand. Open the roadmap. | Transformer architecture and optional Inference engineering unlock together. Each new lesson includes an Explore action. |
 | Press Alt+9. Choose Docker and inspect recommended study. | Linux links are advisory; the first Docker lesson is available immediately. |
 | Open a locked node, then follow the prerequisite link and return. | Only the unfinished prerequisite is visited. The selected module is preserved. |
 | Compare List and tree views after completing a checkpoint. | Both update, including optional module reviews; the next core lesson does not require the review. |

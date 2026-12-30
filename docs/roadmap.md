@@ -1,0 +1,25 @@
+# DevLearn release roadmap
+
+Phases 1–26 shipped through RC.6. The attention preview started Phase 27.
+RC.7 redesigned Courses and Practice; RC.8 added the learning roadmap.
+The following are release targets, not claims of completion.
+
+| Phase | Scope | Target |
+| --- | --- | --- |
+| 27 | LLM curriculum: 70+ lessons, 350+ examples, 140+ drills, 280+ topic questions and 12+ projects. Transformers, training, hardware, reasoning, MoE, retrieval, agents, adaptation and building a small model. | RC.9 onward |
+| 28 | Reusable interactive labs: attention, tokenization, embeddings, training, hardware, retrieval and orchestration. | RC.9 onward |
+| 29 | Optional local model comparisons, sampling, throughput, memory where supported, embeddings, retrieval and experiment history. | RC.10 |
+| 30 | Stateful offline Linux files and processes, Git graphs and conflicts, Docker lifecycles and networks. | RC.11 |
+| 31 | Mini-games, spaced review, daily challenges, adaptive difficulty and skill maps. | RC.12 |
+| 32 | English Pre-A1 to C2, independent language skills and professional specializations. | RC.13 |
+| 33 | Mathematics from arithmetic through calculus, linear algebra, probability and advanced branches. | RC.14 |
+| 34 | SQL, Java, Python, web development, networking, algorithms, data structures, DevOps and cloud. | RC.15 |
+| 35 | Optional local tutor grounded in lesson citations, Socratic hints, explanations and reviewed practice. | RC.16 |
+| 36 | Versioned curriculum editor, course pack import, quiz validation and prerequisite checks. | RC.17 |
+| 37 | Performance, retention and time reports, skill dependencies, certificates and export. | RC.18 |
+| 38 | Windows installer, bundled runtime, backup/restore, updates, performance and accessibility audits, regression testing. | 1.0.0 |
+
+Each batch goes through [independent review](llm-validation.md), offline
+tests, screenshots and CI before UAT. Preserve existing progress and separate
+paths for each subject and specialization. Every graded answer needs visible
+in-app evidence. Optional AI experiments cannot gate advancement.

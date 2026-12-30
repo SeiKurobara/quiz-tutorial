@@ -14,13 +14,13 @@ Choose **Next challenge**, solve the physical-path exercise, then use
 Next, experiment with `ls -a`
 and `ls -A`: which one hides the current and parent directory entries?
 
-- Four subjects with 30 modules, 139 lessons and 695 examples.
-  Search 139 entries in Reference, including command meanings,
+- Four subjects with 32 modules, 149 lessons and 745 examples.
+  Search 149 entries in Reference, including command meanings,
   trivia, history and clearly labeled memory aids.
 - Guided examples, common mistakes, tips, self-checks and resettable simulations.
-- 12 stateful labs, 266 short-answer challenges, 19 three-step projects and one visual lab.
+- 12 stateful labs, 286 short-answer challenges, 20 three-step projects and one visual checkpoint.
   Recall and project inputs match scripted syntax; they are never executed.
-- Four foundation quizzes and 139 topic quizzes with 563 distinct prompts.
+- Four foundation quizzes and 149 topic quizzes with 603 distinct prompts.
   After submission choose **Review answers** for the relevant lesson text,
   worked example or lab evidence. **Review lesson** opens the source.
   Unanswered questions count as incorrect. Retry starts a fresh attempt.
@@ -28,6 +28,10 @@ and `ls -A`: which one hides the current and parent directory entries?
   completed checkpoints. They count in quiz history but do not gate lessons.
 - Resume suggestions, XP, badges, review recommendations and flashcards.
 - Keyboard navigation, light and dark themes and adjustable text.
+
+Explore **Attention heads** and **KV cache** in the visual learning lab.
+These offline examples show calculated values, not measured model performance.
+See the [development roadmap](docs/roadmap.md) for upcoming batches.
 
 ### Course artwork and button help
 

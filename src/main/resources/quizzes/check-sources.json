@@ -48,5 +48,9 @@
   "llm-cosine":["-1","3"], "llm-rag":["RAG","tip"], "llm-tools":["host","4"],
   "llm-mcp":["host","5"], "llm-lora":["32","intro"], "llm-evaluation":["no","story"],
   "llm-throughput":["25","intro"],
-  "llm-query-key":["6","tip"], "llm-softmax":["0.4","tip"], "llm-values":["7","tip"]
+  "llm-query-key":["6","tip"], "llm-softmax":["0.4","tip"], "llm-values":["7","tip"],
+  "llm-heads":["12","tip"], "llm-position":["9","tip"], "llm-rope":["2","tip"],
+  "llm-ffn":["10","tip"], "llm-residual":["8","tip"], "llm-norm":["16","tip"],
+  "llm-block":["10","tip"], "llm-cache":["64","tip"], "llm-prefill":["12","tip"],
+  "llm-autoregressive":["7","tip"]
 }

@@ -67,7 +67,12 @@ class RoadmapTest {
         for (var course : curriculum.courses()) {
             String previous = null;
             for (var lesson : course.lessons()) {
-                assertEquals(previous == null ? List.of() : List.of(previous), graph.required(lesson.id()));
+                var expected = switch (lesson.id()) {
+                    case "llm-cache" -> List.of("llm-values");
+                    case "llm-prefill", "llm-autoregressive" -> List.of(previous, "llm-values");
+                    default -> previous == null ? List.<String>of() : List.of(previous);
+                };
+                assertEquals(expected, graph.required(lesson.id()));
                 previous = lesson.id();
             }
         }
