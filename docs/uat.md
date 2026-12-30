@@ -1,4 +1,4 @@
-# DevLearn 1.0.0-rc.2 acceptance walkthrough
+# DevLearn 1.0.0-rc.3 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
@@ -15,17 +15,20 @@ after downloading the artifact if testing offline.
 | Step | Expected result |
 | --- | --- |
 | Start Linux, reveal the quick check, copy `pwd` and open practice. | `pwd` reports a simulated project path. No real directory is accessed. |
-| Return to Courses, mark complete and open the next lesson. | The first lesson is complete; the second is the resume target. |
+| Select Next challenge, solve `pwd -P`, use Back to Courses and mark complete. | The lesson and scroll position are retained. Next stays locked until the quiz passes. |
+| Try the topic quiz with a blank answer. Retry with `-L` and `pwd -P`. | Each correct answer shows feedback. Back to lesson now allows the second lesson. |
 | In Hidden files compare `ls`, `ls -a`, `ls -A`. | Only the last meets the goal. Hint helps; Reset restores lab state. |
-| Search for `git add README.md`, open practice, stage the README and try `git status`. | The simulated file is staged. Your actual Git repository is untouched. |
-| Open Docker lab 4, compare `docker ps` before and after `docker start web`. | The existing container appears after starting. |
-| Start Linux quiz, choose `pwd`, skip the other four questions and submit. | 1 correct, 4 incorrect, 20%. Review explains the unanswered items. Retry starts blank. |
+| Search for `git add README.md` before starting Git. | The first Git checkpoint opens with requirements. Linux progress is independent. |
+| Try the Docker practice selector before starting Docker. | Only exercises for its first lesson are available for Docker. |
+| Complete all four Linux foundation checkpoints. Start the foundation quiz, choose `pwd`, skip the other four questions and submit. | 1 correct, 4 incorrect, 20%. Review explains the unanswered items. Retry starts blank. |
 | Switch theme and text size, resize to 960 × 640 and browse with Alt+1…8. | All controls remain reachable, long lessons scroll, focus is visible. |
-| In Reference search `uniq`, open its lesson and choose Exercise 2. | `sort stock \| uniq -d` misses the goal; uppercase `-D` completes it. |
+| Filter Reference to Linux, Text pipelines, then `uniq`. Try opening it before unlocking. | The reference remains readable. Opening a locked lesson redirects to the earliest missing checkpoint. |
+| After unlocking `uniq`, choose Exercise 2. | `sort stock \| uniq -d` misses the goal; uppercase `-D` completes it. |
 | Return to that lesson, start the project and enter `sort stock`. Try Reset and Hint twice. | Reset restores step one. The second hint shows syntax. Finish with sort, then the `-d` and `-D` pipelines in order. |
 | Take the topic quiz, review and retry. | Topic history is separate from the foundation quiz used for mastery. Retry clears the answers. |
 | Open Mastery, then Flashcards. Press F, 1, F, 2. | A missed card returns at the end of this session's deck. The second card counts as recalled. |
-| Search for `git reflog` and `docker compose logs`. | The lessons include projects for rescuing a draft and launching a stack. |
+| Open Mastery → Games and play Command Match. | One pick per round, immediate feedback, no change to XP or graded progress. |
+| Disable reward animations and retry a passed quiz. | Static feedback appears. A repeated perfect score earns no extra XP. |
 | Close and restart with the same profile. | Theme, size, completed lessons, exercises, quiz results and recent lessons persist. |
 | Cancel Reset, then confirm it on the test profile. Restart. | Cancel preserves progress; confirming clears learning history but keeps appearance. |
 
@@ -36,8 +39,12 @@ automated verification.
 ## Scope
 
 Mastery requires every lesson and linked exercise including projects, and a
-best foundation quiz score of at least 80%. Awards are derived from saved
-progress: 10 XP per lesson, 20 per exercise and 50 per passed foundation quiz.
+best score of at least 80% on every topic and foundation quiz. Awards are
+derived from saved progress: 10 XP per lesson, 20 per regular exercise,
+100 per project, 50 per passed foundation quiz, 50 per perfect quiz,
+150 per completed module and 500 per mastered course. Levels start at 1
+and advance every 250 XP. Hint-free solves count per distinct exercise
+and Sharpshooter requires ten answers across consecutive perfect quizzes.
 Retries cannot farm XP. Old completed IDs still count; expanded totals change
 the percentage. The quiz average includes topic attempts. Flashcard queues
 and unfinished projects are temporary.

@@ -9,7 +9,9 @@ is required.
 
 Choose **Start learning**, copy the example `pwd`, and open practice.
 Type the command or paste it into the simulated terminal and press Enter.
-Return to Courses to mark the lesson complete. Next, experiment with `ls -a`
+Choose **Next challenge**, solve the physical-path exercise, then use
+**Back to Courses**. Mark the lesson complete and pass its topic quiz.
+Next, experiment with `ls -a`
 and `ls -A`: which one hides the current and parent directory entries?
 
 - Linux, Git and Docker from beginner through advanced: 15 modules, 120 lessons
@@ -55,7 +57,22 @@ Progress lives in `~/.devlearn/progress.json`, with a recovery copy at
 `~/.devlearn/progress.json.bak`. Use one application instance per profile.
 Reset in Settings clears the learning history and recovery copy after
 confirmation. Practice Reset restores only the simulated lab state.
-Lesson completion is independent of exercises and quiz performance.
+Each subject starts independently. To unlock the next lesson, mark the
+current one complete, finish all linked exercises (including any project)
+and score at least 80% on its topic quiz. With two or three questions this
+requires all answers correct. Your best result counts. The foundation quiz
+opens after the foundation lessons. Reference remains available for study;
+filter by subject and module, then search within that selection.
+
+Mastery shows your level, badges, remaining requirements and unlocked
+flashcards. Gain a level every 250 XP. In **Mastery → Games**, play Command
+Match using unlocked topics. Game scores are temporary. Turn off confetti
+or enable the optional reward beep in Settings.
+
+The current build reads previous settings and progress. Existing completions
+are retained; older profiles may need to fill earlier checkpoint gaps.
+Older builds do not recognize the new JSON fields. Use a separate UAT
+profile when switching between versions.
 
 ## Architecture and verification
 
