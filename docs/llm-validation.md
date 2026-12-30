@@ -1,0 +1,54 @@
+# LLM review checkpoint — RC.6 baseline
+
+Scope: the 16 lessons from `llm-predict` through `llm-throughput` at
+`927d2df`, their 80 examples, 32 drills, checks, six project scripts and
+the offline decoder. The local QA model reviewed the check keys and then
+the full teaching text. Its second pass reported no discrepancies. Lead
+review still found a prompt mismatch and missing intermediate explanations.
+
+## Decisions
+
+* Reject the earlier sampler draft: retaining by probability value rather
+  than index can keep all five tied entries when K is three. Reject the QA
+  array `[.2,.2,.2,0,0]`: after filtering, each survivor gets one third.
+  Keep the index-based implementation and check it against the lesson.
+* Reject the content draft's interchangeable word and token budgets,
+  unprovided citation task and promised arithmetic accuracy after
+  quantization. A result from one prompt cannot establish model accuracy.
+* Reject the UI drafts' general word-to-token equivalence and Enter-to-focus
+  instructions for disabled buttons. The installed lab uses an illustrative
+  whitespace rule; the app provides F1 help.
+* Keep the shipped keys. Align the suggested third prompt with `drink cup`;
+  explicitly teach cosine arithmetic, schema requirements, accuracy and
+  the direction of attention scaling. No changes to progress identifiers.
+
+## Independent checks
+
+* For equal visible scores the normalized weight is `1/n`. The three
+  visibility rows are `100`, `110`, `111`. The sampling fixture reaches
+  `.50`, `.80`, `.95`, `1`; `.75` needs two and `.92` needs three.
+  The first two renormalize to `.625` and `.375`. At exactly `.80`
+  the original sampler retained three due to rounding. Allow one unit
+  in the last place at the cutoff; test both the boundary and a value
+  just above it, keeping at least one candidate even at tiny thresholds.
+* Context: `100-30-10=60`, `100-25-50=25`, `10-7=3`. Ideal packed GB:
+  `14*4/8=7`, `8*16/8=16`. Adapter counts: `1*16=16`, `3*16=48`,
+  `2*(10+6)=32`. Opposite vectors have cosine `-1`.
+* Project traces: `POST → /api/generate → false`, `B → 1 → 0`,
+  `D2 → 9am → unknown`, `add → [9,15] → 24`, `80 → 2 → hold`,
+  `20 → 15 → A`. The retrieval answers use each prompt's own documents.
+* Generation rates use decoding seconds: `60/2=30`, `45/3=15`,
+  `100/4=25`. A well-formed answer may still be wrong.
+
+Primary references supplementing the lesson links:
+[generation](https://docs.ollama.com/api/generate),
+[running models](https://docs.ollama.com/api/ps),
+[timing units](https://docs.ollama.com/api/usage),
+[MCP roles](https://modelcontextprotocol.io/docs/learn/architecture),
+[Transformer §3.2](https://arxiv.org/abs/1706.03762),
+[LoRA](https://arxiv.org/abs/2106.09685) and
+[QLoRA](https://arxiv.org/abs/2305.14314).
+
+For future batches, inspect the raw drafts, recompute answers, verify
+sources, trace each quiz to visible instruction, and run the full build.
+An independent model's favorable review is advisory only.

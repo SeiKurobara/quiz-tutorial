@@ -67,10 +67,12 @@ public final class TinyDecoder {
             result[i] = Math.exp((logits[i] - logits[best]) / temperature);
             mass += result[i];
         }
+        // Scaling a decimal cutoff into unnormalized mass can round one ULP above the prefix.
+        double cutoff = Math.nextDown(mass * topP);
         double kept = 0;
         for (int rank = 0; rank < topK; rank++) {
             int i = order.get(rank);
-            if (topP < 1 && kept >= mass * topP) result[i] = 0;
+            if (rank > 0 && topP < 1 && kept >= cutoff) result[i] = 0;
             else kept += result[i];
         }
         for (int i = 0; i < result.length; i++) result[i] /= kept;

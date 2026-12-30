@@ -2,7 +2,7 @@
   {
     "id":"llm-attention","name":"Causal attention","title":"Which positions are visible?",
     "meaning":"Combine information from allowed positions using normalized attention weights.",
-    "story":"Trivia: the Transformer scales query-key dot products by the square root of the key dimension.",
+    "story":"Trivia: the Transformer divides each query-key dot product by the square root of the key dimension before applying softmax.",
     "source":"https://arxiv.org/abs/1706.03762",
     "intro":"Index A B C from 1. In full causal self-attention each query can use its own key and earlier keys. Write 1 for allowed and 0 for masked. The mask shows permission, not the learned weights.",
     "examples":[["100","A sees only A."],["110","B can use A and B."],["111","C can use all three."],["0.5","Two equal allowed scores split attention equally."],["0","A masked key receives zero weight."]],
