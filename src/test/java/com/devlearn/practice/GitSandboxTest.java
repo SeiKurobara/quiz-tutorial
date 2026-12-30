@@ -5,6 +5,149 @@ import static com.devlearn.practice.GitSandbox.Mode.*;
 import static org.assertj.core.api.Assertions.*;
 
 class GitSandboxTest {
+    @Test void interactiveRebaseCanCancelReorderAndDropIndependentChanges() {
+        var lab = new GitSandbox(REBASE);
+        lab.run("git switch docs");
+        lab.run("edit notes.txt Notes");
+        lab.run("git add .");
+        lab.run("git commit -m Notes");
+        var before = lab.state();
+        assertThat(lab.run("git rebase -i main", plan -> null)).contains("cancelled");
+        assertThat(lab.state()).isSameAs(before);
+        assertThat(lab.run("git rebase -i main", plan -> java.util.List.of(plan.getFirst(),plan.getFirst())))
+                .contains("Invalid replay plan");
+        assertThat(lab.state()).isSameAs(before);
+        lab.run("git rebase -i main", java.util.List::reversed);
+        assertThat(lab.state().commits().get(4).message()).isEqualTo("Notes");
+        assertThat(lab.state().head().message()).isEqualTo("Document setup");
+        assertThat(lab.state().work()).containsKeys("README.md","notes.txt","app.txt");
+        lab.run("undo");
+        lab.run("git rebase -i main", plan -> java.util.List.of(plan.getFirst()));
+        assertThat(lab.state().work()).doesNotContainKey("notes.txt");
+        assertThat(lab.solved()).isTrue();
+    }
+
+    @Test void resetModesSeparateHeadIndexAndWorkingFilesAndKeepUntrackedFiles() {
+        for (String flag : new String[]{"--soft","--mixed","--hard"}) {
+            var lab = new GitSandbox(SANDBOX);
+            lab.run("edit README.md Draft");
+            lab.run("edit extra.txt Personal");
+            lab.run("git reset " + flag + " HEAD~");
+            var s = lab.state();
+            assertThat(s.head().id()).isZero();
+            assertThat(s.index().containsKey("app.txt")).isEqualTo(flag.equals("--soft"));
+            assertThat(s.work().containsKey("app.txt")).isEqualTo(!flag.equals("--hard"));
+            assertThat(s.work()).containsEntry("README.md",flag.equals("--hard") ? "Project" : "Draft")
+                    .containsEntry("extra.txt","Personal");
+            assertThat(s.reflog()).containsExactly(0,2);
+            assertThat(lab.run("git show HEAD@{1}")).contains("Add welcome screen");
+            lab.run("undo");
+            assertThat(lab.state().reflog()).containsExactly(2);
+            lab.run("redo");
+            assertThat(lab.state()).isEqualTo(s);
+        }
+    }
+
+    @Test void restoreWorksInBothDirectionsAndUnstagesANewFile() {
+        var lab = new GitSandbox(RESTORE);
+        lab.run("git restore README.md");
+        assertThat(lab.state().work()).containsEntry("README.md","Staged typo");
+        lab.run("git restore --staged README.md");
+        assertThat(lab.solved()).isFalse();
+        lab.run("git restore README.md");
+        assertThat(lab.solved()).isTrue();
+        lab.run("edit new.txt new");
+        lab.run("git add .");
+        lab.run("git restore --staged new.txt");
+        assertThat(lab.run("git status")).contains("Untracked: new.txt");
+        assertThat(lab.run("git restore new.txt")).startsWith("Error:");
+    }
+
+    @Test void detachedCommitsAreRecoverableWithoutMovingExistingBranches() {
+        var lab = new GitSandbox(SANDBOX);
+        var refs = lab.state().branches();
+        lab.run("git switch --detach docs");
+        lab.run("edit notes.txt saved");
+        lab.run("git add .");
+        lab.run("git commit -m 'Draft notes'");
+        assertThat(lab.state().branches()).isEqualTo(refs);
+        assertThat(lab.state().refs(3)).containsExactly("HEAD detached");
+        assertThat(lab.run("git branch")).contains("detached at C3");
+        lab.run("git switch main");
+        assertThat(lab.state().reachable()).doesNotContain(3);
+        assertThat(lab.run("git reflog")).contains("HEAD@{1}  C3");
+        lab.run("git branch saved HEAD@{1}");
+        assertThat(lab.state().reachable()).contains(3);
+        lab.run("git switch saved");
+        assertThat(lab.state().work()).containsEntry("notes.txt","saved");
+        assertThat(lab.state().detached()).isFalse();
+    }
+
+    @Test void revertAppliesOnlyTheInverseAndDeletionIsVisibleInDiff() {
+        var lab = new GitSandbox(SANDBOX);
+        lab.run("git cherry-pick docs");
+        assertThat(lab.state().head().parents()).containsExactly(2);
+        assertThat(lab.state().head().message()).isEqualTo("Document setup");
+        lab.run("git revert C2");
+        assertThat(lab.state().head().parents()).containsExactly(3);
+        assertThat(lab.state().work()).containsOnlyKeys("README.md").containsEntry("README.md","Project setup guide");
+        assertThat(lab.run("git show HEAD")).contains("− Welcome","Revert").doesNotContain("+ null");
+        lab.run("git reset --soft HEAD~1");
+        assertThat(lab.run("git diff --staged")).contains("− Welcome");
+        assertThat(lab.run("git status")).contains("Staged: app.txt");
+        lab.run("git reset --mixed HEAD");
+        assertThat(lab.run("git diff")).contains("− Welcome");
+        lab.run("git restore app.txt");
+        assertThat(lab.state().work()).containsEntry("app.txt","Welcome");
+    }
+
+    @Test void linearRebaseReplaysOldestFirstAndUndoRestoresOriginalIds() {
+        var lab = new GitSandbox(REBASE);
+        lab.run("git switch docs");
+        lab.run("edit notes.txt More");
+        lab.run("git add .");
+        lab.run("git commit -m More");
+        var fork = lab.state();
+        assertThat(lab.run("git rebase main")).containsSubsequence("C1 →","C4","C3 →","C5");
+        assertThat(lab.state().head().parents()).containsExactly(4);
+        assertThat(lab.state().commits().get(4).parents()).containsExactly(2);
+        assertThat(lab.state().work()).containsKeys("notes.txt","README.md","app.txt");
+        assertThat(lab.state().reachable()).doesNotContain(1,3);
+        assertThat(lab.run("git rebase main")).contains("up to date");
+        lab.run("undo");
+        assertThat(lab.state()).isEqualTo(fork);
+    }
+
+    @Test void aLateConflictRollsBackEveryReplayedCommitAndReflogEntry() {
+        var lab = new GitSandbox(SANDBOX);
+        lab.run("git switch docs");
+        lab.run("edit app.txt Different");
+        lab.run("git add .");
+        lab.run("git commit -m Conflict");
+        var fork = lab.state();
+        assertThat(lab.run("git rebase main")).contains("Conflict in app.txt");
+        assertThat(lab.state()).isSameAs(fork);
+        lab.run("undo");
+        assertThat(lab.state().head().id()).isOne();
+        assertThat(lab.state().index()).containsEntry("app.txt","Different");
+    }
+
+    @Test void invalidReferencesAndAmbiguousReplaysFailWithoutMovingHead() {
+        var lab = new GitSandbox(SANDBOX);
+        lab.run("git merge docs");
+        var before = lab.state();
+        for (var command : new String[]{"git show HEAD~4","git reset --soft HEAD@{99}","git reset --bad C0",
+                "git switch --detach C999","git cherry-pick C3","git revert HEAD","git branch C4",
+                "git cherry-pick docs","git reset --hard HEAD~1; pwd"}) {
+            assertThat(lab.run(command)).as(command).startsWith("Error:");
+            assertThat(lab.state()).isSameAs(before);
+        }
+        lab.run("git reset --hard");
+        lab.run("git reset C0");
+        assertThat(lab.state().head().id()).isZero();
+        assertThat(lab.state().work()).containsKey("app.txt");
+    }
+
     @Test void indexIsASeparateSnapshotAndOnlyTheRequestedFileIsCommitted() {
         var lab = new GitSandbox(SNAPSHOT);
         assertThat(lab.run("git status")).contains("Untracked: notes.txt","Not staged: README.md");
@@ -84,7 +227,7 @@ class GitSandboxTest {
         var before = lab.state();
         for (String cmd : new String[]{"git merge docs","git branch topic","git branch -bad","git show C98",
                 "git switch missing","git add absent","git commit -m empty","git commit -m \"\"","git init",
-                "git status; pwd","edit ../x data","git log | cat","git reset --hard","pwd","a".repeat(301)}) {
+                "git status; pwd","edit ../x data","git log | cat","git reset --invalid","pwd","a".repeat(301)}) {
             assertThat(lab.run(cmd)).as(cmd).startsWith("Error:");
             assertThat(lab.state()).isSameAs(before);
         }

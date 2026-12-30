@@ -10,7 +10,17 @@ record Command(String name, List<String> args) {
             "(?:[\\w./=-]+|\"[\\w ./=-]+\"|'[\\w ./=-]+')(?=[ \\t]|\\z)[ \\t]*");
 
     static Command parse(String input) {
-        var matcher = WORD.matcher(input.replaceFirst("^[ \\t]+", ""));
+        return parse(input, WORD);
+    }
+
+    private static final Pattern GIT_WORD = Pattern.compile("HEAD(?:~[0-9]{0,3}|@\\{[0-9]{1,3}\\})(?=[ \\t]|\\z)[ \\t]*|" + WORD.pattern());
+
+    static Command parseGit(String input) {
+        return parse(input, GIT_WORD);
+    }
+
+    private static Command parse(String input, Pattern pattern) {
+        var matcher = pattern.matcher(input.replaceFirst("^[ \\t]+", ""));
         var words = new ArrayList<String>();
         while (matcher.regionStart() < matcher.regionEnd()) {
             if (!matcher.lookingAt()) {

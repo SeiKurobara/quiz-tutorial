@@ -5,7 +5,6 @@ import com.devlearn.practice.GitSandbox.Mode;
 import javax.swing.*;
 import java.awt.*;
 import java.util.EnumMap;
-import java.util.TreeMap;
 
 /** Sessions belong to this learner window and are independent of graded practice. */
 final class GitLab {
@@ -31,7 +30,7 @@ final class GitLab {
     private final class Workspace extends JPanel {
         private final GitGraph graph = new GitGraph();
         private final JTextArea terminal = text("terminal"), detail = text("detail"), files = text("files");
-        private final JTextArea goal = text("goal");
+        private final JTextArea goal = text("goal"), reflog = text("reflog");
         private final JTextField input = new JTextField();
         private final JTabbedPane inspector = new JTabbedPane();
         private final JLabel head = new JLabel(), result = new JLabel();
@@ -71,9 +70,12 @@ final class GitLab {
             goalScroll.setBorder(null);
             goalScroll.getViewport().setOpaque(false);
             guide.add(goalScroll);
-            var aids = new JPanel(new GridLayout(1,2,6,0));
+            var aids = new JPanel(new GridLayout(1,3,4,0));
             aids.add(action("Hint", () -> append(current.hint)));
-            aids.add(action("Commands", () -> inspector.setSelectedIndex(2)));
+            var commandsButton = action("Commands", () -> inspector.setSelectedIndex(2));
+            commandsButton.setMargin(new Insets(2,2,2,2));
+            aids.add(commandsButton);
+            aids.add(action("Compare", () -> GitComparison.open(this)));
             guide.add(aids,BorderLayout.SOUTH);
             console.add(guide,BorderLayout.NORTH);
             var mono = new Font(Font.MONOSPACED,Font.PLAIN,getFont().getSize());
@@ -121,9 +123,11 @@ final class GitLab {
             commands.setText(GitSandbox.HELP);
             commands.setCaretPosition(0);
             inspector.setName("git.inspector");
+            inspector.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
             inspector.addTab("Commit",new JScrollPane(detail));
             inspector.addTab("Files",new JScrollPane(files));
             inspector.addTab("Commands",new JScrollPane(commands));
+            inspector.addTab("Reflog",new JScrollPane(reflog));
             var panes = new JSplitPane(JSplitPane.VERTICAL_SPLIT,new JScrollPane(graph),inspector);
             panes.setResizeWeight(.56);
             panes.setDividerLocation(230);
@@ -150,7 +154,11 @@ final class GitLab {
             append(session().state().status());
             append(current == Mode.SANDBOX ? "Try: git merge docs\nOr: edit README.md \"My project\"" : "Use Hint for a worked example.");
             refresh();
-            inspector.setSelectedIndex(current == Mode.SNAPSHOT ? 1 : 0);
+            inspector.setSelectedIndex(switch (current) {
+                case SNAPSHOT, RESTORE, UNDO_COMMIT -> 1;
+                case RECOVER -> 3;
+                default -> 0;
+            });
             input.requestFocusInWindow();
         }
 
@@ -162,30 +170,83 @@ final class GitLab {
 
         private void run(String command) {
             var previous = session().state();
-            String response = session().run(command);
+            String response = session().run(command,this::editRebase);
             if (command.strip().equals("reset")) { start(); return; }
             append("$ " + command + "\n" + response);
             if (previous != session().state()) {
                 refresh();
-                inspector.setSelectedIndex(previous.head().equals(session().state().head()) ? 1 : 0);
+                inspector.setSelectedIndex(previous.head().equals(session().state().head())
+                        || command.strip().startsWith("git reset") ? 1 : 0);
             }
             if (command.equals(input.getText())) input.setText("");
             input.requestFocusInWindow();
+        }
+
+        private java.util.List<GitSandbox.Commit> editRebase(java.util.List<GitSandbox.Commit> commits) {
+            var order = new DefaultListModel<GitSandbox.Commit>();
+            order.addAll(commits);
+            var list = new JList<>(order);
+            list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+            list.setVisibleRowCount(Math.min(8,commits.size()));
+            list.getAccessibleContext().setAccessibleName("Replay order, oldest first");
+            var labels = new DefaultListCellRenderer();
+            list.setCellRenderer((view,c,row,selected,focus) -> labels.getListCellRendererComponent(
+                    view,c.label() + "  " + c.message(),row,selected,focus));
+            var panel = new JPanel(new BorderLayout(6,6));
+            panel.add(new JLabel("Pick in order, oldest first. Drop skips a commit."),BorderLayout.NORTH);
+            var scroll = new JScrollPane(list);
+            scroll.setPreferredSize(new Dimension(480,190));
+            panel.add(scroll);
+            var controls = new JPanel(new GridLayout(1,3,6,0));
+            var up = action("Up", () -> shift(list,order,-1));
+            var down = action("Down", () -> shift(list,order,1));
+            var drop = action("Drop", () -> {
+                int i = list.getSelectedIndex();
+                order.remove(i);
+                if (!order.isEmpty()) list.setSelectedIndex(Math.min(i,order.size()-1));
+            });
+            list.addListSelectionListener(e -> {
+                int i = list.getSelectedIndex();
+                Availability.set(up,i>0,"Select a commit below the first row.");
+                Availability.set(down,i>=0 && i+1<order.size(),"Select a commit above the last row.");
+                Availability.set(drop,i>=0,"Select a commit to skip.");
+            });
+            list.setSelectedIndex(0);
+            controls.add(up);
+            controls.add(down);
+            controls.add(drop);
+            panel.add(controls,BorderLayout.SOUTH);
+            int choice = JOptionPane.showConfirmDialog(this,panel,"Interactive rebase",
+                    JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE);
+            return choice == JOptionPane.OK_OPTION ? java.util.Collections.list(order.elements()) : null;
+        }
+
+        private void shift(JList<GitSandbox.Commit> list, DefaultListModel<GitSandbox.Commit> order, int delta) {
+            int i = list.getSelectedIndex();
+            order.add(i+delta,order.remove(i));
+            list.setSelectedIndex(i+delta);
+            list.ensureIndexIsVisible(i+delta);
         }
 
         private void refresh() {
             var repo = session();
             var state = repo.state();
             result.setText(current == Mode.SANDBOX ? "Explore freely" : repo.solved() ? "✓ Challenge complete" : "Your objective");
-            head.setText("HEAD → " + state.branch() + "  ·  " + state.head().label());
+            head.setText(state.position() + "  ·  " + state.head().label());
             head.setToolTipText(head.getText());
+            reflog.setText("Recent HEAD positions · newest first\n" + state.logEntries()
+                    + "\nInspect: git show HEAD@{1}\nKeep: git branch saved HEAD@{1}");
+            reflog.setCaretPosition(0);
             graph.display(state);
             scale(0);
             var text = new StringBuilder(state.status());
-            new TreeMap<>(state.work()).forEach((name,value) -> text.append("\n\n").append(name)
+            var paths = new java.util.TreeSet<>(state.head().files().keySet());
+            paths.addAll(state.index().keySet());
+            paths.addAll(state.work().keySet());
+            paths.forEach(name -> text.append("\n\n").append(name)
                     .append("\nHEAD: ").append(state.head().files().getOrDefault(name,"(absent)"))
                     .append("\nIndex: ").append(state.index().getOrDefault(name,"(absent)"))
-                    .append("\nWork: ").append(value));
+                    .append("\nWork: ").append(state.work().getOrDefault(name,"(absent)")));
             files.setText(text.toString());
             files.setCaretPosition(0);
             Availability.set(undo,repo.canUndo(),"Make a repository change first.");

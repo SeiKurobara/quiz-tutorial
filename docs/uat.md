@@ -1,4 +1,4 @@
-# DevLearn 1.0.0-rc.11.1 acceptance walkthrough
+# DevLearn 1.0.0-rc.11.2 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
@@ -14,6 +14,11 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| In Git Visual Lab, open Compare and step through all four examples. | The three reset modes differ in the index and working tree. Closing Compare returns to the original simulation. |
+| In Recover, run `git show HEAD@{1}` and `git reset --hard HEAD@{1}`. | C2 is restored to main. Undo restores the lost-tip state and the earlier reflog. |
+| In Rescue, run `git branch rescue` and `git switch main`. | The draft stays reachable through rescue and the goal is complete. |
+| In Rebase, run `git switch docs` and `git rebase -i main`. Cancel, then repeat and accept the pick. | Cancel preserves the original fork. Accepting creates a copy above main. C1 remains available for recovery. |
+| In Restore, restore README.md from the index before unstaging. Then unstage and restore it again. | First the staged typo returns, then the committed text returns. |
 | Open Git Essentials → Open Git Visual Lab. Select C1, then run `git merge docs`. | C1 shows the README change. C3 joins C2 and C1. HEAD moves with main; docs stays at C1. |
 | Undo, redo and switch to Stage and commit. Try `git add .` and commit, then reset and stage only README.md. | Committing the draft fails the goal. Committing only the README passes with any nonempty message. Sandbox still contains C3. |
 | Try Branch using the hint. Switch to Merge and type `git status; pwd`. | The branch goal requires returning to main. The unsupported command changes nothing. |

@@ -84,6 +84,29 @@ restores only the selected scenario. Each has its own in-memory repository
 (up to eight branches and 100 commits) until the window closes. There is no
 host Git process, filesystem access, XP or checkpoint credit in this lab.
 
+### Rewrite and recover Git history
+
+In **Git Visual Lab**, choose **Compare** to step through merge vs rebase,
+reset vs revert, three reset modes, or cherry-pick vs merge. Each comparison
+starts from independent copies of the same fork. **Back** rewinds both sides.
+
+Try **Recover**: run `git reflog`, inspect `git show HEAD@{1}`, then use
+`git reset --hard HEAD@{1}` to recover the previous tip. The Reflog tab
+lists up to 100 recent HEAD positions. Commits outside all branch and HEAD
+histories stay visible as *Unreferenced*. Create a branch without switching
+using `git branch saved C2`, or use `git switch -c rescue` while detached.
+
+On a fresh sandbox, switch to `docs` and run `git rebase -i main` to pick,
+drop or reorder commits. Rebase supports linear histories. Conflicts cancel
+the batch; Undo reverses an entire successful operation. `git cherry-pick C1`
+copies a change, while `git revert C2` creates an inverse commit. Both
+require a clean tree and a non-merge source.
+
+`git reset --soft HEAD~1` moves the tip only. Mixed reset also updates the
+index, while hard reset replaces tracked working files. `git restore --staged
+README.md` copies HEAD into the index; `git restore README.md` copies the
+index to the working tree. The **Reset** button resets the whole scenario.
+
 ## Visual learning lab
 
 Open **Courses → Large language models → Start course → Visual learning lab**.
@@ -198,7 +221,7 @@ environments; CI provides a display via Xvfb. Reports are in
 `target/surefire-reports`, `target/failsafe-reports`, and
 `target/site/jacoco/index.html`. JaCoCo enforces 90% service, 85% repository,
 95% practice and 95% quiz evaluation line coverage. Swing tests check
-component state and rendered colors and capture `target/screenshots/`.
+component state and layout. Screenshot capture is off by default locally and in CI.
 Tests use JUnit 5, AssertJ, Mockito and Swing's EDT APIs.
 
 ## Documentation and roadmap

@@ -3,8 +3,9 @@
 Phases 1–26 shipped through RC.6. The attention preview started Phase 27.
 RC.7 redesigned Courses and Practice; RC.8 added the learning roadmap.
 RC.9 added Transformer traces, RC.10 the optional local AI lab, and RC.11.1
-introduces Git commit graphs, staging, branches and clean merges. Interactive
-conflict resolution, history rewriting and remote collaboration are future steps.
+introduces Git commit graphs, staging, branches and clean merges. RC.11.2
+adds linear history rewriting, recovery and side-by-side comparisons.
+Interactive conflict resolution and remote collaboration are future steps.
 The following are release targets, not claims of completion.
 
 | Phase | Scope | Target |

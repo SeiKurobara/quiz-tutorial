@@ -14,6 +14,7 @@ final class GitGraph extends JList<Commit> {
     private int[] lanes = {};
     private int columns, spacing;
     private State state;
+    private java.util.Set<Integer> reachable = java.util.Set.of();
 
     GitGraph() {
         setName("git.graph");
@@ -32,7 +33,7 @@ final class GitGraph extends JList<Commit> {
                 case 1 -> "Parent: C" + commit.parents().getFirst();
                 default -> "Parents: C" + commit.parents().getFirst() + ", C" + commit.parents().getLast();
             };
-            var info = new JLabel(refs.isEmpty() ? parent : refs);
+            var info = new JLabel(!reachable.contains(commit.id()) ? "Unreferenced · " + parent : refs.isEmpty() ? parent : refs);
             info.setForeground(selected || refs.isEmpty() || UIManager.getBoolean("DevLearn.contrast")
                     ? color : CourseBanner.accent("git"));
             info.setFont(getFont());
@@ -46,6 +47,7 @@ final class GitGraph extends JList<Commit> {
 
     void display(State snapshot) {
         state = snapshot;
+        reachable = state.reachable();
         var commits = state.commits().reversed();
         var pending = new ArrayList<Integer>();
         edges.clear();

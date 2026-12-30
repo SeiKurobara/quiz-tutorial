@@ -276,6 +276,65 @@ class MainFrameIT {
         });
     }
 
+    @Test void gitComparisonsAndRecoveryWorkWithoutGradedProgress() throws Exception {
+        onEdt(() -> {
+            click("nav.COURSES");
+            click("course.git");
+            var saved = context.progress().current();
+            gitDialog("course.gitLab", dialog -> {
+                var modes = (JComboBox<?>)find(dialog,"git.mode");
+                modes.setSelectedItem(com.devlearn.practice.GitSandbox.Mode.RECOVER);
+                assertThat(((javax.swing.JTextArea)find(dialog,"git.reflog")).getText()).contains("HEAD@{1}  C2");
+                var input = (JTextField)find(dialog,"git.input");
+                input.setText("git reset --hard HEAD@{1}");
+                input.postActionEvent();
+                assertThat(((javax.swing.JLabel)find(dialog,"git.result")).getText()).contains("complete");
+                modes.setSelectedItem(com.devlearn.practice.GitSandbox.Mode.REBASE);
+                input.setText("git switch docs");
+                input.postActionEvent();
+                for (int choice : new int[]{javax.swing.JOptionPane.CANCEL_OPTION,javax.swing.JOptionPane.OK_OPTION}) {
+                    SwingUtilities.invokeLater(() -> {
+                        for (var child : dialog.getOwnedWindows()) {
+                            if (!(child instanceof javax.swing.JDialog editor) || !editor.isShowing()) continue;
+                            try {
+                                for (var c : editor.getContentPane().getComponents())
+                                    if (c instanceof javax.swing.JOptionPane option) option.setValue(choice);
+                            } finally { editor.dispose(); }
+                        }
+                    });
+                    input.setText("git rebase -i main");
+                    input.postActionEvent();
+                    assertThat(((javax.swing.JList<?>)find(dialog,"git.graph")).getModel().getSize())
+                            .isEqualTo(choice == javax.swing.JOptionPane.OK_OPTION ? 4 : 3);
+                }
+                var compare = new GitComparison();
+                var examples = (JComboBox<?>)find(compare,"git.examples");
+                for (int i=0; i<4; i++) {
+                    examples.setSelectedIndex(i);
+                    var step = (AbstractButton)find(compare,"git.compare.step");
+                    for (int n=0; n<2 && step.isEnabled(); n++) step.doClick(0);
+                    assertThat(step.isEnabled()).isFalse();
+                    var left = ((javax.swing.JTextArea)find(compare,"git.comparison.0")).getText();
+                    var right = ((javax.swing.JTextArea)find(compare,"git.comparison.1")).getText();
+                    switch (i) {
+                        case 0 -> { assertThat(left).contains("Parents: C1, C2"); assertThat(right).contains("Parents: C2"); }
+                        case 1 -> { assertThat(left).contains("C0"); assertThat(right).contains("Revert"); }
+                        case 2 -> {
+                            assertThat(left).contains("Staged: app.txt");
+                            assertThat(right).contains("Untracked: app.txt");
+                            assertThat(((javax.swing.JTextArea)find(compare,"git.comparison.2")).getText()).contains("Not staged: none");
+                        }
+                        case 3 -> { assertThat(left).contains("Parents: C2"); assertThat(right).contains("Parents: C2, C1"); }
+                    }
+                    ((AbstractButton)find(compare,"git.compare.back")).doClick(0);
+                    assertThat(step.isEnabled()).isTrue();
+                }
+                assertThat(((javax.swing.JLabel)find(dialog,"git.result")).getText()).contains("complete");
+            });
+            assertThat(context.progress().current()).isEqualTo(saved);
+        });
+    }
+
     @Test void gitVisualLabSharesTheSandboxButDoesNotChangeGradedPractice() throws Exception {
         var images = new java.util.LinkedHashMap<String,BufferedImage>();
         onEdt(() -> {
