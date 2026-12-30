@@ -55,6 +55,56 @@ class MainFrameIT {
     }
 
     @Test
+    void roadmapPreviewDoesNotVisitLockedContentAndReturnsToSameModule() throws Exception {
+        onEdt(() -> {
+            frame.setSize(960, 640);
+            click("nav.SETTINGS");
+            component("fontSize", JComboBox.class).setSelectedItem(18);
+            click("nav.COURSES");
+            click("course.docker");
+            click("course.map.docker");
+            captureQuiz("roadmap-modules");
+            click("map.node.module:docker-1");
+            captureQuiz("roadmap-lessons");
+            var preview = new java.util.concurrent.atomic.AtomicReference<String>();
+            SwingUtilities.invokeLater(() -> {
+                for (var window : frame.getOwnedWindows()) {
+                    if (window instanceof javax.swing.JDialog dialog && dialog.isShowing()) {
+                        try {
+                            var text = (javax.swing.JTextArea) find(dialog,"map.preview");
+                            preview.set(text.getText());
+                            ((AbstractButton) find(dialog,"map.continue")).doClick(0);
+                        } finally { dialog.dispose(); }
+                    }
+                }
+            });
+            click("map.node.docker-2");
+            assertThat(preview.get()).contains("Missing:", "Recommended only");
+            assertThat(context.progress().current().recent()).containsExactly("docker-1");
+            assertThat(context.progress().current().lessons()).isEmpty();
+            click("nav.ROADMAP");
+            assertThat(component("map.module", JComboBox.class).getSelectedIndex()).isOne();
+            click("map.list");
+            click("themeToggle");
+            captureQuiz("roadmap-list");
+            assertThat(component("map.out", AbstractButton.class).isEnabled()).isFalse();
+            click("map.reset");
+            click("map.fit");
+            click("map.node.docker-1");
+            assertThat(component("lesson.complete", AbstractButton.class).isShowing()).isTrue();
+            click("nav.SETTINGS");
+            click("settings.contrast");
+            click("settings.reduce");
+            click("nav.ROADMAP");
+            component("map.subject", JComboBox.class).setSelectedIndex(3);
+            click("map.fit");
+            captureQuiz("roadmap-fit-contrast");
+            var canvas = component("roadmap.canvas", JPanel.class);
+            assertThat(canvas.getPreferredSize().width).isLessThanOrEqualTo(canvas.getParent().getWidth());
+        });
+    }
+
+    @Test
     void courseArtworkAndLockHelpFollowTheSelectedLesson() throws Exception {
         onEdt(() -> {
             assertThat(frame.getRootPane().getActionForKeyStroke(javax.swing.KeyStroke.getKeyStroke("F1"))).isNotNull();
@@ -395,6 +445,21 @@ class MainFrameIT {
             }
             assertThat(context.progress().current().attempts()).isEmpty();
             assertThat(context.progress().current().exercises()).isEmpty();
+        });
+    }
+
+    @Test void roadmapUsesSavedCheckpointsAndExistingOptionalReview() throws Exception {
+        completeCheckpoint("linux-1");
+        completeCheckpoint("linux-2");
+        disposeFrame();
+        showFrame();
+        onEdt(() -> {
+            click("dashboard.roadmap");
+            assertThat(component("map.node.module:linux-3", AbstractButton.class)
+                    .getAccessibleContext().getAccessibleName()).contains("Available");
+            click("map.node.review:module:linux-1");
+            assertThat(component("quiz.title", javax.swing.JLabel.class).getText()).contains("Module");
+            assertThat(context.progress().current().attempts()).hasSize(2);
         });
     }
 

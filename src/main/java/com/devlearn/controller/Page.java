@@ -8,7 +8,8 @@ public enum Page {
     PROGRESS("Progress"),
     SETTINGS("Settings"),
     REFERENCE("Reference"),
-    MASTERY("Mastery");
+    MASTERY("Mastery"),
+    ROADMAP("Roadmap");
 
     private final String title;
 

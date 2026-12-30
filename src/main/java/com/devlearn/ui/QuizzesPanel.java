@@ -121,14 +121,18 @@ public final class QuizzesPanel extends JPanel {
             cumulative.add(picker);
             cumulative.add(button("cumulative", "Start assessment", () -> {
                 var selected = (Assessment) picker.getSelectedItem();
-                if (selected == null || !selected.required().stream().allMatch(cleared)) return;
-                topicId = null;
-                assessment = selected;
-                start(selected.quiz());
+                openAssessment(selected);
             }), BorderLayout.EAST);
             choices.add(cumulative);
         }
         display(heading("Quizzes & assessments", "title"), choices, null, null);
+    }
+
+    void openAssessment(Assessment selected) {
+        if (selected == null || !selected.required().stream().allMatch(cleared)) return;
+        topicId = null;
+        assessment = selected;
+        start(selected.quiz());
     }
 
     public void openQuiz(String courseId) {

@@ -1,4 +1,4 @@
-# DevLearn 1.0.0-rc.7 acceptance walkthrough
+# DevLearn 1.0.0-rc.8 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
@@ -14,6 +14,9 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| Press Alt+9. Choose Docker and inspect recommended study. | Linux links are advisory; the first Docker lesson is available immediately. |
+| Open a locked node, then follow the prerequisite link and return. | Only the unfinished prerequisite is visited. The selected module is preserved. |
+| Compare List and tree views after completing a checkpoint. | Both update, including optional module reviews; the next core lesson does not require the review. |
 | Open a lesson, copy an example and enter practice. Resize from a large window to 960×640. | The reading column stays centered. Instructions move above the terminal. Resizing preserves input and history. |
 | Browse each course in light and dark mode, then open its first lesson and practice. | Green terminal, orange branches, blue containers and purple network artwork follow the selected course. |
 | Hover over a locked lesson, click its disabled row, then try F1 or the header question mark. | Help identifies the first prerequisite. No action changes progress. Escape dismisses help. |

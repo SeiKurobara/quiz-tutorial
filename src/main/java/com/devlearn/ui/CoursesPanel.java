@@ -39,6 +39,12 @@ public final class CoursesPanel extends JPanel {
     private boolean revealed;
     private LearningPath path;
     private String notice;
+    private Consumer<String> roadmap;
+
+    void connectRoadmap(Consumer<String> open) {
+        roadmap = open;
+        refresh();
+    }
     private Appearance appearance = Appearance.defaults();
     private final JPanel tracker = new JPanel(new BorderLayout(0, 6));
 
@@ -182,11 +188,16 @@ public final class CoursesPanel extends JPanel {
             if (appearance.themes()) CourseBanner.primary(view, item.id());
             card.add(view);
         } else if (!lessons.isEmpty()) {
-            Lesson next = lessons.stream().filter(entry -> !path.cleared(entry.id()))
+            Lesson next = lessons.stream().filter(entry -> path.unlocked(entry.id()) &&
+                            !path.cleared(entry.id()) && !path.roadmap().optional(entry.id()))
                     .findFirst().orElse(lessons.getFirst());
             String label = count == 0 ? "Start course" : path.cleared(next.id()) ? "Review course" : "Continue";
+            var module = item.modules().stream().filter(m -> m.lessons().contains(next)).findFirst().orElseThrow();
+            card.add(body(path.cleared(next.id()) ? "Core checkpoints complete" :
+                    module.title() + "  /  " + next.title() + "\nAvailable · " + path.remaining(next.id())));
             card.add(pair(primary("course.start", label, () -> openLesson(next.id())), quizButton()));
         }
+        if (roadmap != null) card.add(button("course.map." + item.id(), "View roadmap", () -> roadmap.accept(item.id())));
         return card;
     }
 
@@ -199,6 +210,7 @@ public final class CoursesPanel extends JPanel {
             for (Lesson entry : module.lessons()) {
                 boolean locked = !path.unlocked(entry.id());
                 String state = locked ? "Locked   ·   " : path.cleared(entry.id()) ? "✓   " : "›   ";
+                if (path.roadmap().optional(entry.id())) state += "◇ Optional · ";
                 JButton row = button("lesson." + entry.id(), state + entry.title(), () -> openLesson(entry.id()));
                 if (locked) {
                     Lesson first = path.blocker(entry.id());
@@ -299,14 +311,19 @@ public final class CoursesPanel extends JPanel {
         Availability.set(mark, !complete, "You already marked this lesson complete.");
         page.add(mark);
         checkpoint(complete, index, mark);
-        JButton previous = button("lesson.previous", "‹  Previous", () -> openLesson(lessons.get(index - 1).id()));
-        Availability.set(previous, index > 0, "This is the first lesson in the course.");
-        JButton next = index + 1 < lessons.size()
-                ? button("lesson.next", "Next lesson  ›", () -> openLesson(lessons.get(index + 1).id()))
+        var earlier = lessons.subList(0, index).reversed().stream().filter(l -> path.unlocked(l.id())).findFirst();
+        JButton previous = button("lesson.previous", "‹  Previous", () -> earlier.ifPresent(l -> openLesson(l.id())));
+        Availability.set(previous, earlier.isPresent(), "This is the first available lesson in the course.");
+        var following = lessons.subList(index + 1, lessons.size()).stream()
+                .filter(l -> !path.roadmap().optional(l.id()) && path.unlocked(l.id())).findFirst();
+        JButton next = following.isPresent() || index + 1 < lessons.size()
+                ? button("lesson.next", "Next lesson  ›", () -> following.ifPresent(l -> openLesson(l.id())))
                 : quizButton();
         if (!path.cleared(lesson.id())) {
             page.add(body("To continue: " + path.remaining(lesson.id())));
             if (index + 1 < lessons.size()) Availability.set(next, false, "To continue: " + path.remaining(lesson.id()));
+        } else if (following.isEmpty() && index + 1 < lessons.size()) {
+            next = button("lesson.next", "Back to course  ›", () -> openCourse(course.id()));
         }
         page.add(pair(previous, next));
     }

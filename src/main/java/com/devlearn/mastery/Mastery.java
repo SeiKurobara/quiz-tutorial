@@ -60,7 +60,11 @@ public record Mastery(List<Track> tracks, int xp, List<Badge> badges) {
 
     public static Mastery from(List<Course> courses, UserProgress progress, Map<String, List<String>> ids,
                                java.util.Set<String> reviews) {
-        var path = new LearningPath(courses, progress, ids, reviews);
+        return from(courses, progress, ids, reviews, new LearningPath(courses, progress, ids, reviews));
+    }
+
+    public static Mastery from(List<Course> courses, UserProgress progress, Map<String, List<String>> ids,
+                               java.util.Set<String> reviews, LearningPath path) {
         var tracks = courses.stream().map(course -> {
             var steps = course.lessons().stream().map(lesson -> {
                 var labs = ids.getOrDefault(lesson.id(), List.of()).stream().distinct().toList();

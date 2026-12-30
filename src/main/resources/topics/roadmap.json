@@ -1,0 +1,13 @@
+[
+  {"subjectId":"linux","mode":"SEQUENTIAL","nodes":[]},
+  {"subjectId":"git","mode":"SEQUENTIAL","nodes":[
+    {"id":"module:git-1","recommended":["linux-1","linux-2"]}
+  ]},
+  {"subjectId":"docker","mode":"SEQUENTIAL","nodes":[
+    {"id":"module:docker-1","recommended":["linux-1","linux-3","linux-touch"]},
+    {"id":"module:docker-from","recommended":["git-1"]}
+  ]},
+  {"subjectId":"llm","mode":"SEQUENTIAL","nodes":[
+    {"id":"module:llm-local","recommended":["linux-1"]}
+  ]}
+]

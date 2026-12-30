@@ -85,7 +85,20 @@ FlatLaf and runs offline with Java 21+ and a graphical desktop.
 Use the sidebar or press Ctrl+K (Cmd+K on macOS) to search pages, courses,
 lesson titles and example commands, then
 Enter to open the first match. Alt+1 through Alt+5 select Dashboard through
-Progress; Alt+6 opens Settings, Alt+7 Reference and Alt+8 Mastery.
+Progress; Alt+6 opens Settings, Alt+7 Reference, Alt+8 Mastery and Alt+9 Roadmap.
+
+### Learning roadmap
+
+Open **Roadmap** from the sidebar or choose **View roadmap** in Courses.
+Choose a subject and module, then select a node. Locked items show the
+objective and a shortcut to the first unfinished prerequisite. Recommended
+study is advisory. The optional module reviews use the same quizzes and
+pass thresholds as the Quizzes page. A roadmap percentage counts full
+checkpoints, while the course reading meter counts lessons marked complete.
+
+Use Tab and Space to navigate, or **List** for a single column. The map
+uses your existing progress. See [roadmap rules](docs/topic-format.md#roadmap-rules)
+for authoring new paths.
 Switch themes in Settings or the top bar, and choose 14, 16 or 18 pt
 text in Settings. Preferences are saved to `~/.devlearn/settings.json`.
 On Windows, close the application before rebuilding to release the JAR.

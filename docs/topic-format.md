@@ -1,5 +1,37 @@
 # DevLearn topic packs
 
+## Roadmap rules
+
+`topics/roadmap.json` contains one definition per configured subject.
+Unlisted subjects use catalog order. Lesson IDs refer to the existing
+catalog. A module ID is `module:` followed by its first lesson ID, matching
+the existing module assessment convention. Keep this anchor stable.
+
+```json
+{
+  "subjectId": "demo",
+  "mode": "HYBRID",
+  "nodes": [
+    {"id": "demo-extension", "optional": true, "required": ["demo-intro"]},
+    {"id": "demo-next", "recommended": ["linux-1"]}
+  ]
+}
+```
+
+* `SEQUENTIAL`: all lessons are core, in catalog order.
+* `HYBRID`: ordered core; individual optional branches specify their own
+  parents. Lessons in an optional module follow one another.
+* `GRAPH`: explicit mandatory `required` edges only. An omitted requirement
+  means the node is an entry point. Multiple parents must all be clear.
+
+Module rules apply to every member. Requiring a module requires its core
+checkpoints (all members for an entirely optional module). Use individual
+lesson IDs when a branch depends on only part of a module. Recommended
+module links lead to the first lesson. Only recommendations may cross
+subject boundaries. Reject duplicate rules, cycles, broken references and
+mandatory paths through optional lessons. Do not change existing lesson IDs
+or store unlock flags in profile data.
+
 For a **standalone subject**, use `topics/subjects.json` as demonstrated by
 `llm`. Provide a unique `id`, `title`, `description`, ordered `modules` with
 `title`, `level` and `file`, and `activities` (possibly `[]`). Each file

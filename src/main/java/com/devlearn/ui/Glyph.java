@@ -22,6 +22,13 @@ record Glyph(String name, int size) implements Icon {
             g.setColor(new Color(FlatLaf.isLafDark() ? 0x60A5FA : 0x2563EB));
         }
         switch (name) {
+            case "ROADMAP" -> {
+                g.drawPolyline(new int[]{5, 12, 12, 18}, new int[]{12, 12, 5, 5}, 4);
+                g.drawPolyline(new int[]{12, 12, 18}, new int[]{12, 19, 19}, 3);
+                g.fillOval(2, 9, 6, 6);
+                g.fillOval(16, 2, 6, 6);
+                g.fillOval(16, 16, 6, 6);
+            }
             case "REFERENCE" -> {
                 g.drawOval(3, 3, 13, 13);
                 g.drawLine(14, 14, 21, 21);

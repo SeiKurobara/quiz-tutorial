@@ -31,6 +31,7 @@ public final class MainFrame extends JFrame {
     private final SettingsService settings;
     private final ApplicationContext context;
     private final CoursesPanel courses;
+    private final RoadmapPanel roadmap;
     private final PracticePanel practice;
     private final QuizzesPanel quizzes;
     private final JPanel progressView = panel(new BorderLayout());
@@ -108,6 +109,9 @@ public final class MainFrame extends JFrame {
             }
         }
         path = learningPath();
+        roadmap = context.roadmap() == null || context.courses().isEmpty() ? null :
+                new RoadmapPanel(context.courses(), context.quizzes() == null ? java.util.List.of() :
+                        context.quizzes().assessments(), this::openLesson, this::openAssessment);
         quizzes = context.quizzes() == null ? null :
                 new QuizzesPanel(context.quizzes(), context.progress(), this::refreshSummary, fontSize,
                         context.curriculum().reviews());
@@ -116,7 +120,8 @@ public final class MainFrame extends JFrame {
         courses = context.courses().isEmpty() ? null :
                 new CoursesPanel(context.courses(), context.progress(), this::startExercise,
                         this::startQuiz, this::refreshSummary, fontSize, context.curriculum().reference(), labIds,
-                        this::reviewTopic, path);
+                         this::reviewTopic, path);
+        if (courses != null && roadmap != null) courses.connectRoadmap(this::openRoadmap);
         if (practice != null) {
             practice.setCourses(context.courses());
             practice.connect(this::returnToLesson, this::celebrate);
@@ -166,6 +171,7 @@ public final class MainFrame extends JFrame {
                 case SETTINGS -> settings();
                 case REFERENCE -> new ReferencePanel(context.curriculum(), this::openLesson);
                 case MASTERY -> mastery;
+                case ROADMAP -> roadmap == null ? unavailable(page) : roadmap;
             };
             view.setName("page." + page.name());
             pages.add(view, page.name());
@@ -187,9 +193,23 @@ public final class MainFrame extends JFrame {
         controller.navigate(QUIZZES);
     }
 
+    private void openRoadmap(String id) {
+        if (roadmap != null) roadmap.showSubject(id);
+        controller.navigate(ROADMAP);
+    }
+
+    private void openAssessment(com.devlearn.curriculum.Assessment assessment) {
+        if (quizzes != null && assessment.required().stream().allMatch(id -> path.unlocked(id) && path.cleared(id))) {
+            quizzes.openAssessment(assessment);
+            controller.navigate(QUIZZES);
+        }
+    }
+
     private LearningPath learningPath() {
+        var graph = context.roadmap() != null ? context.roadmap()
+                : new com.devlearn.service.roadmap.Roadmap(context.courses(), java.util.List.of());
         return new LearningPath(context.courses(), context.progress().current(), labIds,
-                context.curriculum().reviews().keySet(), context.curriculum().foundations());
+                context.curriculum().reviews().keySet(), context.curriculum().foundations(), graph);
     }
 
     private void returnToLesson(String id) {
@@ -238,13 +258,14 @@ public final class MainFrame extends JFrame {
 
     private void refreshSummary() {
         path = learningPath();
+        if (roadmap != null) roadmap.refresh(path, context.progress().current(), fontSize, appearance());
         if (courses != null) courses.updatePath(path);
         if (practice != null) practice.updatePath(path);
         if (quizzes != null) quizzes.refreshChoices();
         var summary = new LearningSummary(context.courses(), context.progress().current(),
                 labIds.values().stream().flatMap(java.util.List::stream).collect(java.util.stream.Collectors.toSet()), path);
         var before = achievements;
-        achievements = Mastery.from(context.courses(), summary.progress(), labIds, context.curriculum().reviews().keySet());
+        achievements = Mastery.from(context.courses(), summary.progress(), labIds, context.curriculum().reviews().keySet(), path);
         levelLabel.setText("Level " + achievements.level() + "   ·   " + achievements.xp() + " XP");
         levelProgress.setValue(achievements.xp() % Mastery.LEVEL_XP);
         levelProgress.setToolTipText((Mastery.LEVEL_XP - levelProgress.getValue()) + " XP to the next level");
@@ -264,7 +285,7 @@ public final class MainFrame extends JFrame {
         mastery.add(new MasteryPanel(achievements, this::openLesson, fontSize,
                 context.curriculum().reference(), this::celebrate));
         dashboard.removeAll();
-        dashboard.add(new DashboardPanel(controller, fontSize, summary, this::openLesson, this::openCourse, appearance()));
+        dashboard.add(new DashboardPanel(controller, fontSize, summary, this::openLesson, this::openCourse, appearance(), this::openRoadmap));
         progressView.removeAll();
         progressView.add(new ProgressPanel(summary, fontSize));
         pages.revalidate();
@@ -301,8 +322,8 @@ public final class MainFrame extends JFrame {
         brand.setBorder(new EmptyBorder(0, 12, 0, 0));
         rail.add(brand, BorderLayout.NORTH);
 
-        JPanel links = panel(new GridLayout(0, 1, 0, 6));
-        for (Page page : Page.values()) {
+        JPanel links = panel(new GridLayout(0, 1, 0, 4));
+        for (Page page : new Page[]{DASHBOARD, COURSES, ROADMAP, PRACTICE, QUIZZES, PROGRESS, REFERENCE, MASTERY, SETTINGS}) {
             JButton button = action(page.title(), page);
             button.setName("nav." + page.name());
             int number = page.ordinal() + 1;
@@ -313,7 +334,7 @@ public final class MainFrame extends JFrame {
             button.setIcon(new Glyph(page.name(), 20));
             button.setIconTextGap(13);
             button.setHorizontalAlignment(SwingConstants.LEFT);
-            button.setPreferredSize(new Dimension(176, 42));
+            button.setPreferredSize(new Dimension(176, 40));
             navigation.put(page, button);
             if (page == SETTINGS) rail.add(button, BorderLayout.SOUTH);
             else links.add(button);

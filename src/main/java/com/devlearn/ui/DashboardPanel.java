@@ -21,7 +21,7 @@ public final class DashboardPanel extends JPanel {
 
     public DashboardPanel(NavigationController controller, int fontSize, LearningSummary summary,
                           Consumer<String> openLesson, Consumer<String> openCourse,
-                          com.devlearn.model.AppSettings.Appearance appearance) {
+                          com.devlearn.model.AppSettings.Appearance appearance, Consumer<String> openRoadmap) {
         super(new BorderLayout());
         this.fontSize = fontSize;
 
@@ -37,7 +37,24 @@ public final class DashboardPanel extends JPanel {
         JPanel content = row(new BorderLayout(0, 20));
         content.add(welcome(summary, openLesson), BorderLayout.NORTH);
         content.add(quickAccess);
-        content.add(shortcuts(), BorderLayout.SOUTH);
+        var paths = row(new GridLayout(0, 1, 0, 6));
+        paths.add(shortcuts());
+        if (summary.path() != null && !summary.courses().isEmpty()) {
+            var all = summary.lessons();
+            var path = summary.path();
+            long done = all.stream().filter(l -> path.cleared(l.id())).count();
+            long available = all.stream().filter(l -> path.unlocked(l.id()) && !path.cleared(l.id())).count();
+            var active = summary.next().flatMap(lesson -> summary.courses().stream()
+                    .filter(c -> c.lessons().contains(lesson)).findFirst());
+            var map = new JButton("Roadmap   ·   " + active.map(c -> c.title() + "   ·   ").orElse("")
+                    + done + "/" + all.size() + "   ·   " + available + " available");
+            map.setToolTipText("Full checkpoints across all subjects. Next: " +
+                    summary.next().map(l -> l.title()).orElse("Review completed material"));
+            map.setName("dashboard.roadmap");
+            map.addActionListener(e -> openRoadmap.accept(active.orElse(summary.courses().getFirst()).id()));
+            paths.add(map);
+        }
+        content.add(paths, BorderLayout.SOUTH);
 
         // Keep the cards at their natural height on tall displays.
         JPanel library = row(new GridLayout(0, 1, 0, 10));
