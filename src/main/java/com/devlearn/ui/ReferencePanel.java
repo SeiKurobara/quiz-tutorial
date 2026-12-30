@@ -2,6 +2,8 @@ package com.devlearn.ui;
 
 import com.devlearn.curriculum.Curriculum;
 import com.devlearn.curriculum.Topic;
+import com.devlearn.model.Course;
+import com.devlearn.model.Lesson;
 import com.devlearn.ui.components.CardPanel;
 import com.devlearn.ui.learning.ReadingPage;
 
@@ -10,6 +12,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.*;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
@@ -20,21 +23,41 @@ final class ReferencePanel extends JPanel {
     private final ReadingPage page = new ReadingPage();
     private final JScrollPane details = new JScrollPane(page);
     private final Consumer<String> openLesson;
+    private record Group(String title, List<Lesson> lessons) {
+        @Override public String toString() { return title; }
+    }
+    private final JComboBox<String> courseFilter = new JComboBox<>();
+    private final JComboBox<Group> moduleFilter = new JComboBox<>();
+    private final JTextField search = new JTextField();
+    private final Curriculum curriculum;
 
     ReferencePanel(Curriculum curriculum, Consumer<String> openLesson) {
         super(new BorderLayout(12, 14));
         this.openLesson = openLesson;
-        var search = new JTextField();
+        this.curriculum = curriculum;
+        courseFilter.setName("reference.course");
+        courseFilter.getAccessibleContext().setAccessibleName("Subject");
+        courseFilter.addItem("All subjects");
+        curriculum.courses().forEach(course -> courseFilter.addItem(course.title()));
+        moduleFilter.setName("reference.module");
+        moduleFilter.getAccessibleContext().setAccessibleName("Topic group");
+        var filters = new JPanel(new BorderLayout(10, 0));
+        filters.add(courseFilter, BorderLayout.WEST);
+        filters.add(moduleFilter);
+        var topPanel = new JPanel(new BorderLayout(0, 8));
+        topPanel.add(filters, BorderLayout.NORTH);
         search.setName("reference.search");
         search.getAccessibleContext().setAccessibleName("Search the command dictionary");
         search.putClientProperty("JTextField.placeholderText", "Filter by name, meaning or trivia");
-        add(search, BorderLayout.NORTH);
+        topPanel.add(search);
+        add(topPanel, BorderLayout.NORTH);
+
         results.setName("reference.matches");
         results.getAccessibleContext().setAccessibleName("Matching topics");
         results.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         results.setCellRenderer(new DefaultListCellRenderer() {
             @Override public Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                                                                     boolean selected, boolean focus) {
+                                                                      boolean selected, boolean focus) {
                 var label = (JLabel) super.getListCellRendererComponent(list, ((Topic) value).name(),
                         index, selected, focus);
                 label.setBorder(BorderFactory.createEmptyBorder(7, 9, 7, 9));
@@ -49,28 +72,47 @@ final class ReferencePanel extends JPanel {
         results.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) showTopic(results.getSelectedValue());
         });
-        var topics = curriculum.reference().values().stream()
-                .sorted(Comparator.comparing(Topic::name, String.CASE_INSENSITIVE_ORDER)).toList();
-        Runnable filter = () -> {
-            var term = search.getText().strip().toLowerCase(Locale.ROOT);
-            matches.clear();
-            topics.stream().filter(t -> (t.name() + " " + t.meaning() + " " + t.story())
-                    .toLowerCase(Locale.ROOT).contains(term))
-                    .sorted(Comparator.comparing(t -> !t.name().equalsIgnoreCase(term)))
-                    .forEach(matches::addElement);
-            if (matches.isEmpty()) showTopic(null);
-            else {
-                results.setSelectedIndex(0);
-                results.ensureIndexIsVisible(0);
-            }
-        };
+        courseFilter.addActionListener(e -> updateModuleFilter());
+        moduleFilter.addActionListener(e -> filter());
         search.getDocument().addDocumentListener(new DocumentListener() {
-            public void insertUpdate(DocumentEvent e) { filter.run(); }
-            public void removeUpdate(DocumentEvent e) { filter.run(); }
-            public void changedUpdate(DocumentEvent e) { filter.run(); }
+            public void insertUpdate(DocumentEvent e) { filter(); }
+            public void removeUpdate(DocumentEvent e) { filter(); }
+            public void changedUpdate(DocumentEvent e) { filter(); }
         });
         search.addActionListener(e -> results.requestFocusInWindow());
-        filter.run();
+        updateModuleFilter();
+    }
+
+    private void updateModuleFilter() {
+        int index = courseFilter.getSelectedIndex();
+        List<Course> courses = index == 0 ? curriculum.courses() : List.of(curriculum.courses().get(index - 1));
+        var model = new DefaultComboBoxModel<Group>();
+        model.addElement(new Group("All topics", courses.stream().flatMap(c -> c.lessons().stream()).toList()));
+        for (var course : courses) {
+            String prefix = index == 0 ? course.title() + " · " : "";
+            for (var module : course.modules()) {
+                model.addElement(new Group(prefix + module.title(), module.lessons()));
+            }
+        }
+        moduleFilter.setModel(model);
+        filter();
+    }
+
+    private void filter() {
+        var group = (Group) moduleFilter.getSelectedItem();
+        var term = search.getText().strip().toLowerCase(Locale.ROOT);
+        matches.clear();
+        group.lessons().stream().map(l -> curriculum.reference().get(l.id()))
+                .filter(java.util.Objects::nonNull)
+                .filter(t -> (t.name() + " " + t.meaning() + " " + t.story()).toLowerCase(Locale.ROOT).contains(term))
+                .sorted(Comparator.comparing((Topic t) -> !t.name().equalsIgnoreCase(term))
+                        .thenComparing(Topic::name, String.CASE_INSENSITIVE_ORDER))
+                .forEach(matches::addElement);
+        if (matches.isEmpty()) showTopic(null);
+        else {
+            results.setSelectedIndex(0);
+            results.ensureIndexIsVisible(0);
+        }
     }
 
     private void showTopic(Topic topic) {

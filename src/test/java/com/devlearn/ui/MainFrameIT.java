@@ -122,6 +122,51 @@ class MainFrameIT {
     }
 
     @Test
+    void referenceFiltersByCourseModuleAndText() throws Exception {
+        onEdt(() -> {
+            click("nav.REFERENCE");
+            var course = component("reference.course", JComboBox.class);
+            var module = component("reference.module", JComboBox.class);
+            var matches = component("reference.matches", javax.swing.JList.class);
+            var field = component("reference.search", JTextField.class);
+            course.setSelectedIndex(1);
+            var linux = context.courses().getFirst();
+            assertThat(matches.getModel().getSize()).isEqualTo(linux.lessons().size());
+            module.setSelectedIndex(1);
+            assertThat(matches.getModel().getSize()).isEqualTo(linux.modules().getFirst().lessons().size());
+            field.setText("pwd");
+            assertThat(matches.getModel().getSize()).isPositive();
+            course.setSelectedIndex(2);
+            assertThat(module.getSelectedIndex()).isZero();
+            assertThat(matches.getModel().getSize()).isZero();
+            field.setText("");
+            assertThat(matches.getModel().getSize()).isEqualTo(context.courses().get(1).lessons().size());
+        });
+    }
+
+    @Test
+    void backRestoresReadingPositionAndFailedQuizLeavesNextLocked() throws Exception {
+        onEdt(() -> {
+            click("dashboard.COURSES");
+            frame.validate();
+            var scroll = component("courses.scroll", javax.swing.JScrollPane.class);
+            scroll.getVerticalScrollBar().setValue(320);
+            int before = scroll.getViewport().getViewPosition().y;
+            assertThat(before).isPositive();
+            click("lesson.practice");
+            click("practice.back");
+            frame.validate();
+            assertThat(scroll.getViewport().getViewPosition().y).isEqualTo(before);
+            click("lesson.review");
+            click("quiz.next");
+            assertThat(frame.getGlassPane().isVisible()).isFalse();
+            click("quiz.submit");
+            click("quiz.back");
+            assertThat(component("lesson.next", AbstractButton.class).isEnabled()).isFalse();
+        });
+    }
+
+    @Test
     void lockedReferenceIsReadableButCannotBypassTheFirstCheckpoint() throws Exception {
         onEdt(() -> {
             click("nav.REFERENCE");
