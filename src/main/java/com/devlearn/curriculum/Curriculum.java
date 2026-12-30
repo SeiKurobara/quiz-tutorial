@@ -13,8 +13,11 @@ import java.io.IOException;
 import java.util.*;
 
 public record Curriculum(List<Course> courses, Map<String, Topic> reference,
-                         List<Exercise> exercises, Map<String, Quiz> reviews, Set<String> foundations) {
+                         List<Exercise> exercises, Map<String, Quiz> reviews, Set<String> foundations,
+                         List<Quiz> subjectQuizzes) {
     private record Pack(String course, String file, String level, String title) {}
+    private record Subject(String id, String title, String description, List<Unit> modules, List<Exercise> activities) {}
+    private record Unit(String title, String level, String file) {}
     private static final JsonMapper JSON = JsonMapper.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS,
@@ -27,6 +30,7 @@ public record Curriculum(List<Course> courses, Map<String, Topic> reference,
         exercises = List.copyOf(exercises);
         reviews = Collections.unmodifiableMap(new LinkedHashMap<>(reviews));
         foundations = Set.copyOf(foundations);
+        subjectQuizzes = List.copyOf(subjectQuizzes);
     }
 
     public static Curriculum load(List<Course> base) throws IOException {
@@ -51,7 +55,7 @@ public record Curriculum(List<Course> courses, Map<String, Topic> reference,
             labs.addAll(topic.exercises(courses.get(owner).title(), true));
             reviews.put(topic.id(), new Quiz(owner, topic.name(), topic.questions()));
         }
-        var foundations = Set.copyOf(reference.keySet());
+        var foundations = new HashSet<>(reference.keySet());
         for (var pack : read(loader, "index", Pack[].class)) {
             Course course = courses.get(pack.course());
             if (course == null || pack.title().isBlank() || pack.level().isBlank()) {
@@ -72,13 +76,45 @@ public record Curriculum(List<Course> courses, Map<String, Topic> reference,
             courses.put(course.id(), new Course(course.id(), course.title(), course.description(),
                     "Mixed levels", course.minutes() + lessons.size() * 8, modules));
         }
+        var subjectQuizzes = new ArrayList<Quiz>();
+        for (var subject : read(loader, "subjects", Subject[].class)) {
+            var modules = new ArrayList<CourseModule>();
+            var checks = new ArrayList<com.devlearn.model.Question>();
+            var ids = new HashSet<String>();
+            for (var unit : subject.modules()) {
+                var lessons = new ArrayList<Lesson>();
+                for (var topic : read(loader, unit.file(), Topic[].class)) {
+                    if (owners.putIfAbsent(topic.id(), subject.id()) != null) {
+                        throw new IOException("Duplicate lesson " + topic.id());
+                    }
+                    ids.add(topic.id());
+                    lessons.add(topic.lesson());
+                    reference.put(topic.id(), topic);
+                    labs.addAll(topic.exercises(subject.title(), false));
+                    var questions = topic.questions();
+                    reviews.put(topic.id(), new Quiz(subject.id(), topic.name(), questions));
+                    if (modules.isEmpty()) {
+                        foundations.add(topic.id());
+                        checks.add(questions.getFirst());
+                    }
+                }
+                modules.add(new CourseModule(unit.level() + " · " + unit.title(), lessons));
+            }
+            for (var lab : subject.activities()) {
+                if (!ids.contains(lab.lessonId())) throw new IOException("Unlinked activity " + lab.id());
+                labs.add(lab);
+            }
+            var course = new Course(subject.id(), subject.title(), subject.description(), "Mixed levels", ids.size() * 8, modules);
+            if (courses.putIfAbsent(course.id(), course) != null) throw new IOException("Duplicate subject " + course.id());
+            subjectQuizzes.add(new Quiz(course.id(), course.title(), checks));
+        }
         for (var project : read(loader, "projects", Exercise[].class)) {
             if (!owners.containsKey(project.lessonId()) || !project.engine().equals("project")) {
                 throw new IOException("Invalid project " + project.id());
             }
             labs.add(project);
         }
-        return new Curriculum(List.copyOf(courses.values()), reference, labs, reviews, foundations);
+        return new Curriculum(List.copyOf(courses.values()), reference, labs, reviews, foundations, subjectQuizzes);
     }
 
     private static <T> T[] read(ClassLoader loader, String name, Class<T[]> type) throws IOException {

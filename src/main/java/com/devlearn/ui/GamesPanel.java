@@ -34,7 +34,7 @@ final class GamesPanel extends JPanel {
             menu.add(start);
         }
         add(menu, BorderLayout.NORTH);
-        add(new JLabel("Practice unlocked commands. Game scores do not affect XP.", SwingConstants.CENTER));
+        add(new JLabel("Practice unlocked topics. Game scores do not affect XP.", SwingConstants.CENTER));
     }
 
     private static final class Match extends JScrollPane {
@@ -67,7 +67,7 @@ final class GamesPanel extends JPanel {
                 var next = new JButton("Next");
                 next.setName("game.next");
                 next.setEnabled(false);
-                var feedback = new JLabel("Choose the command that fits.");
+                var feedback = new JLabel("Choose the command or concept that fits.");
                 feedback.setName("game.feedback");
                 for (String name : round.choices()) {
                     var pick = new JButton(name);

@@ -27,6 +27,8 @@ public final class PracticePanel extends JPanel {
     private final JButton next = new JButton("Next challenge  ›");
     private Consumer<String> celebrate = message -> {};
     private boolean updating;
+    private final JButton launch = new JButton("Open visual lab");
+    private final JPanel bottom = new JPanel(new BorderLayout(8, 0));
 
     public PracticePanel(PracticeService service, ProgressService progress, Runnable changed, int fontSize) {
         super(new BorderLayout(0, 10));
@@ -73,14 +75,18 @@ public final class PracticePanel extends JPanel {
             append("\nHint: " + hint + "\n" + session.prompt());
         }));
         actions.add(button("Reset", this::reset));
-        var bottom = new JPanel(new BorderLayout(8, 0));
+        launch.setName("practice.visual");
+        launch.addActionListener(e -> openVisual());
         bottom.add(new JLabel("$"), BorderLayout.WEST);
         bottom.add(input);
         bottom.add(actions, BorderLayout.EAST);
         var content = new JPanel(new BorderLayout(0, 10));
         content.add(top, BorderLayout.NORTH);
         content.add(new JScrollPane(output));
-        content.add(bottom, BorderLayout.SOUTH);
+        var footer = new JPanel(new BorderLayout());
+        footer.add(bottom);
+        footer.add(launch, BorderLayout.SOUTH);
+        content.add(footer, BorderLayout.SOUTH);
         add(content);
         reset();
     }
@@ -150,6 +156,9 @@ public final class PracticePanel extends JPanel {
 
     public void reset() {
         if (selected() == null) return;
+        boolean visual = selected().engine().equals("decoder");
+        bottom.setVisible(!visual);
+        launch.setVisible(visual);
         updateNext();
         session = service.start(selected().id());
         step = hints = 0;
@@ -158,6 +167,7 @@ public final class PracticePanel extends JPanel {
         status.setText(progress.current().exercises().contains(selected().id()) ? "Completed" : "Ready");
         input.setText("");
         output.setText(switch (selected().engine()) {
+            case "decoder" -> "Interactive model · A small, hand-built example, not a trained LLM.\n";
             case "challenge" -> "Recall challenge  ·  Match the lesson example. Input is never executed.\n";
             case "project" -> "Scripted project  ·  One command per step. Hint twice for syntax.\n";
             default -> "Simulated terminal  ·  Local practice only\n";
@@ -168,9 +178,27 @@ public final class PracticePanel extends JPanel {
     }
 
     private void run() {
-        if (selected() == null) return;
+        if (selected() == null || selected().engine().equals("decoder")) return;
         String command = input.getText();
         input.setText("");
+        submit(command);
+    }
+
+    private void openVisual() {
+        var dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Visual learning lab", Dialog.ModalityType.APPLICATION_MODAL);
+        dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        var lab = new DecoderLab(answer -> {
+            submit(answer);
+            dialog.setTitle("Prediction correct! · Experiment or close to return to practice");
+        });
+        dialog.setContentPane(lab);
+        dialog.setMinimumSize(new Dimension(800, 560));
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }
+
+    private void submit(String command) {
         output.append(command + "\n");
         var result = session.run(command);
         if (selected().engine().equals("project") && !result.error() && !result.solved()) {

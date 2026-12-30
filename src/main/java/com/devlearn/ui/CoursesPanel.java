@@ -218,7 +218,7 @@ public final class CoursesPanel extends JPanel {
             JPanel sample = card();
             sample.add(accent("Example " + ++number));
             sample.add(new CommandPane(example.command(), fontSize));
-            JButton copy = button("lesson.copy." + (number - 1), "Copy command");
+            JButton copy = button("lesson.copy." + (number - 1), "Copy example");
             copy.addActionListener(event -> copyCommand(copy, example.command()));
             sample.add(copy);
             sample.add(body(example.explanation()));
@@ -238,6 +238,7 @@ public final class CoursesPanel extends JPanel {
         for (String id : labIds.getOrDefault(lesson.id(), List.of())) {
             String label = ++labNumber == 1 ? "Open practice" : "Exercise " + labNumber;
             if (id.startsWith("project-")) label = "Start project";
+            if (id.startsWith("visual-")) label = "Visual learning lab";
             if (progress.current().exercises().contains(id)) label += "   ✓";
             exercise.add(primary(labNumber == 1 ? "lesson.practice" : "lesson.practice." + labNumber,
                     label, () -> practice.accept(id)));

@@ -47,7 +47,7 @@ final class ReferencePanel extends JPanel {
         var topPanel = new JPanel(new BorderLayout(0, 8));
         topPanel.add(filters, BorderLayout.NORTH);
         search.setName("reference.search");
-        search.getAccessibleContext().setAccessibleName("Search the command dictionary");
+        search.getAccessibleContext().setAccessibleName("Search the topic dictionary");
         search.putClientProperty("JTextField.placeholderText", "Filter by name, meaning or trivia");
         topPanel.add(search);
         add(topPanel, BorderLayout.NORTH);
@@ -117,7 +117,7 @@ final class ReferencePanel extends JPanel {
 
     private void showTopic(Topic topic) {
         page.removeAll();
-        if (topic == null) page.add(new JLabel("No matching commands."));
+        if (topic == null) page.add(new JLabel("No matching topics."));
         else {
             var card = new CardPanel(new ReadingPage.Stack(12));
             card.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));

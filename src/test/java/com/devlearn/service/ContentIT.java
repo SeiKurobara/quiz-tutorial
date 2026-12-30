@@ -54,7 +54,7 @@ class ContentIT {
                         continue;
                     }
                     String answer = solutions.getOrDefault(lab.id(), lab.answers().getFirst());
-                    assertThat(examples).as(lab.id()).contains(answer);
+                    if (!lab.engine().equals("decoder")) assertThat(examples).as(lab.id()).contains(answer);
                     assertThat(session.run(answer).solved()).as(lab.id()).isTrue();
                 }
             }

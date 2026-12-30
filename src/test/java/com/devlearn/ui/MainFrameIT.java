@@ -122,6 +122,54 @@ class MainFrameIT {
     }
 
     @Test
+    void decoderRequiresACorrectPredictionAndPersistsTheVisualCheckpoint() throws Exception {
+        var image = new BufferedImage(860, 600, BufferedImage.TYPE_INT_RGB);
+        onEdt(() -> {
+            click("nav.COURSES");
+            click("course.llm");
+            click("lesson.llm-predict");
+            click("lesson.practice.3");
+            assertThat(component("practice.input", JTextField.class).isShowing()).isFalse();
+            var failure = new java.util.concurrent.atomic.AtomicReference<Throwable>();
+            var timer = new javax.swing.Timer(100, event -> {
+                for (var window : frame.getOwnedWindows()) {
+                    if (!(window instanceof javax.swing.JDialog dialog) || !dialog.isShowing()
+                            || !(dialog.getContentPane() instanceof DecoderLab lab)) continue;
+                    try {
+                        dialog.setSize(860, 600);
+                        var next = (AbstractButton) find(lab, "decoder.next");
+                        for (int i = 0; i < 4; i++) next.doClick(0);
+                        var guess = (JComboBox<?>) find(lab, "decoder.guess");
+                        guess.setSelectedItem("tea");
+                        next.doClick(0);
+                        assertThat(context.progress().current().exercises()).isEmpty();
+                        guess.setSelectedItem("cat");
+                        dialog.validate();
+                        var g = image.createGraphics();
+                        try { dialog.printAll(g); } finally { g.dispose(); }
+                        next.doClick(0);
+                        assertThat(next.getText()).isEqualTo("Append");
+                        next.doClick(0);
+                        assertThat(((JTextField) find(lab, "decoder.prompt")).getText()).startsWith("my pet ");
+                    } catch (Throwable problem) {
+                        failure.set(problem);
+                    } finally {
+                        dialog.dispose();
+                    }
+                }
+            });
+            timer.start();
+            try { click("practice.visual"); } finally { timer.stop(); }
+            assertThat(failure.get()).isNull();
+            assertThat(context.progress().current().exercises()).containsExactly("visual-decoder");
+        });
+        ImageIO.write(image, "png", Files.createDirectories(Path.of("target/screenshots")).resolve("decoder.png").toFile());
+        disposeFrame();
+        showFrame();
+        assertThat(context.progress().current().exercises()).containsExactly("visual-decoder");
+    }
+
+    @Test
     void referenceFiltersByCourseModuleAndText() throws Exception {
         onEdt(() -> {
             click("nav.REFERENCE");
@@ -175,13 +223,15 @@ class MainFrameIT {
             assertThat(context.progress().current().recent()).containsExactly("linux-1");
             click("nav.QUIZZES");
             assertThat(component("quiz.start.linux", AbstractButton.class).isEnabled()).isFalse();
-            assertThat(component("quiz.topics", JComboBox.class).getItemCount()).isEqualTo(3);
+            assertThat(component("quiz.topics", JComboBox.class).getItemCount()).isEqualTo(context.courses().size());
             click("nav.PRACTICE");
-            assertThat(component("practice.exercise", JComboBox.class).getItemCount()).isEqualTo(6);
+            var first = context.courses().stream().map(c -> c.lessons().getFirst().id()).toList();
+            assertThat(component("practice.exercise", JComboBox.class).getItemCount()).isEqualTo(
+                    (int) context.practice().exercises().stream().filter(e -> first.contains(e.lessonId())).count());
             click("nav.MASTERY");
             component("mastery.tabs", javax.swing.JTabbedPane.class).setSelectedIndex(3);
             click("game.Command Match");
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < Math.min(5, first.size()); i++) {
                 assertThat(component("game.next", AbstractButton.class).isEnabled()).isFalse();
                 click("game.pick.0");
                 assertThat(component("game.pick.1", AbstractButton.class).isEnabled()).isFalse();

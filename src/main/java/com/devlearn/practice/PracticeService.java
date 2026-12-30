@@ -18,7 +18,8 @@ import java.util.regex.Pattern;
 public final class PracticeService {
     private static final Map<String, Function<Exercise, PracticeEngine>> ENGINES = Map.of(
             "linux", LinuxEngine::new, "git", GitEngine::new,
-            "docker", DockerEngine::new, "challenge", ChallengeEngine::new, "project", ProjectEngine::new);
+            "docker", DockerEngine::new, "challenge", ChallengeEngine::new, "project", ProjectEngine::new,
+            "decoder", ChallengeEngine::new);
     private static final Pattern ID = Pattern.compile("[a-z][a-z0-9]*(?:-[a-z0-9]+)*");
     private static final JsonMapper JSON = JsonMapper.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
@@ -47,7 +48,11 @@ public final class PracticeService {
                 }
             }
             answers = List.copyOf(answers);
-            if (engine.equals("project")) {
+            if (engine.equals("decoder")) {
+                if (!answers.equals(List.of("predicted")) || output.isBlank()) {
+                    throw new IllegalArgumentException("Invalid decoder checkpoint: " + id);
+                }
+            } else if (engine.equals("project")) {
                 var steps = output.split("\n", -1);
                 if (steps.length != answers.size() || steps.length < 2 ||
                         java.util.Arrays.stream(steps).anyMatch(String::isBlank)) {

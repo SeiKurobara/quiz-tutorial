@@ -29,9 +29,10 @@ public record ApplicationContext(SettingsService settings, ProgressService progr
         var progress = new ProgressService(new JsonProgressRepository(directory.resolve("progress.json")));
         var base = loadContent(() -> new CourseService(new JsonCourseRepository()).courses(), List.<Course>of());
         var curriculum = loadContent(() -> Curriculum.load(base),
-                new Curriculum(base, java.util.Map.of(), List.of(), java.util.Map.of(), java.util.Set.of()));
+                new Curriculum(base, java.util.Map.of(), List.of(), java.util.Map.of(), java.util.Set.of(), List.of()));
         return new ApplicationContext(settings, progress, curriculum,
-                loadContent(() -> new QuizService(new JsonQuizRepository()), null),
+                loadContent(() -> new QuizService(() -> java.util.stream.Stream.concat(
+                        new JsonQuizRepository().load().stream(), curriculum.subjectQuizzes().stream()).toList()), null),
                 loadContent(() -> new PracticeService(curriculum.exercises()), null));
     }
 
