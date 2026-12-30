@@ -55,6 +55,64 @@ class MainFrameIT {
     }
 
     @Test
+    void courseArtworkAndLockHelpFollowTheSelectedLesson() throws Exception {
+        onEdt(() -> {
+            assertThat(frame.getRootPane().getActionForKeyStroke(javax.swing.KeyStroke.getKeyStroke("F1"))).isNotNull();
+            click("nav.COURSES");
+            for (String id : new String[]{"linux", "git", "docker", "llm"}) {
+                click("course." + id);
+                captureQuiz("course-" + id);
+                click("courses.library");
+            }
+            click("course.linux");
+            var locked = component("lesson.linux-2", AbstractButton.class);
+            assertThat(locked.getToolTipText()).contains("Where am I?", "exercise");
+            assertThat(locked.getAccessibleContext().getAccessibleDescription()).isEqualTo(locked.getToolTipText());
+            var help = new java.util.concurrent.atomic.AtomicReference<String>();
+            SwingUtilities.invokeLater(() -> {
+                for (var window : frame.getOwnedWindows()) {
+                    if (window instanceof javax.swing.JDialog dialog && dialog.isShowing()) {
+                        if (find(dialog, "availability.reasons") instanceof javax.swing.JTextArea text) help.set(text.getText());
+                        dialog.dispose();
+                    }
+                }
+            });
+            click("availability.help");
+            assertThat(help.get()).contains("Where am I?", "Locked lessons");
+            locked.dispatchEvent(new java.awt.event.MouseEvent(locked, java.awt.event.MouseEvent.MOUSE_PRESSED,
+                    System.currentTimeMillis(), 0, 1, 1, 1, false));
+            var menu = javax.swing.MenuSelectionManager.defaultManager();
+            assertThat(menu.getSelectedPath()).isNotEmpty();
+            menu.clearSelectedPath();
+            click("lesson.linux-1");
+            assertThat(component("lesson.review", AbstractButton.class).getToolTipText()).contains("exercise 2", "mark");
+            assertThat(component("lesson.checkpoint", javax.swing.JProgressBar.class).getValue()).isZero();
+            click("lesson.continue");
+            var next = component("practice.next", AbstractButton.class);
+            assertThat(next.isEnabled()).isFalse();
+            assertThat(next.getToolTipText()).contains("Solve");
+            var input = component("practice.input", JTextField.class);
+            input.setText("pwd");
+            input.postActionEvent();
+            assertThat(next.isEnabled()).isTrue();
+            assertThat(next.getToolTipText()).isNull();
+            click("practice.back");
+            assertThat(component("lesson.checkpoint", javax.swing.JProgressBar.class).getValue()).isOne();
+            assertThat(component("lesson.review", AbstractButton.class).getToolTipText()).doesNotContain("exercise 1");
+            click("nav.SETTINGS");
+            click("settings.motion");
+            click("settings.reduce");
+            assertThat(component("settings.motion", AbstractButton.class).getToolTipText()).contains("Reduce motion");
+            click("settings.contrast");
+            assertThat(component("settings.backgrounds", AbstractButton.class).isEnabled()).isFalse();
+        });
+        disposeFrame();
+        showFrame();
+        assertThat(context.settings().initial().appearance().contrast()).isTrue();
+        assertThat(context.settings().initial().appearance().reducedMotion()).isTrue();
+    }
+
+    @Test
     void completedDecoderUnlocksOnlyItsOwnVisualQuestion() throws Exception {
         completeCheckpoint("llm-predict");
         disposeFrame();

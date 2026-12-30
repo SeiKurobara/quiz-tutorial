@@ -43,6 +43,7 @@ public final class JsonSettingsRepository implements SettingsRepository {
             if (!object.has("animate") && !object.has("sound")) {
                 object.put("animate", true).put("sound", false);
             }
+            if (!object.has("appearance")) object.set("appearance", JSON.valueToTree(AppSettings.Appearance.defaults()));
             return JSON.treeToValue(object, AppSettings.class);
         } catch (NoSuchFileException missing) {
             return AppSettings.defaults();

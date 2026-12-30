@@ -19,6 +19,19 @@ class JsonSettingsRepositoryTest {
     Path directory;
 
     @Test
+    void migratesRewardPreferencesAndPersistsAccessibleCourseDesigns() throws IOException {
+        var file = Files.writeString(directory.resolve("settings.json"),
+                "{\"dark\":true,\"fontSize\":16,\"animate\":false,\"sound\":true}");
+        var repo = new JsonSettingsRepository(file);
+        assertThat(repo.load()).isEqualTo(new AppSettings(true, 16, false, true));
+        var settings = new AppSettings(false, 18, false, true,
+                new AppSettings.Appearance(true, false, 62, true, true, true));
+        repo.save(settings);
+        assertThat(repo.load()).isEqualTo(settings);
+        assertThatIllegalArgumentException().isThrownBy(() -> new AppSettings.Appearance(true, true, 101, false, false, false));
+    }
+
+    @Test
     void legacySettingsKeepThemeAndSizeWithQuietRewards() throws IOException {
         var file = Files.writeString(directory.resolve("settings.json"), "{\"dark\":false,\"fontSize\":18}");
         var repository = new JsonSettingsRepository(file);

@@ -42,6 +42,13 @@ public final class MainFrame extends JFrame {
     private final Celebration celebration = new Celebration();
     private final JCheckBox animate = new JCheckBox("Reward animations");
     private final JCheckBox sound = new JCheckBox("Reward sound");
+    private final JCheckBox themes = new JCheckBox("Course themes");
+    private final JCheckBox backgrounds = new JCheckBox("Background designs");
+    private final JCheckBox motion = new JCheckBox("Animated backgrounds");
+    private final JCheckBox reduce = new JCheckBox("Reduce motion");
+    private final JCheckBox contrast = new JCheckBox("High contrast");
+    private final JSlider intensity = new JSlider(0, 100);
+    private final JLabel strength = new JLabel();
     private String reward;
     private final java.util.Map<String, java.util.List<String>> labIds;
     private final JLabel warning = new JLabel();
@@ -52,7 +59,24 @@ public final class MainFrame extends JFrame {
     private long revision;
     private final EnumMap<Page, JButton> navigation = new EnumMap<>(Page.class);
     private final CardLayout cards = new CardLayout();
-    private final JPanel pages = panel(cards);
+    private final JPanel pages = new JPanel(cards) {
+        @Override protected void paintChildren(Graphics graphics) {
+            super.paintChildren(graphics);
+            if (fade > 0) {
+                var g = (Graphics2D) graphics.create();
+                g.setComposite(AlphaComposite.SrcOver.derive(fade));
+                g.setColor(UIManager.getColor("Panel.background"));
+                g.fillRect(0, 0, getWidth(), getHeight());
+                g.dispose();
+            }
+        }
+    };
+    private float fade;
+    private final Timer transition = new Timer(16, e -> {
+        fade = Math.max(0f, fade - .06f);
+        if (fade == 0) ((Timer) e.getSource()).stop();
+        pages.repaint();
+    });
     private final JLabel title = label("", 23, true);
     private final JTextField search = new JTextField(13);
     private final JButton theme = new JButton();
@@ -68,6 +92,15 @@ public final class MainFrame extends JFrame {
         setGlassPane(celebration);
         animate.setSelected(settings.initial().animate());
         sound.setSelected(settings.initial().sound());
+        var style = settings.initial().appearance();
+        themes.setSelected(style.themes());
+        backgrounds.setSelected(style.backgrounds());
+        motion.setSelected(style.motion());
+        reduce.setSelected(style.reducedMotion());
+        contrast.setSelected(style.contrast());
+        intensity.setValue(style.intensity());
+        Availability.install(getRootPane());
+        pages.setOpaque(false);
         labIds = new java.util.LinkedHashMap<>();
         if (context.practice() != null) {
             for (var lab : context.practice().exercises()) {
@@ -84,12 +117,16 @@ public final class MainFrame extends JFrame {
                 new CoursesPanel(context.courses(), context.progress(), this::startExercise,
                         this::startQuiz, this::refreshSummary, fontSize, context.curriculum().reference(), labIds,
                         this::reviewTopic, path);
-        if (practice != null) practice.connect(this::returnToLesson, this::celebrate);
+        if (practice != null) {
+            practice.setCourses(context.courses());
+            practice.connect(this::returnToLesson, this::celebrate);
+        }
         if (quizzes != null) quizzes.connect(id -> path.topicReady(id), id -> path.foundationReady(id),
-                id -> path.unlocked(id) && path.cleared(id), this::celebrate, this::returnToLesson);
+                id -> path.unlocked(id) && path.cleared(id), id -> path.foundationHelp(id), this::celebrate, this::returnToLesson);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override public void windowClosed(WindowEvent event) {
+                transition.stop();
                 settings.close();
                 context.progress().close();
             }
@@ -98,7 +135,18 @@ public final class MainFrame extends JFrame {
         setSize(1280, 800);
         setLocationRelativeTo(null);
 
-        JPanel workspace = panel(new BorderLayout(0, 30));
+        JPanel workspace = new JPanel(new BorderLayout(0, 22)) {
+            @Override protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                String subject = switch (controller.current()) {
+                    case COURSES -> courses == null ? null : courses.subject();
+                    case PRACTICE -> practice == null ? null : practice.subject();
+                    case QUIZZES -> quizzes == null ? null : quizzes.subject();
+                    default -> null;
+                };
+                CourseBanner.backdrop(g, getWidth(), getHeight(), subject, appearance());
+            }
+        };
         workspace.setBorder(new EmptyBorder(28, 32, 32, 32));
         workspace.add(header(), BorderLayout.NORTH);
         workspace.add(pages);
@@ -126,6 +174,7 @@ public final class MainFrame extends JFrame {
             if (SwingUtilities.isEventDispatchThread()) showPage(page);
             else SwingUtilities.invokeLater(() -> showPage(page));
         });
+        stylePages();
         updateTheme();
         showPage(controller.current());
         if (!context.courses().isEmpty() && context.curriculum().reference().isEmpty()) {
@@ -149,7 +198,7 @@ public final class MainFrame extends JFrame {
     }
 
     private void celebrate(String message) {
-        if (reward == null) celebration.showReward(message, animate.isSelected(), sound.isSelected());
+        if (reward == null) celebration.showReward(message, animate.isSelected() && !reduce.isSelected(), sound.isSelected());
     }
 
     private void showWarning(String message) {
@@ -207,7 +256,7 @@ public final class MainFrame extends JFrame {
                 reward = "Well done!" + (gain > 0 ? "  +" + gain + " XP" : "")
                         + (achievements.level() > before.level() ? "  ·  Level " + achievements.level() : "")
                         + badge.map(b -> "  ·  " + b.title()).orElse("");
-                celebration.showReward(reward, animate.isSelected(), sound.isSelected());
+                celebration.showReward(reward, animate.isSelected() && !reduce.isSelected(), sound.isSelected());
                 SwingUtilities.invokeLater(() -> reward = null);
             }
         }
@@ -215,7 +264,7 @@ public final class MainFrame extends JFrame {
         mastery.add(new MasteryPanel(achievements, this::openLesson, fontSize,
                 context.curriculum().reference(), this::celebrate));
         dashboard.removeAll();
-        dashboard.add(new DashboardPanel(controller, fontSize, summary, this::openLesson, this::openCourse));
+        dashboard.add(new DashboardPanel(controller, fontSize, summary, this::openLesson, this::openCourse, appearance()));
         progressView.removeAll();
         progressView.add(new ProgressPanel(summary, fontSize));
         pages.revalidate();
@@ -234,6 +283,13 @@ public final class MainFrame extends JFrame {
             button.setFont(button.getFont().deriveFont(active ? Font.BOLD : Font.PLAIN, fontSize + 1f));
         });
         cards.show(pages, page.name());
+        transition.stop();
+        fade = 0;
+        if (isShowing() && motion.isEnabled() && motion.isSelected() && !reduce.isSelected()) {
+            fade = .48f;
+            transition.start();
+        }
+        repaint();
     }
 
     private JPanel sidebar() {
@@ -300,7 +356,13 @@ public final class MainFrame extends JFrame {
         preferences.getAccessibleContext().setAccessibleName("Open settings");
         preferences.setIcon(new Glyph("SETTINGS", 20));
         preferences.putClientProperty("FlatLaf.style", "arc: 12; margin: 4,4,4,4");
-        JPanel actions = panel(new GridLayout(1, 2, 8, 0));
+        JPanel actions = panel(new GridLayout(1, 3, 8, 0));
+        var why = new JButton("?");
+        why.setName("availability.help");
+        why.setToolTipText("Why is a button disabled? (F1)");
+        why.getAccessibleContext().setAccessibleName(why.getToolTipText());
+        why.addActionListener(e -> Availability.explain(getRootPane()));
+        actions.add(why);
         actions.add(theme);
         actions.add(preferences);
         tools.add(actions, BorderLayout.EAST);
@@ -349,7 +411,7 @@ public final class MainFrame extends JFrame {
                     }
                 }
                 if (results.getComponentCount() == 0) {
-                    results.add("No matching pages").setEnabled(false);
+                    Availability.set(results.add("No matching pages"), false, "Try a course name or a shorter search.");
                 }
                 results.setPreferredSize(null);
                 results.setPopupSize(Math.max(search.getWidth(), results.getPreferredSize().width), results.getPreferredSize().height);
@@ -393,7 +455,7 @@ public final class MainFrame extends JFrame {
         JPanel card = new CardPanel(new BorderLayout(20, 12));
         card.setBorder(new EmptyBorder(24, 24, 24, 24));
         card.add(label("Appearance", 18, true), BorderLayout.NORTH);
-        JPanel controls = panel(new GridLayout(3, 2, 12, 16));
+        JPanel controls = panel(new GridLayout(0, 2, 12, 10));
         controls.add(mode);
         preference.setName("settings.theme");
         preference.addActionListener(e -> toggleTheme());
@@ -409,6 +471,29 @@ public final class MainFrame extends JFrame {
             controls.add(option);
             option.addActionListener(e -> saveAppearance(FlatLaf.isLafDark(), fontSize));
         }
+        themes.setName("settings.themes");
+        backgrounds.setName("settings.backgrounds");
+        motion.setName("settings.motion");
+        reduce.setName("settings.reduce");
+        contrast.setName("settings.contrast");
+        for (var option : new JCheckBox[]{themes, backgrounds, motion, reduce, contrast}) {
+            controls.add(option);
+            option.addActionListener(e -> {
+                updateOptions();
+                if (e.getSource() == contrast) applyAppearance(FlatLaf.isLafDark(), fontSize);
+                else restyle();
+            });
+        }
+        controls.add(new JLabel("F1 explains unavailable actions"));
+        intensity.setName("settings.intensity");
+        strength.setLabelFor(intensity);
+        controls.add(strength);
+        controls.add(intensity);
+        intensity.addChangeListener(e -> {
+            updateOptions();
+            if (!intensity.getValueIsAdjusting()) restyle();
+        });
+        updateOptions();
         sizes.addActionListener(e -> {
             int selected = (Integer) sizes.getSelectedItem();
             if (selected != fontSize) applyAppearance(FlatLaf.isLafDark(), selected);
@@ -439,7 +524,9 @@ public final class MainFrame extends JFrame {
             refreshSummary();
         });
         content.add(reset, BorderLayout.SOUTH);
-        var scroll = new JScrollPane(top(content));
+        var canvas = new com.devlearn.ui.learning.ReadingPage();
+        canvas.add(content);
+        var scroll = new JScrollPane(canvas);
         scroll.getViewport().setOpaque(false);
         scroll.setOpaque(false);
         scroll.setBorder(null);
@@ -454,19 +541,45 @@ public final class MainFrame extends JFrame {
 
     private void applyAppearance(boolean dark, int size) {
         fontSize = size;
-        ThemeConfig.apply(dark, size);
-        if (courses != null) courses.updateAppearance(size);
-        if (practice != null) practice.updateAppearance(size);
-        if (quizzes != null) quizzes.updateAppearance(size);
+        ThemeConfig.apply(dark, size, contrast.isSelected());
+        restyle();
+    }
+
+    private AppSettings.Appearance appearance() {
+        return new AppSettings.Appearance(themes.isSelected(), backgrounds.isSelected(), intensity.getValue(),
+                motion.isSelected(), reduce.isSelected(), contrast.isSelected());
+    }
+
+    private void updateOptions() {
+        var style = appearance();
+        strength.setText("Background intensity   " + style.intensity() + "%");
+        Availability.set(backgrounds, style.themes() && !style.contrast(),
+                style.contrast() ? "Turn off high contrast to show artwork." : "Enable course themes first.");
+        boolean artwork = backgrounds.isEnabled() && style.backgrounds();
+        Availability.set(intensity, artwork, "Enable course themes and background designs with high contrast off.");
+        Availability.set(motion, artwork && !style.reducedMotion() && style.intensity() > 0,
+                style.reducedMotion() ? "Turn off Reduce motion to animate artwork." : "Enable backgrounds and raise intensity above zero.");
+        Availability.set(animate, !style.reducedMotion(), "Turn off Reduce motion to animate rewards.");
+    }
+
+    private void stylePages() {
+        var style = appearance();
+        if (courses != null) courses.updateAppearance(fontSize, style);
+        if (practice != null) practice.updateAppearance(fontSize, style);
+        if (quizzes != null) quizzes.updateAppearance(fontSize, style);
+    }
+
+    private void restyle() {
+        stylePages();
         updateTheme();
         showPage(controller.current());
-        saveAppearance(dark, size);
+        saveAppearance(FlatLaf.isLafDark(), fontSize);
     }
 
     private void saveAppearance(boolean dark, int size) {
         long change = ++revision;
         saveStatus.setText("Saving settings…");
-        settings.save(new AppSettings(dark, size, animate.isSelected(), sound.isSelected())).whenCompleteAsync((ignored, error) -> {
+        settings.save(new AppSettings(dark, size, animate.isSelected(), sound.isSelected(), appearance())).whenCompleteAsync((ignored, error) -> {
             if (change == revision && isDisplayable()) {
                 saveStatus.setText(error == null ? "Settings saved." : "Could not save settings. Check folder permissions.");
             }
@@ -504,12 +617,6 @@ public final class MainFrame extends JFrame {
     private static JPanel panel(LayoutManager layout) {
         JPanel panel = new JPanel(layout);
         panel.setOpaque(false);
-        return panel;
-    }
-
-    private static JPanel top(Component component) {
-        JPanel panel = panel(new BorderLayout());
-        panel.add(component, BorderLayout.NORTH);
         return panel;
     }
 

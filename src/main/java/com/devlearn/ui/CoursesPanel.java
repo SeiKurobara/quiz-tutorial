@@ -11,7 +11,7 @@ import com.devlearn.service.ProgressService;
 import com.devlearn.ui.components.CardPanel;
 import com.devlearn.ui.learning.CommandPane;
 import com.devlearn.ui.learning.ReadingPage;
-import com.formdev.flatlaf.FlatLaf;
+import com.devlearn.model.AppSettings.Appearance;
 
 import javax.swing.*;
 import java.awt.*;
@@ -38,6 +38,8 @@ public final class CoursesPanel extends JPanel {
     private boolean revealed;
     private LearningPath path;
     private String notice;
+    private Appearance appearance = Appearance.defaults();
+    private final JPanel tracker = new JPanel(new BorderLayout(0, 6));
 
     public CoursesPanel(List<Course> courses, ProgressService progress, Consumer<String> practice,
                         Consumer<String> quiz, Runnable changed, int fontSize, Map<String, Topic> topics,
@@ -52,11 +54,15 @@ public final class CoursesPanel extends JPanel {
         this.labIds = labIds;
         this.review = review;
         this.path = path;
+        setOpaque(false);
         this.fontSize = fontSize;
         scroll.setName("courses.scroll");
         scroll.setBorder(null);
         scroll.setOpaque(false);
         scroll.getViewport().setOpaque(false);
+        tracker.setOpaque(false);
+        tracker.setBorder(BorderFactory.createEmptyBorder(0, 2, 12, 12));
+        add(tracker, BorderLayout.NORTH);
         add(scroll);
         library();
     }
@@ -66,6 +72,8 @@ public final class CoursesPanel extends JPanel {
         lesson = null;
         render(true);
     }
+
+    String subject() { return course == null ? null : course.id(); }
 
     public void openCourse(String courseId) {
         for (Course item : courses) {
@@ -119,13 +127,17 @@ public final class CoursesPanel extends JPanel {
         else refresh();
     }
 
-    public void updateAppearance(int size) {
+    public void updateAppearance(int size, Appearance options) {
+        appearance = options;
         fontSize = size;
         refresh();
     }
 
     private void render(boolean reset) {
+        if (getRootPane() != null) getRootPane().repaint();
         page.removeAll();
+        tracker.removeAll();
+        tracker.setVisible(lesson != null);
         Set<String> done = progress.current().lessons();
         if (course == null) {
             page.add(heading("Course library"));
@@ -153,19 +165,20 @@ public final class CoursesPanel extends JPanel {
         int count = (int) lessons.stream().filter(entry -> done.contains(entry.id())).count();
         int percent = ProgressService.percent(count, lessons.size());
         JPanel card = card();
-        card.add(accent(item.difficulty() + "   ·   " + item.minutes() + " min   ·   "
-                + item.modules().size() + " modules"));
-        card.add(heading(item.title()));
+        card.add(new CourseBanner(item.id(), item.title(), item.difficulty() + "   ·   " + item.minutes() + " min   ·   "
+                + item.modules().size() + " modules", appearance));
         card.add(body(item.description()));
         JProgressBar bar = new JProgressBar(0, 100);
         bar.setValue(percent);
         bar.setPreferredSize(new Dimension(100, 8));
-        bar.setForeground(new Color(percent == 100 ? 0x16A34A : 0x3B82F6));
+        bar.setForeground(CourseBanner.accent(appearance.themes() ? item.id() : ""));
         bar.getAccessibleContext().setAccessibleName(item.title() + " completion");
         card.add(bar);
         card.add(body(count + " of " + lessons.size() + " lessons complete   ·   " + percent + "%"));
         if (library) {
-            card.add(primary("course." + item.id(), "View course  ›", () -> openCourse(item.id())));
+            var view = primary("course." + item.id(), "View course  ›", () -> openCourse(item.id()));
+            if (appearance.themes()) CourseBanner.primary(view, item.id());
+            card.add(view);
         } else if (!lessons.isEmpty()) {
             Lesson next = lessons.stream().filter(entry -> !path.cleared(entry.id()))
                     .findFirst().orElse(lessons.getFirst());
@@ -185,10 +198,9 @@ public final class CoursesPanel extends JPanel {
                 boolean locked = !path.unlocked(entry.id());
                 String state = locked ? "Locked   ·   " : path.cleared(entry.id()) ? "✓   " : "›   ";
                 JButton row = button("lesson." + entry.id(), state + entry.title(), () -> openLesson(entry.id()));
-                row.setEnabled(!locked);
                 if (locked) {
                     Lesson first = path.blocker(entry.id());
-                    row.setToolTipText("First finish " + first.title() + ": " + path.remaining(first.id()));
+                    Availability.set(row, false, "First finish " + first.title() + ": " + path.remaining(first.id()));
                 }
                 row.setHorizontalAlignment(SwingConstants.LEADING);
                 card.add(row);
@@ -270,9 +282,10 @@ public final class CoursesPanel extends JPanel {
         if (topic != null) {
             var quiz = button("lesson.review", path.passed(lesson.id())
                     ? "Topic quiz passed  ✓  ·  Retry" : "Take topic quiz", () -> review.accept(lesson.id()));
-            quiz.setEnabled(path.topicReady(lesson.id()));
+            String reason = prerequisite();
+            Availability.set(quiz, path.topicReady(lesson.id()), reason);
             check.add(quiz);
-            if (!quiz.isEnabled()) check.add(body("Mark this lesson complete and finish its exercises to unlock the quiz."));
+            if (!quiz.isEnabled()) check.add(body(reason));
         }
         page.add(check);
 
@@ -281,18 +294,70 @@ public final class CoursesPanel extends JPanel {
             changed.run();
             refresh();
         });
-        mark.setEnabled(!complete);
+        Availability.set(mark, !complete, "You already marked this lesson complete.");
         page.add(mark);
+        checkpoint(complete, index, mark);
         JButton previous = button("lesson.previous", "‹  Previous", () -> openLesson(lessons.get(index - 1).id()));
-        previous.setEnabled(index > 0);
+        Availability.set(previous, index > 0, "This is the first lesson in the course.");
         JButton next = index + 1 < lessons.size()
                 ? button("lesson.next", "Next lesson  ›", () -> openLesson(lessons.get(index + 1).id()))
                 : quizButton();
         if (!path.cleared(lesson.id())) {
             page.add(body("To continue: " + path.remaining(lesson.id())));
-            if (index + 1 < lessons.size()) next.setEnabled(false);
+            if (index + 1 < lessons.size()) Availability.set(next, false, "To continue: " + path.remaining(lesson.id()));
         }
         page.add(pair(previous, next));
+    }
+
+    private String prerequisite() {
+        var actions = new java.util.ArrayList<String>();
+        if (!progress.current().lessons().contains(lesson.id())) actions.add("mark the lesson complete");
+        var ids = labIds.getOrDefault(lesson.id(), List.of());
+        for (String id : ids) if (!progress.current().exercises().contains(id)) actions.add(activity(id, ids));
+        return "To unlock the quiz: " + String.join(" · ", actions);
+    }
+
+    private String activity(String id, List<String> ids) {
+        return id.startsWith("visual-") ? "finish the visual lab" : id.startsWith("project-") ? "finish the project"
+                : "finish exercise " + (ids.indexOf(id) + 1);
+    }
+
+    private void checkpoint(boolean complete, int index, JButton mark) {
+        var ids = labIds.getOrDefault(lesson.id(), List.of());
+        var pending = ids.stream().filter(id -> !progress.current().exercises().contains(id)).toList();
+        boolean quiz = topics.containsKey(lesson.id());
+        int total = 1 + ids.size() + (quiz ? 1 : 0);
+        int done = (complete ? 1 : 0) + ids.size() - pending.size() + (quiz && path.passed(lesson.id()) ? 1 : 0);
+        String subtitle = "Lesson " + (index + 1) + " of " + course.lessons().size() + "   /   " + done + " of " + total + " tasks";
+        tracker.add(new CourseBanner(course.id(), course.title(), subtitle, appearance), BorderLayout.NORTH);
+        var bar = new JProgressBar(0, total);
+        bar.setName("lesson.checkpoint");
+        bar.getAccessibleContext().setAccessibleName(subtitle);
+        bar.setForeground(CourseBanner.accent(appearance.themes() ? course.id() : ""));
+        bar.setValue(done);
+        bar.setPreferredSize(new Dimension(100, 6));
+        var meter = new JPanel(new BorderLayout());
+        meter.setOpaque(false);
+        meter.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 12));
+        var summary = new JLabel((complete ? "✓" : "○") + " Lesson     "
+                + (ids.size() - pending.size()) + "/" + ids.size() + " activities"
+                + (quiz ? (path.passed(lesson.id()) ? "     ✓ Quiz" : "     ○ Quiz") : ""));
+        meter.add(summary);
+        meter.add(bar, BorderLayout.SOUTH);
+        tracker.add(meter);
+        if (!pending.isEmpty()) {
+            String id = pending.getFirst();
+            tracker.add(button("lesson.continue", "Next: " + activity(id, ids) + "  ›", () -> practice.accept(id)), BorderLayout.EAST);
+        } else if (!complete) {
+            tracker.add(button("lesson.continue", "Go to Mark complete  ›", () -> {
+                mark.scrollRectToVisible(new Rectangle(mark.getSize()));
+                mark.requestFocusInWindow();
+            }), BorderLayout.EAST);
+        } else if (quiz && !path.passed(lesson.id())) {
+            tracker.add(button("lesson.continue", "Take topic quiz  ›", () -> review.accept(lesson.id())), BorderLayout.EAST);
+        }
+        tracker.revalidate();
+        tracker.repaint();
     }
 
     private String revealLabel() {
@@ -306,7 +371,7 @@ public final class CoursesPanel extends JPanel {
         } catch (IllegalStateException | SecurityException | HeadlessException ex) {
             button.setText("Clipboard unavailable");
         }
-        Timer reset = new Timer(1600, event -> button.setText("Copy command"));
+        Timer reset = new Timer(1600, event -> button.setText("Copy example"));
         reset.setRepeats(false);
         reset.start();
     }
@@ -314,8 +379,7 @@ public final class CoursesPanel extends JPanel {
     private JButton quizButton() {
         boolean ready = path.foundationReady(course.id());
         var action = button("course.quiz", ready ? "Foundation quiz" : "Foundation quiz locked", () -> quiz.accept(course.id()));
-        action.setEnabled(ready);
-        if (!ready) action.setToolTipText("Complete all foundation lessons, exercises and topic quizzes first.");
+        Availability.set(action, ready, path.foundationHelp(course.id()));
         return action;
     }
 
@@ -356,7 +420,7 @@ public final class CoursesPanel extends JPanel {
     private JTextArea accent(String value) {
         JTextArea text = body(value);
         text.setFont(text.getFont().deriveFont(Font.BOLD));
-        text.setForeground(new Color(FlatLaf.isLafDark() ? 0x93C5FD : 0x1D4ED8));
+        text.setForeground(CourseBanner.accent(course != null && appearance.themes() ? course.id() : ""));
         return text;
     }
 
@@ -377,8 +441,7 @@ public final class CoursesPanel extends JPanel {
 
     private JButton primary(String id, String label, Runnable action) {
         JButton button = button(id, label, action);
-        button.putClientProperty("FlatLaf.style", "margin: 7,10,7,10; background: #2563EB; foreground: #FFFFFF;"
-                + " focusedBackground: #1D4ED8; hoverBackground: #1D4ED8; pressedBackground: #1E40AF");
+        CourseBanner.primary(button, course != null && appearance.themes() ? course.id() : "");
         return button;
     }
 }

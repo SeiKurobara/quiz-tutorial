@@ -20,12 +20,13 @@ public final class DashboardPanel extends JPanel {
     private final Color muted = new Color(FlatLaf.isLafDark() ? 0xCBD5E1 : 0x475569);
 
     public DashboardPanel(NavigationController controller, int fontSize, LearningSummary summary,
-                          Consumer<String> openLesson, Consumer<String> openCourse) {
+                          Consumer<String> openLesson, Consumer<String> openCourse,
+                          com.devlearn.model.AppSettings.Appearance appearance) {
         super(new BorderLayout());
         this.fontSize = fontSize;
 
         JPanel links = row(new GridLayout(1, 3, 14, 0));
-        links.add(link(controller, Page.PRACTICE, "CLI exercises"));
+        links.add(link(controller, Page.PRACTICE, "Practice labs"));
         links.add(link(controller, Page.QUIZZES, "Skill checks"));
         links.add(link(controller, Page.PROGRESS, "Learning history"));
 
@@ -45,7 +46,8 @@ public final class DashboardPanel extends JPanel {
             card.setBorder(new EmptyBorder(14, 18, 14, 18));
             int done = summary.completed(course);
             int percent = ProgressService.percent(done, course.lessons().size());
-            card.add(label(course.title(), fontSize + 2, true), BorderLayout.NORTH);
+            card.add(new CourseBanner(course.id(), course.title(), course.modules().size() + " modules   ·   "
+                    + course.lessons().size() + " lessons   ·   " + course.minutes() + " min", appearance), BorderLayout.NORTH);
             var detail = new JTextArea();
             ((javax.swing.text.DefaultCaret) detail.getCaret()).setUpdatePolicy(javax.swing.text.DefaultCaret.NEVER_UPDATE);
             detail.setText(course.description());
@@ -57,10 +59,16 @@ public final class DashboardPanel extends JPanel {
             detail.setForeground(muted);
             detail.setRows(2);
             card.add(detail);
-            card.add(label(course.difficulty() + "   ·   " + course.minutes() + " min   ·   " + percent + "% complete",
-                    fontSize, false), BorderLayout.SOUTH);
+            var meter = new JProgressBar(0, 100);
+            meter.setValue(percent);
+            meter.setStringPainted(true);
+            meter.setString(percent + "% complete");
+            meter.getAccessibleContext().setAccessibleName(course.title() + " progress");
+            meter.setForeground(CourseBanner.accent(appearance.themes() ? course.id() : ""));
+            card.add(meter, BorderLayout.SOUTH);
             var start = new JButton(done == 0 ? "Start" : percent == 100 ? "Review" : "Continue");
             start.setName("dashboard.course." + course.id());
+            CourseBanner.primary(start, appearance.themes() ? course.id() : "");
             start.addActionListener(e -> openCourse.accept(course.id()));
             card.add(start, BorderLayout.EAST);
             library.add(card);
@@ -119,7 +127,7 @@ public final class DashboardPanel extends JPanel {
         courses.putClientProperty("FlatLaf.style", "arc: 16; margin: 7,14,7,14; background: #2563EB; "
                 + "foreground: #FFFFFF; focusedBackground: #1D4ED8; hoverBackground: #1D4ED8; pressedBackground: #1E40AF");
         courses.addActionListener(e -> openLesson.accept(next.map(l -> l.id()).orElse("")));
-        courses.setEnabled(total > 0);
+        Availability.set(courses, total > 0, "No lessons are installed. Restore the application JAR.");
         JPanel action = row(new FlowLayout(FlowLayout.LEFT, 0, 0));
         action.setBorder(new EmptyBorder(6, 0, 0, 0));
         action.add(courses);

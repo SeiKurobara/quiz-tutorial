@@ -40,14 +40,18 @@ public final class QuizzesPanel extends JPanel {
     private String topicId;
     private Assessment assessment;
     private java.util.function.Predicate<String> cleared = id -> false;
+    private java.util.function.Function<String, String> foundationHelp = id -> "Complete the foundation checkpoints first.";
+    private com.devlearn.model.AppSettings.Appearance appearance = com.devlearn.model.AppSettings.Appearance.defaults();
 
     void connect(java.util.function.Predicate<String> unlocked, java.util.function.Predicate<String> foundationReady,
                  java.util.function.Predicate<String> cleared,
+                 java.util.function.Function<String, String> foundationHelp,
                  java.util.function.Consumer<String> celebrate,
                  java.util.function.Consumer<String> back) {
         this.unlocked = unlocked;
         this.foundationReady = foundationReady;
         this.cleared = cleared;
+        this.foundationHelp = foundationHelp;
         this.celebrate = celebrate;
         this.back = back;
         refreshChoices();
@@ -65,12 +69,15 @@ public final class QuizzesPanel extends JPanel {
                         Map<String, Quiz> reviews) {
         super(new BorderLayout(0, 12));
         this.reviews = reviews;
+        setOpaque(false);
         this.service = service;
         this.progress = progress;
         this.changed = changed;
         this.fontSize = fontSize;
         reset();
     }
+
+    String subject() { return quiz == null ? null : quiz.courseId(); }
 
     public void reset() {
         saveCurrent = () -> {};
@@ -87,7 +94,8 @@ public final class QuizzesPanel extends JPanel {
             card.add(new JLabel(ready ? entry.questions().size() + " questions" : "Finish foundations first",
                     SwingConstants.CENTER));
             var start = button("start." + entry.courseId(), ready ? "Start quiz" : "Locked", () -> openQuiz(entry.courseId()));
-            start.setEnabled(ready);
+            Availability.set(start, ready, foundationHelp.apply(entry.courseId()));
+            start.getAccessibleContext().setAccessibleName(entry.title() + " foundation quiz");
             card.add(start, BorderLayout.EAST);
             choices.add(card);
         }
@@ -170,7 +178,7 @@ public final class QuizzesPanel extends JPanel {
         card.add(text("prompt", question.prompt(), true));
         JPanel actions = row(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         JButton previous = button("previous", "Previous");
-        previous.setEnabled(index > 0);
+        Availability.set(previous, index > 0, "This is the first question.");
         actions.add(previous);
         JButton next = button(last && !reviewing ? "submit" : "next",
                 last && !reviewing ? "Submit" : "Next");
@@ -275,7 +283,8 @@ public final class QuizzesPanel extends JPanel {
         showResults();
     }
 
-    public void updateAppearance(int size) {
+    public void updateAppearance(int size, com.devlearn.model.AppSettings.Appearance options) {
+        appearance = options;
         fontSize = size;
         if (quiz == null) reset();
         else if (summary) showResults();
@@ -329,8 +338,13 @@ public final class QuizzesPanel extends JPanel {
     }
 
     private void display(JComponent header, JPanel content, JPanel actions, JComponent focus) {
+        if (getRootPane() != null) getRootPane().repaint();
         removeAll();
         var canvas = new ReadingPage();
+        if (quiz != null) {
+            canvas.add(new CourseBanner(quiz.courseId(), service.quiz(quiz.courseId()).title(),
+                    assessment != null ? "Assessment" : topicId == null ? "Foundation quiz" : "Topic quiz", appearance));
+        }
         canvas.add(header);
         canvas.add(content);
         if (actions != null) add(actions, BorderLayout.SOUTH);

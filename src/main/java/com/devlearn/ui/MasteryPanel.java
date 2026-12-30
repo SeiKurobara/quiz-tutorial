@@ -140,7 +140,7 @@ public final class MasteryPanel extends JPanel {
             answer.setVisible(deck.revealed());
             reveal.setVisible(!finished && !deck.revealed());
             grade.setVisible(deck.revealed());
-            restart.setEnabled(deck.total() > 0);
+            Availability.set(restart, deck.total() > 0, "Unlock a lesson with flashcards to start a review.");
             panel.revalidate();
             panel.repaint();
         };

@@ -1,4 +1,4 @@
-# DevLearn 1.0.0-rc.5 acceptance walkthrough
+# DevLearn 1.0.0-rc.6 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
@@ -14,6 +14,10 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| Browse each course in light and dark mode, then open its first lesson and practice. | Green terminal, orange branches, blue containers and purple network artwork follow the selected course. |
+| Hover over a locked lesson, click its disabled row, then try F1 or the header question mark. | Help identifies the first prerequisite. No action changes progress. Escape dismisses help. |
+| Follow the tracker into an exercise, solve it and return. | Task counts advance; the shortcut moves to the next unfinished activity. |
+| Adjust intensity and enable animated backgrounds. Enable Reduce motion, then High contrast and restart. | Motion stops, artwork disappears, saved settings persist and disabled options explain the conflict. |
 | Start Large language models, choose Visual learning lab and open it in Practice. | With no Ollama service, all six offline stages work. Play stops at the prediction. |
 | With default `my pet`, choose `tea`, then `cat` and Predict & draw. | The first guess gives a hint; the second earns completion. Append returns to tokenization. |
 | Reset, apply `write java`, rotate embeddings, inspect the mask, then set temperature to zero. | Future cells are masked; `code` receives all the probability mass. |

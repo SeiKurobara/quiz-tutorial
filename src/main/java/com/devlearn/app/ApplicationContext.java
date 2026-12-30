@@ -51,7 +51,7 @@ public record ApplicationContext(SettingsService settings, ProgressService progr
     }
 
     public MainFrame createMainFrame() {
-        ThemeConfig.apply(settings.initial().dark(), settings.initial().fontSize());
+        ThemeConfig.apply(settings.initial().dark(), settings.initial().fontSize(), settings.initial().appearance().contrast());
         return new MainFrame(new NavigationController(), this);
     }
 }

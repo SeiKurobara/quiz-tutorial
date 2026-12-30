@@ -177,12 +177,12 @@ final class DecoderLab extends JPanel {
         title.setText("Toy decoder   ·   " + (stage + 1) + " / 6   ·   " + STAGES[stage]);
         help.setText(math.isSelected() ? MATH[stage] : HELP[stage]);
         help.setCaretPosition(0);
-        previous.setEnabled(stage > 0);
-        play.setEnabled(stage < 4);
-        rotate.setEnabled(stage == 1);
+        Availability.set(previous, stage > 0, "This is the first stage. Use Step to move forward.");
+        Availability.set(play, stage < 4, stage == 4 ? "Predict a word before drawing." : "Append the word or reset to play again.");
+        Availability.set(rotate, stage == 1, "Rotation is available in stage 2, Embeddings.");
         guess.setVisible(stage == 4);
         next.setText(stage == 4 ? "Predict & draw" : stage == 5 ? "Append" : "Step");
-        next.setEnabled(stage != 5 || model.tokens().size() < 8);
+        Availability.set(next, stage != 5 || model.tokens().size() < 8, "The eight-word window is full. Apply a shorter prompt.");
         if (stage == 5 && model.tokens().size() == 8) help.append(" Window full. Shorten the prompt.");
         chart.getAccessibleContext().setAccessibleName(title.getText() + " " + model.tokens()
                 + (stage >= 4 ? " " + TinyDecoder.WORDS + " " + Arrays.toString(probabilities()) : ""));

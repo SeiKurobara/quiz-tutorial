@@ -32,7 +32,7 @@ final class ExperimentPanel extends JPanel {
                 + "The reply is generated text, not a verified lesson answer. Output is capped at 128 tokens.");
         add(new JScrollPane(output));
         add(run, BorderLayout.SOUTH);
-        run.setEnabled(false);
+        Availability.set(run, false, "Choose Find local models, then select an installed model.");
         discover.addActionListener(e -> {
             models.removeAllItems();
             submit(client::installed, names -> {
@@ -54,9 +54,8 @@ final class ExperimentPanel extends JPanel {
     }
 
     private <T> void submit(Callable<T> task, Consumer<T> show) {
-        discover.setEnabled(false);
-        models.setEnabled(false);
-        run.setEnabled(false);
+        for (var control : new JComponent[]{discover, models, run})
+            Availability.set(control, false, "Wait for the current Ollama request to finish.");
         output.setText("Waiting for Ollama… You can continue using the offline decoder.");
         new SwingWorker<T, Void>() {
             @Override protected T doInBackground() throws Exception { return task.call(); }
@@ -68,9 +67,9 @@ final class ExperimentPanel extends JPanel {
                 } catch (java.util.concurrent.ExecutionException ex) {
                     output.setText("Could not complete the local request. Check that Ollama is running and the model fits in memory.");
                 } finally {
-                    discover.setEnabled(true);
-                    models.setEnabled(true);
-                    run.setEnabled(models.getItemCount() > 0);
+                    Availability.set(discover, true, "");
+                    Availability.set(models, true, "");
+                    Availability.set(run, models.getItemCount() > 0, "Choose Find local models, then select an installed model.");
                 }
             }
         }.execute();

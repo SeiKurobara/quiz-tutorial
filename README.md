@@ -29,6 +29,19 @@ and `ls -A`: which one hides the current and parent directory entries?
 - Resume suggestions, XP, badges, review recommendations and flashcards.
 - Keyboard navigation, light and dark themes and adjustable text.
 
+### Course artwork and button help
+
+Linux, Git, Docker and Large language models have individual palettes and
+offline vector backgrounds. Adjust course themes, background designs,
+intensity, animation, high contrast and reduced motion in **Settings**.
+Artwork is static by default. Reduced motion suppresses decorative motion
+and reward animations. High contrast hides decorative backgrounds.
+
+Hover over or click a disabled action for its reason. Press **F1** or choose
+**?** in the header to review unavailable actions on the current page.
+The lesson tracker shows remaining work and links to the next unfinished
+activity or topic quiz. These shortcuts follow the normal unlock rules.
+
 ## Visual learning lab
 
 Open **Courses → Large language models → Start course → Visual learning lab**.

@@ -29,12 +29,18 @@ public final class PracticePanel extends JPanel {
     private boolean updating;
     private final JButton launch = new JButton("Open visual lab");
     private final JPanel bottom = new JPanel(new BorderLayout(8, 0));
+    private final JPanel heading = new JPanel(new BorderLayout(0, 8));
+    private com.devlearn.model.AppSettings.Appearance appearance = com.devlearn.model.AppSettings.Appearance.defaults();
+    private final java.util.Map<String, com.devlearn.model.Course> owners = new java.util.HashMap<>();
 
     public PracticePanel(PracticeService service, ProgressService progress, Runnable changed, int fontSize) {
         super(new BorderLayout(0, 10));
         this.service = service;
         this.progress = progress;
         this.changed = changed;
+        setOpaque(false);
+        heading.setOpaque(false);
+        bottom.setOpaque(false);
         selector = new JComboBox<>(service.exercises().toArray(Exercise[]::new));
         selector.setName("practice.exercise");
         selector.getAccessibleContext().setAccessibleName("Exercise");
@@ -84,6 +90,7 @@ public final class PracticePanel extends JPanel {
         content.add(top, BorderLayout.NORTH);
         content.add(new JScrollPane(output));
         var footer = new JPanel(new BorderLayout());
+        for (var panel : new JPanel[]{footer, actions, content, top}) panel.setOpaque(false);
         footer.add(bottom);
         footer.add(launch, BorderLayout.SOUTH);
         content.add(footer, BorderLayout.SOUTH);
@@ -94,6 +101,7 @@ public final class PracticePanel extends JPanel {
     void connect(Consumer<String> back, Consumer<String> celebrate) {
         this.celebrate = celebrate;
         var navigation = new JPanel(new BorderLayout());
+        navigation.setOpaque(false);
         var returnButton = new JButton("‹  Back to Courses");
         returnButton.setName("practice.back");
         returnButton.addActionListener(e -> back.accept(selected() == null ? "" : selected().lessonId()));
@@ -101,7 +109,8 @@ public final class PracticePanel extends JPanel {
         next.addActionListener(e -> nextExercise().ifPresent(selector::setSelectedItem));
         navigation.add(returnButton, BorderLayout.WEST);
         navigation.add(next, BorderLayout.EAST);
-        add(navigation, BorderLayout.NORTH);
+        heading.add(navigation, BorderLayout.SOUTH);
+        add(heading, BorderLayout.NORTH);
     }
 
     void updatePath(LearningPath path) {
@@ -111,10 +120,10 @@ public final class PracticePanel extends JPanel {
         selector.setModel(new DefaultComboBoxModel<>(available.toArray(Exercise[]::new)));
         if (available.contains(previous)) selector.setSelectedItem(previous);
         updating = false;
+        Availability.set(input, selected() != null, "No exercises are available. Check the course installation.");
         if (selected() == null) {
-            input.setEnabled(false);
             goal.setText("No exercises available. Check the course installation.");
-            next.setEnabled(false);
+            Availability.set(next, false, "No exercises are available. Check the course installation.");
         } else if (selected() != previous) reset();
         else updateNext();
     }
@@ -125,7 +134,9 @@ public final class PracticePanel extends JPanel {
     }
 
     private void updateNext() {
-        next.setVisible(progress.current().exercises().contains(selected().id()) && nextExercise().isPresent());
+        boolean solved = progress.current().exercises().contains(selected().id());
+        Availability.set(next, solved && nextExercise().isPresent(), solved
+                ? "All exercises for this lesson are complete. Return to Courses." : "Solve this exercise first.");
     }
 
     private JButton button(String label, Runnable action) {
@@ -142,7 +153,32 @@ public final class PracticePanel extends JPanel {
         return (Exercise) selector.getSelectedItem();
     }
 
-    public void updateAppearance(int size) {
+    void setCourses(java.util.List<com.devlearn.model.Course> courses) {
+        for (var course : courses) course.lessons().forEach(l -> owners.put(l.id(), course));
+    }
+
+    String subject() {
+        var course = selected() == null ? null : owners.get(selected().lessonId());
+        return course == null ? null : course.id();
+    }
+
+    private void updateBanner() {
+        var course = selected() == null ? null : owners.get(selected().lessonId());
+        var previous = ((BorderLayout) heading.getLayout()).getLayoutComponent(BorderLayout.NORTH);
+        if (previous != null) heading.remove(previous);
+        if (course != null) {
+            heading.add(new CourseBanner(course.id(), course.title(), "Practice   /   " + course.lessons().stream()
+                    .filter(l -> l.id().equals(selected().lessonId())).findFirst().orElseThrow().title(), appearance), BorderLayout.NORTH);
+            status.setForeground(CourseBanner.accent(appearance.themes() ? course.id() : ""));
+        }
+        heading.revalidate();
+        heading.repaint();
+        if (getRootPane() != null) getRootPane().repaint();
+    }
+
+    public void updateAppearance(int size, com.devlearn.model.AppSettings.Appearance options) {
+        appearance = options;
+        updateBanner();
         input.setFont(input.getFont().deriveFont((float) size));
         output.setFont(output.getFont().deriveFont((float) size));
         goal.setFont(goal.getFont().deriveFont(size + 2f));
@@ -156,6 +192,7 @@ public final class PracticePanel extends JPanel {
 
     public void reset() {
         if (selected() == null) return;
+        updateBanner();
         boolean visual = selected().engine().equals("decoder");
         bottom.setVisible(!visual);
         launch.setVisible(visual);
@@ -187,6 +224,7 @@ public final class PracticePanel extends JPanel {
     private void openVisual() {
         var dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Visual learning lab", Dialog.ModalityType.APPLICATION_MODAL);
         dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        Availability.install(dialog.getRootPane());
         var lab = new DecoderLab(answer -> {
             submit(answer);
             dialog.setTitle("Prediction correct! · Experiment or close to return to practice");

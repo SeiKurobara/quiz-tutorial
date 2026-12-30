@@ -66,7 +66,7 @@ final class GamesPanel extends JPanel {
                 page.add(clue);
                 var next = new JButton("Next");
                 next.setName("game.next");
-                next.setEnabled(false);
+                Availability.set(next, false, "Choose an answer before moving to the next round.");
                 var feedback = new JLabel("Choose the command or concept that fits.");
                 feedback.setName("game.feedback");
                 for (String name : round.choices()) {
@@ -80,8 +80,9 @@ final class GamesPanel extends JPanel {
                             celebrate.accept("Correct match!");
                         }
                         feedback.setText(correct ? "Correct! +1" : "Answer: " + round.answer());
-                        for (Component c : page.getComponents()) if (c instanceof JButton) c.setEnabled(false);
-                        next.setEnabled(true);
+                        for (Component c : page.getComponents()) if (c instanceof JButton b && b != next)
+                            Availability.set(b, false, "You already answered this round. Choose Next to continue.");
+                        Availability.set(next, true, "");
                         next.requestFocusInWindow();
                     });
                     page.add(pick);
