@@ -133,9 +133,10 @@ class MainFrameIT {
             var failure = new java.util.concurrent.atomic.AtomicReference<Throwable>();
             var timer = new javax.swing.Timer(100, event -> {
                 for (var window : frame.getOwnedWindows()) {
-                    if (!(window instanceof javax.swing.JDialog dialog) || !dialog.isShowing()
-                            || !(dialog.getContentPane() instanceof DecoderLab lab)) continue;
+                    if (!(window instanceof javax.swing.JDialog dialog) || !dialog.isShowing()) continue;
                     try {
+                        var tabs = (javax.swing.JTabbedPane) dialog.getContentPane();
+                        var lab = (DecoderLab) tabs.getComponentAt(0);
                         dialog.setSize(860, 600);
                         var next = (AbstractButton) find(lab, "decoder.next");
                         for (int i = 0; i < 4; i++) next.doClick(0);

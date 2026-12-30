@@ -191,7 +191,10 @@ public final class PracticePanel extends JPanel {
             submit(answer);
             dialog.setTitle("Prediction correct! · Experiment or close to return to practice");
         });
-        dialog.setContentPane(lab);
+        var tabs = new JTabbedPane();
+        tabs.addTab("Offline decoder", lab);
+        tabs.addTab("Ollama experiment", new ExperimentPanel());
+        dialog.setContentPane(tabs);
         dialog.setMinimumSize(new Dimension(800, 560));
         dialog.pack();
         dialog.setLocationRelativeTo(this);

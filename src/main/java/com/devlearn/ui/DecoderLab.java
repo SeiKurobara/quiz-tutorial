@@ -52,6 +52,7 @@ final class DecoderLab extends JPanel {
     DecoderLab(Consumer<String> finish) {
         super(new BorderLayout(8, 8));
         this.finish = finish;
+        addHierarchyListener(e -> { if (!isShowing()) pause(); });
         setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
         var header = new JPanel(new BorderLayout(8, 8));
         title.setFont(title.getFont().deriveFont(Font.BOLD, 18f));
