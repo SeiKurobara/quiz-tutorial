@@ -29,6 +29,9 @@ final class GitLab {
 
     private final class Workspace extends JPanel {
         private final GitGraph graph = new GitGraph();
+        private final GitGraph server = new GitGraph();
+        private final JLabel distance = new JLabel();
+        private final JPanel resolution = new JPanel();
         private final JTextArea terminal = text("terminal"), detail = text("detail"), files = text("files");
         private final JTextArea goal = text("goal"), reflog = text("reflog");
         private final JTextField input = new JTextField();
@@ -128,6 +131,19 @@ final class GitLab {
             inspector.addTab("Files",new JScrollPane(files));
             inspector.addTab("Commands",new JScrollPane(commands));
             inspector.addTab("Reflog",new JScrollPane(reflog));
+            server.setName("git.server");
+            server.getAccessibleContext().setAccessibleName("Simulated server history");
+            var remote = new JPanel(new BorderLayout());
+            remote.add(distance,BorderLayout.NORTH);
+            remote.add(new JScrollPane(server));
+            var sync = new JPanel(new GridLayout(1,3,4,0));
+            sync.add(action("Fetch",() -> run("git fetch origin")));
+            sync.add(action("Pull",() -> run("git pull")));
+            sync.add(action("Push",() -> run("git push")));
+            remote.add(sync,BorderLayout.SOUTH);
+            inspector.addTab("Server",remote);
+            resolution.setLayout(new BoxLayout(resolution,BoxLayout.Y_AXIS));
+            inspector.addTab("Resolve",new JScrollPane(resolution));
             var panes = new JSplitPane(JSplitPane.VERTICAL_SPLIT,new JScrollPane(graph),inspector);
             panes.setResizeWeight(.56);
             panes.setDividerLocation(230);
@@ -154,7 +170,8 @@ final class GitLab {
             append(session().state().status());
             append(current == Mode.SANDBOX ? "Try: git merge docs\nOr: edit README.md \"My project\"" : "Use Hint for a worked example.");
             refresh();
-            inspector.setSelectedIndex(switch (current) {
+            inspector.setSelectedIndex(session().state().pending()!=null ? 5 : switch (current) {
+                case FETCH, PULL, SYNC -> 4;
                 case SNAPSHOT, RESTORE, UNDO_COMMIT -> 1;
                 case RECOVER -> 3;
                 default -> 0;
@@ -164,6 +181,7 @@ final class GitLab {
 
         private void scale(int delta) {
             graph.scale(delta);
+            server.scale(delta);
             Availability.set(smaller,graph.getFont().getSize()>12,"Minimum graph size.");
             Availability.set(larger,graph.getFont().getSize()<24,"Maximum graph size.");
         }
@@ -175,7 +193,9 @@ final class GitLab {
             append("$ " + command + "\n" + response);
             if (previous != session().state()) {
                 refresh();
-                inspector.setSelectedIndex(previous.head().equals(session().state().head())
+                inspector.setSelectedIndex(session().state().pending()!=null ? 5
+                        : !previous.remote().equals(session().state().remote()) ? 4
+                        : previous.head().equals(session().state().head())
                         || command.strip().startsWith("git reset") ? 1 : 0);
             }
             if (command.equals(input.getText())) input.setText("");
@@ -228,6 +248,64 @@ final class GitLab {
             list.ensureIndexIsVisible(i+delta);
         }
 
+        private void showConflicts(GitSandbox.State state) {
+            resolution.removeAll();
+            var pending = state.pending();
+            if (pending == null) {
+                resolution.add(new JLabel("No merge in progress. Try the Resolve challenge."));
+            } else {
+                var controls = new JPanel(new GridLayout(1,2,4,0));
+                var finish = action("Continue",() -> run("git merge --continue"));
+                Availability.set(finish,pending.unresolved().isEmpty(),"Resolve and stage each file first.");
+                controls.add(finish);
+                controls.add(action("Abort",() -> run("git merge --abort")));
+                resolution.add(controls);
+                if (pending.unresolved().isEmpty()) resolution.add(new JLabel("All conflicts staged. Continue to commit."));
+                for (String path : new java.util.TreeSet<>(pending.unresolved())) {
+                    var conflict = pending.conflicts().get(path);
+                    var panel = new JPanel(new BorderLayout(4,4));
+                    panel.setBorder(BorderFactory.createTitledBorder(path));
+                    var values = text("versions."+path);
+                    values.setRows(3);
+                    values.setText("Base: " + java.util.Objects.toString(conflict.base(),"(absent)")
+                            + "\nCurrent: " + java.util.Objects.toString(conflict.ours(),"(deleted)")
+                            + "\nIncoming: " + java.util.Objects.toString(conflict.theirs(),"(deleted)"));
+                    values.setCaretPosition(0);
+                    panel.add(new JScrollPane(values),BorderLayout.NORTH);
+                    var custom = new JTextField();
+                    custom.setName("git.custom."+path);
+                    custom.getAccessibleContext().setAccessibleName("Resolution for "+path);
+                    custom.putClientProperty("JTextField.placeholderText","Enter custom text, then Apply");
+                    String work = state.work().get(path);
+                    boolean edited = !conflict.markers().equals(work);
+                    if (edited) custom.setText(work);
+                    var edit = new JPanel(new BorderLayout());
+                    edit.add(custom);
+                    var apply = action("Apply",() -> run("edit " + path + " \"" + custom.getText() + "\""));
+                    edit.add(apply,BorderLayout.EAST);
+                    custom.addActionListener(e -> apply.doClick());
+                    panel.add(edit);
+                    var actions = new JPanel(new GridLayout(1,3,4,0));
+                    actions.add(action("Current",() -> run("git checkout --ours "+path)));
+                    actions.add(action("Incoming",() -> run("git checkout --theirs "+path)));
+                    var stage = action("Stage",() -> run("git add "+path));
+                    Availability.set(stage,edited,"Choose a side or apply custom text first.");
+                    custom.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+                        public void insertUpdate(javax.swing.event.DocumentEvent e) { changedUpdate(e); }
+                        public void removeUpdate(javax.swing.event.DocumentEvent e) { changedUpdate(e); }
+                        public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                            Availability.set(stage,false,"Apply your edit before staging.");
+                        }
+                    });
+                    actions.add(stage);
+                    panel.add(actions,BorderLayout.SOUTH);
+                    resolution.add(panel);
+                }
+            }
+            resolution.revalidate();
+            resolution.repaint();
+        }
+
         private void refresh() {
             var repo = session();
             var state = repo.state();
@@ -238,6 +316,10 @@ final class GitLab {
                     + "\nInspect: git show HEAD@{1}\nKeep: git branch saved HEAD@{1}");
             reflog.setCaretPosition(0);
             graph.display(state);
+            server.display(state,true);
+            distance.setText(state.remote().distance(state) + " (last fetch or push)");
+            distance.setToolTipText(distance.getText());
+            showConflicts(state);
             scale(0);
             var text = new StringBuilder(state.status());
             var paths = new java.util.TreeSet<>(state.head().files().keySet());

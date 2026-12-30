@@ -14,6 +14,7 @@ final class GitGraph extends JList<Commit> {
     private int[] lanes = {};
     private int columns, spacing;
     private State state;
+    private boolean server;
     private java.util.Set<Integer> reachable = java.util.Set.of();
 
     GitGraph() {
@@ -27,7 +28,9 @@ final class GitGraph extends JList<Commit> {
             var title = new JLabel(commit.label() + "   " + commit.message());
             title.setFont(getFont().deriveFont(Font.BOLD));
             title.setForeground(color);
-            String refs = String.join("   ·   ", state.refs(commit.id()));
+            String refs = server ? String.join("   ·   ",state.remote().server().keySet().stream()
+                    .filter(b -> state.remote().server().get(b)==commit.id()).sorted().toList())
+                    : String.join("   ·   ", state.refs(commit.id()));
             String parent = switch (commit.parents().size()) {
                 case 0 -> "Root commit";
                 case 1 -> "Parent: C" + commit.parents().getFirst();
@@ -46,9 +49,15 @@ final class GitGraph extends JList<Commit> {
     }
 
     void display(State snapshot) {
+        display(snapshot,false);
+    }
+
+    void display(State snapshot, boolean server) {
+        this.server = server;
         state = snapshot;
-        reachable = state.reachable();
-        var commits = state.commits().reversed();
+        reachable = server ? state.remote().published(state) : state.reachable();
+        var commits = state.commits().reversed().stream().filter(c -> server ? reachable.contains(c.id())
+                : !state.remote().unfetched().contains(c.id())).toList();
         var pending = new ArrayList<Integer>();
         edges.clear();
         lanes = new int[commits.size()];
@@ -68,7 +77,7 @@ final class GitGraph extends JList<Commit> {
         columns = pending.size();
         setListData(commits.toArray(Commit[]::new));
         scale(0);
-        setSelectedIndex(commits.size()-1-state.head().id());
+        setSelectedValue(server ? commits.getFirst() : state.head(),false);
         ensureIndexIsVisible(getSelectedIndex());
     }
 
@@ -123,7 +132,7 @@ final class GitGraph extends JList<Commit> {
                 int x = (lanes[row]+1)*spacing, y = row*h+h/2;
                 g.setColor(ink(lanes[row],row));
                 g.fillOval(x-6,y-6,12,12);
-                if (state.head().id() == lanes.length-1-row) g.drawOval(x-10,y-10,20,20);
+                if (!server && state.head().equals(getModel().getElementAt(row))) g.drawOval(x-10,y-10,20,20);
             }
         } finally { g.dispose(); }
     }

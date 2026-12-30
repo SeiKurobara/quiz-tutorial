@@ -276,6 +276,42 @@ class MainFrameIT {
         });
     }
 
+    @Test void gitLabResolvesConflictsAndSeparatesServerFromTracking() throws Exception {
+        onEdt(() -> {
+            click("nav.COURSES");
+            click("course.git");
+            var saved = context.progress().current();
+            gitDialog("course.gitLab", dialog -> {
+                var modes = (JComboBox<?>)find(dialog,"git.mode");
+                modes.setSelectedItem(com.devlearn.practice.GitSandbox.Mode.CONFLICT);
+                var input = (JTextField)find(dialog,"git.input");
+                input.setText("git merge docs");
+                input.postActionEvent();
+                assertThat(((AbstractButton)find(dialog,"git.continue")).isEnabled()).isFalse();
+                ((AbstractButton)find(dialog,"git.incoming")).doClick(0);
+                var custom = (JTextField)find(dialog,"git.custom.README.md");
+                assertThat(custom.getText()).isEqualTo("Project setup guide");
+                custom.setText("Welcome guide");
+                ((AbstractButton)find(dialog,"git.apply")).doClick(0);
+                ((AbstractButton)find(dialog,"git.stage")).doClick(0);
+                ((AbstractButton)find(dialog,"git.continue")).doClick(0);
+                assertThat(((javax.swing.JLabel)find(dialog,"git.result")).getText()).contains("complete");
+                modes.setSelectedItem(com.devlearn.practice.GitSandbox.Mode.SYNC);
+                var graph = (javax.swing.JList<?>)find(dialog,"git.graph");
+                var server = (javax.swing.JList<?>)find(dialog,"git.server");
+                assertThat(graph.getModel().getSize()).isEqualTo(4);
+                assertThat(server.getModel().getSize()).isEqualTo(3);
+                ((AbstractButton)find(dialog,"git.fetch")).doClick(0);
+                assertThat(graph.getModel().getSize()).isEqualTo(5);
+                ((AbstractButton)find(dialog,"git.pull")).doClick(0);
+                ((AbstractButton)find(dialog,"git.push")).doClick(0);
+                assertThat(server.getModel().getSize()).isEqualTo(5);
+                assertThat(((javax.swing.JLabel)find(dialog,"git.result")).getText()).contains("complete");
+            });
+            assertThat(context.progress().current()).isEqualTo(saved);
+        });
+    }
+
     @Test void gitComparisonsAndRecoveryWorkWithoutGradedProgress() throws Exception {
         onEdt(() -> {
             click("nav.COURSES");

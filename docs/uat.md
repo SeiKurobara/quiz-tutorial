@@ -1,4 +1,4 @@
-# DevLearn 1.0.0-rc.11.2 acceptance walkthrough
+# DevLearn 1.0.0-rc.11.3 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
@@ -14,6 +14,11 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| In Resolve, run `git merge docs`, pick Incoming and Abort. | The original working files return and main stays at C3. |
+| Merge docs again, type `Welcome guide`, Apply, Stage and Continue. | Continue requires staging. The merge joins C3 and C1 and completes the goal. |
+| In Fetch, compare Server with the local graph. Fetch, then Undo. | C3 appears locally only after fetching. Main stays at C2. Undo restores stale tracking. |
+| In Pull, run `git pull --ff-only origin main`. | Main advances to C3 without a merge commit. |
+| In Reconcile, Push, Fetch, Pull and Push. | The first push is rejected. Fetch shows one ahead and one behind. Pull merges both changes. The final push updates the server and completes the challenge. |
 | In Git Visual Lab, open Compare and step through all four examples. | The three reset modes differ in the index and working tree. Closing Compare returns to the original simulation. |
 | In Recover, run `git show HEAD@{1}` and `git reset --hard HEAD@{1}`. | C2 is restored to main. Undo restores the lost-tip state and the earlier reflog. |
 | In Rescue, run `git branch rescue` and `git switch main`. | The draft stays reachable through rescue and the goal is complete. |

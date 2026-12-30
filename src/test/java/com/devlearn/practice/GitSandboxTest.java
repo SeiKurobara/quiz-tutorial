@@ -5,6 +5,94 @@ import static com.devlearn.practice.GitSandbox.Mode.*;
 import static org.assertj.core.api.Assertions.*;
 
 class GitSandboxTest {
+    @Test void fetchChangesOnlyTrackingAndPushChecksTheActualServer() {
+        var lab = new GitSandbox(FETCH);
+        var start = lab.state();
+        assertThat(lab.run("git show C3")).startsWith("Error:");
+        assertThat(lab.run("git branch -r")).contains("origin/main → C2");
+        assertThat(lab.run("git push")).contains("rejected");
+        assertThat(lab.state()).isSameAs(start);
+        lab.run("edit draft.txt Draft");
+        assertThat(lab.run("git fetch")).contains("ahead 0 · behind 1");
+        assertThat(lab.state().work()).containsEntry("draft.txt","Draft").doesNotContainKey("team.txt");
+        assertThat(lab.state().head()).isEqualTo(start.head());
+        assertThat(lab.run("git show origin/main")).contains("Team update");
+        lab.run("undo");
+        assertThat(lab.run("git show C3")).startsWith("Error:");
+        lab.run("redo");
+        assertThat(lab.state().refs(3)).containsExactly("origin/main");
+    }
+
+    @Test void divergedBranchesCanMergeOrRebaseBeforePublishing() {
+        for (String integrate : new String[]{"git merge origin/main","git rebase origin/main"}) {
+            var lab = new GitSandbox(SYNC);
+            assertThat(lab.run("git pull --ff-only")).contains("refused");
+            assertThat(lab.state().status()).contains("ahead 1 · behind 1");
+            assertThat(lab.run("git push origin main")).contains("rejected");
+            lab.run(integrate);
+            assertThat(lab.solved()).isFalse();
+            lab.run("git push");
+            assertThat(lab.solved()).isTrue();
+            assertThat(lab.state().status()).contains("ahead 0 · behind 0");
+            lab.run("undo");
+            assertThat(lab.state().remote().server()).containsEntry("main",3);
+        }
+    }
+
+    @Test void publishingAnotherBranchDoesNotFetchUnseenPeerUpdates() {
+        var lab = new GitSandbox(SANDBOX);
+        lab.run("peer team.txt \"First update\"");
+        lab.run("peer team.txt \"Second update\"");
+        lab.run("git push origin docs");
+        assertThat(lab.state().remote().tracking()).containsEntry("docs",1).containsEntry("main",2);
+        assertThat(lab.state().remote().unfetched()).containsExactlyInAnyOrder(3,4);
+        lab.run("git pull");
+        assertThat(lab.state().work()).containsEntry("team.txt","Second update");
+        for (var bad : new String[]{"git push --force","git fetch https://example.org","git pull origin absent",
+                "git branch origin/new","git push origin missing","peer ../test hi","git merge origin/unknown"})
+            assertThat(lab.run(bad)).as(bad).startsWith("Error:");
+    }
+
+    @Test void conflictsBlockUnsafeActionsAndRequireExplicitStaging() {
+        var lab = new GitSandbox(CONFLICT);
+        lab.run("git merge docs");
+        var pending = lab.state();
+        assertThat(pending.work().get("README.md")).contains("<<<<<<< HEAD","Welcome","Project setup guide");
+        for (var bad : new String[]{"git add .","git merge --continue","git commit -m early","git switch docs",
+                "git merge docs","git push","git reset --hard","git checkout --ours missing","edit extra.txt Test"}) {
+            assertThat(lab.run(bad)).as(bad).startsWith("Error:");
+            assertThat(lab.state()).isSameAs(pending);
+        }
+        lab.run("git checkout --ours README.md");
+        assertThat(lab.state().work()).containsEntry("README.md","Welcome");
+        lab.run("git checkout --theirs README.md");
+        lab.run("git add .");
+        lab.run("git commit -m resolved");
+        assertThat(lab.state().head().parents()).containsExactly(3,1);
+        assertThat(lab.state().work()).containsEntry("README.md","Project setup guide");
+        assertThat(lab.solved()).isFalse();
+        lab.run("undo");
+        assertThat(lab.state().pending().unresolved()).isEmpty();
+        lab.run("git merge --abort");
+        assertThat(lab.state()).isEqualTo(new GitSandbox(CONFLICT).state());
+    }
+
+    @Test void pullKeepsCleanChangesStagedWhileResolvingMultipleFiles() {
+        var lab = new GitSandbox(SANDBOX);
+        for (String command : new String[]{"edit app.txt local","edit README.md local","git add .","git commit -m Local",
+                "peer app.txt other","peer README.md other","peer team.txt Team","git pull"}) lab.run(command);
+        assertThat(lab.state().pending().unresolved()).containsExactlyInAnyOrder("app.txt","README.md");
+        assertThat(lab.state().index()).containsEntry("team.txt","Team");
+        lab.run("git checkout --ours app.txt");
+        lab.run("git add app.txt");
+        assertThat(lab.run("git merge --continue")).startsWith("Error:");
+        lab.run("git checkout --theirs README.md");
+        lab.run("git add README.md");
+        lab.run("git merge --continue");
+        assertThat(lab.state().head().parents()).containsExactly(3,6);
+        assertThat(lab.state().work()).containsEntry("app.txt","local").containsEntry("README.md","other").containsEntry("team.txt","Team");
+    }
+
     @Test void interactiveRebaseCanCancelReorderAndDropIndependentChanges() {
         var lab = new GitSandbox(REBASE);
         lab.run("git switch docs");
@@ -225,13 +313,15 @@ class GitSandboxTest {
         lab.run("git add .");
         lab.run("git commit -m change");
         var before = lab.state();
-        for (String cmd : new String[]{"git merge docs","git branch topic","git branch -bad","git show C98",
+        for (String cmd : new String[]{"git merge missing","git branch topic","git branch -bad","git show C98",
                 "git switch missing","git add absent","git commit -m empty","git commit -m \"\"","git init",
                 "git status; pwd","edit ../x data","git log | cat","git reset --invalid","pwd","a".repeat(301)}) {
             assertThat(lab.run(cmd)).as(cmd).startsWith("Error:");
             assertThat(lab.state()).isSameAs(before);
         }
         assertThat(lab.run("git merge docs")).contains("Conflict in README.md");
+        lab.run("git merge --abort");
+        assertThat(lab.state()).isEqualTo(before);
         assertThatThrownBy(() -> before.head().files().clear()).isInstanceOf(UnsupportedOperationException.class);
     }
 

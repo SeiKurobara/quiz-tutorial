@@ -14,8 +14,23 @@ public final class GitSandbox {
         public String label() { return "C" + id; }
     }
 
+    public record Conflict(String base, String ours, String theirs) {
+        public String markers() {
+            return "<<<<<<< HEAD\n" + Objects.toString(ours,"(deleted)") + "\n=======\n"
+                    + Objects.toString(theirs,"(deleted)") + "\n>>>>>>> incoming";
+        }
+    }
+
+    public record Pending(String name, int tip, Map<String,Conflict> conflicts, Set<String> unresolved) {
+        public Pending {
+            conflicts = Map.copyOf(conflicts);
+            unresolved = Set.copyOf(unresolved);
+        }
+    }
+
     public record State(List<Commit> commits, Map<String,Integer> branches, String branch,
-                        Map<String,String> index, Map<String,String> work, List<Integer> reflog) {
+                        Map<String,String> index, Map<String,String> work, List<Integer> reflog,
+                        GitRemote remote, Pending pending) {
         public State {
             commits = List.copyOf(commits);
             branches = Map.copyOf(branches);
@@ -29,14 +44,20 @@ public final class GitSandbox {
         public String position() { return detached() ? "HEAD detached" : "HEAD → " + branch; }
         public Commit head() { return commits.get(reflog.getFirst()); }
         private State files(Map<String,String> staged, Map<String,String> working) {
-            return new State(commits,branches,branch,staged,working,reflog);
+            return new State(commits,branches,branch,staged,working,reflog,remote,pending);
+        }
+        private State mergeState(Pending merge) {
+            return new State(commits,branches,branch,index,work,reflog,remote,merge);
+        }
+        State sync(List<Commit> history, GitRemote origin) {
+            return new State(history,branches,branch,index,work,reflog,origin,pending);
         }
         private State at(List<Commit> history, Map<String,Integer> refs, String name, int id,
                          Map<String,String> staged, Map<String,String> working) {
             var log = new ArrayList<>(reflog);
             if (id != head().id() || !name.equals(branch)) log.addFirst(id);
             if (log.size() > LIMIT) log.removeLast();
-            return new State(history,refs,name,staged,working,log);
+            return new State(history,refs,name,staged,working,log,remote,pending);
         }
         private State moveHead(List<Commit> history, int id, Map<String,String> staged, Map<String,String> working) {
             return at(history,detached() ? branches : with(branches,branch,id),branch,id,staged,working);
@@ -54,11 +75,14 @@ public final class GitSandbox {
             if (detached() && id == head().id()) labels.add(position());
             branches.keySet().stream().filter(b -> branches.get(b) == id).sorted()
                     .map(b -> b.equals(branch) ? position() : b).forEach(labels::add);
+            remote.tracking().keySet().stream().filter(b -> remote.tracking().get(b)==id).sorted()
+                    .map(b -> "origin/" + b).forEach(labels::add);
             return List.copyOf(labels);
         }
         public Set<Integer> reachable() {
             var live = ancestors(head().id());
             for (int tip : branches.values()) live.addAll(ancestors(tip));
+            for (int tip : remote.tracking().values()) live.addAll(ancestors(tip));
             return live;
         }
         public String inspect(int id) {
@@ -69,7 +93,11 @@ public final class GitSandbox {
                     + "\n" + diff(before, c.files());
         }
         public String status() {
-            return position() + " · " + head().label() + "\nStaged: " + changes(head().files(), index)
+            return position() + " · " + head().label()
+                    + (remote.tracking().containsKey(branch) ? "\n" + remote.distance(this) : "")
+                    + (pending == null ? "" : "\nMerging " + pending.name() + " · " +
+                    (pending.unresolved().isEmpty() ? "ready to continue" : "resolve: " + String.join(", ",pending.unresolved())))
+                    + "\nStaged: " + changes(head().files(), index)
                     + "\nNot staged: " + changes(index, tracked())
                     + (index.keySet().containsAll(work.keySet()) ? "" : "\nUntracked: " + work.keySet().stream()
                     .filter(k -> !index.containsKey(k)).sorted().collect(Collectors.joining(", ")));
@@ -79,7 +107,7 @@ public final class GitSandbox {
             tracked.keySet().retainAll(index.keySet());
             return tracked;
         }
-        private Set<Integer> ancestors(int tip) {
+        Set<Integer> ancestors(int tip) {
             var ids = new TreeSet<Integer>(Comparator.reverseOrder());
             var pending = new ArrayDeque<Integer>();
             pending.add(tip);
@@ -111,7 +139,15 @@ public final class GitSandbox {
         REBASE("8 · Rebase", "Replay docs on main. Stay on docs with a single new commit above C2, preserving both files.",
                 "git switch docs\ngit rebase main"),
         RESTORE("9 · Restore", "Discard the staged and working README edits without creating a commit.",
-                "git restore --staged README.md\ngit restore README.md");
+                "git restore --staged README.md\ngit restore README.md"),
+        CONFLICT("10 · Resolve", "Merge docs into main. Resolve README.md with “Welcome guide”, stage it and finish the merge.",
+                "git merge docs\nedit README.md \"Welcome guide\"\ngit add README.md\ngit merge --continue"),
+        FETCH("11 · Fetch", "A teammate pushed a change. Update origin/main without moving local main or changing your files.",
+                "git fetch origin"),
+        PULL("12 · Pull", "Bring the teammate’s update into main with a fast-forward. Keep the shared history intact.",
+                "git pull --ff-only origin main"),
+        SYNC("13 · Reconcile", "Your teammate pushed first. Integrate both changes on main, then publish the combined history.",
+                "git fetch origin\ngit merge origin/main\ngit push origin main");
 
         private final String title;
         public final String goal, hint;
@@ -124,7 +160,9 @@ public final class GitSandbox {
     private static final Map<String,String> GUIDE = Map.of(README, "Project setup guide");
     private static final Map<String,String> WELCOME = with(BASE,"app.txt","Welcome");
     private static final Map<String,String> BOTH = with(GUIDE,"app.txt","Welcome");
-    private static final int LIMIT = 100;
+    static final int LIMIT = 100;
+    private static final Pattern EDIT = Pattern.compile(
+            "[ \\t]*(edit|peer)[ \\t]+([A-Za-z0-9][A-Za-z0-9._-]{0,39})[ \\t]+\"([^\"\\p{Cntrl}]*)\"[ \\t]*");
     private static final Pattern MESSAGE = Pattern.compile(
             "[ \\t]*git[ \\t]+commit[ \\t]+-m[ \\t]+(?:\"([^\"\\p{Cntrl}]*)\"|'([^'\\p{Cntrl}]*)')[ \\t]*");
     private final Mode mode;
@@ -144,8 +182,20 @@ public final class GitSandbox {
         if (mode != Mode.SNAPSHOT && mode != Mode.BRANCH) {
             var docs = new Commit(1, "Document setup", List.of(0), GUIDE);
             var main = new Commit(2, "Add welcome screen", List.of(0), WELCOME);
-            state = new State(List.of(root, docs, main), Map.of("main",2,"docs",1), "main", WELCOME, WELCOME, List.of(2));
+            var origin = GitRemote.at(2);
+            state = new State(List.of(root, docs, main), Map.of("main",2,"docs",1), "main", WELCOME, WELCOME, List.of(2),origin,null);
             switch (mode) {
+                case CONFLICT -> {
+                    var local = with(WELCOME,README,"Welcome");
+                    commit("Write welcome",List.of(2),local,local);
+                }
+                case FETCH, PULL, SYNC -> {
+                    state = origin.peer(state,"team.txt","Team update");
+                    if (mode == Mode.SYNC) {
+                        var local = with(WELCOME,"local.txt","Local update");
+                        commit("Add local note",List.of(2),local,local);
+                    }
+                }
                 case RECOVER -> state = state.moveHead(state.commits(),0,BASE,BASE);
                 case RESCUE -> {
                     state = state.at(state.commits(),state.branches(),"",1,GUIDE,GUIDE);
@@ -157,13 +207,14 @@ public final class GitSandbox {
             }
         } else {
             var work = mode == Mode.SNAPSHOT ? with(GUIDE, "notes.txt", "Draft") : GUIDE;
-            state = new State(List.of(root), Map.of("main",0), "main", BASE, work, List.of(0));
+            state = new State(List.of(root), Map.of("main",0), "main", BASE, work, List.of(0),GitRemote.at(0),null);
         }
         undo.clear();
         redo.clear();
     }
 
     public boolean solved() {
+        if (state.pending() != null) return false;
         if (!state.branch().equals(mode == Mode.REBASE ? "docs" : "main")) return false;
         if (mode == Mode.UNDO_COMMIT) return state.head().id() == 0 && state.index().equals(WELCOME) && state.work().equals(WELCOME);
         if (!state.index().equals(state.head().files())) return false;
@@ -181,6 +232,12 @@ public final class GitSandbox {
             case TRANSFER -> state.head().id() == 0 && state.commits().get(state.branches().get("docs")).files().equals(BOTH);
             case REBASE -> state.branches().get("main") == 2 && state.head().parents().equals(List.of(2))
                     && state.head().files().equals(BOTH);
+            case CONFLICT -> state.head().parents().equals(List.of(3,1)) && state.work().equals(with(WELCOME,README,"Welcome guide"));
+            case FETCH -> state.head().id() == 2 && state.remote().tracking().get("main") == 3;
+            case PULL -> state.head().id() == 3 && state.remote().tracking().get("main") == 3;
+            case SYNC -> state.remote().server().get("main") == state.head().id()
+                    && state.ancestors(state.head().id()).contains(3)
+                    && state.work().equals(with(with(WELCOME,"team.txt","Team update"),"local.txt","Local update"));
         };
     }
 
@@ -194,7 +251,9 @@ public final class GitSandbox {
         try {
             if (line.length() > 300) return "Error: limit commands to 300 characters.";
             var message = MESSAGE.matcher(line);
-            var cmd = message.matches() ? new Command("git", List.of("commit", "-m",
+            var edit = EDIT.matcher(line);
+            var cmd = edit.matches() ? new Command(edit.group(1),List.of(edit.group(2),edit.group(3)))
+                    : message.matches() ? new Command("git", List.of("commit", "-m",
                     message.group(1) == null ? message.group(2) : message.group(1))) : Command.parseGit(line);
             if (cmd.args().isEmpty()) {
                 switch (cmd.name()) {
@@ -235,7 +294,11 @@ public final class GitSandbox {
             git switch --detach C1  ·  git switch -c rescue
             git reflog  ·  git show HEAD@{1}  (previous HEAD)
             undo  ·  redo  ·  reset  (current scenario only)
-            Use simple names and quoted messages. Merge conflicts stop before changing files.""";
+            peer team.txt "New work"  (teammate pushes to the simulated server)
+            git fetch origin  ·  git pull origin main  ·  git push origin main
+            git branch -r  ·  git merge origin/main
+            Resolve a merge with the editor or edit, then git add the file.
+            git merge --continue  ·  git merge --abort""";
 
     private String move(Deque<State> from, Deque<State> to, String name) {
         if (from.isEmpty()) return "Nothing to " + name + ".";
@@ -246,16 +309,64 @@ public final class GitSandbox {
 
     private String execute(Command cmd, java.util.function.UnaryOperator<List<Commit>> editor) {
         var args = cmd.args();
-        if (cmd.name().equals("edit") && args.size() == 2) {
+        if ((cmd.name().equals("edit") || cmd.name().equals("peer")) && args.size() == 2) {
             String path = args.getFirst();
             require(path.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,39}"), "Use a simple file name, such as README.md.");
+            if (cmd.name().equals("peer")) {
+                state = state.remote().peer(state,path,args.getLast());
+                return "Teammate pushed to main on the server. Fetch to refresh origin/main.";
+            }
+            require(state.pending()==null || state.pending().conflicts().containsKey(path),
+                    "Finish or abort this merge before editing unrelated files.");
             state = state.files(state.index(),with(state.work(),path,args.getLast()));
             return "Edited " + path + " in the working tree. Stage it with git add " + path;
         }
         require(cmd.name().equals("git") && !args.isEmpty(), "Type help for supported commands.");
         var rest = args.subList(1,args.size());
         String last = args.getLast();
+        if (state.pending() != null) {
+            require(Set.of("status","log","show","diff","add","merge","checkout","commit","reflog").contains(args.getFirst()),
+                    "Finish this merge or use git merge --abort.");
+        }
         switch (args.getFirst()) {
+            case "fetch" -> {
+                if (rest.isEmpty() || rest.equals(List.of("origin"))) {
+                    state = state.remote().fetch(state);
+                    return "Fetched origin. HEAD and working files unchanged.\n" + state.remote().distance(state);
+                }
+            }
+            case "push" -> {
+                if (rest.isEmpty() || rest.size() == 2 && rest.getFirst().equals("origin")) {
+                    String branch = rest.isEmpty() ? state.branch() : last;
+                    state = state.remote().push(state,branch);
+                    return "Published " + branch + " to simulated origin.";
+                }
+            }
+            case "pull" -> {
+                boolean ff = !rest.isEmpty() && rest.getFirst().equals("--ff-only");
+                var from = ff ? rest.subList(1,rest.size()) : rest;
+                require(from.isEmpty() || from.size()==2 && from.getFirst().equals("origin"),"Try git pull origin main.");
+                String name = from.isEmpty() ? state.branch() : last;
+                require(state.remote().server().containsKey(name),"No such remote branch.");
+                clean();
+                state = state.remote().fetch(state);
+                int other = state.remote().tracking().get(name);
+                if (ff && !state.ancestors(other).contains(state.head().id()) && !state.ancestors(state.head().id()).contains(other))
+                    return "Fetched. Fast-forward refused: histories diverged. Merge origin/" + name + " or rebase.";
+                return "Fetched. " + merge("origin/" + name);
+            }
+            case "checkout" -> {
+                if (rest.size()==2 && Set.of("--ours","--theirs").contains(rest.getFirst())) {
+                    require(state.pending()!=null && state.pending().unresolved().contains(last),"Choose an unresolved file.");
+                    var conflict = state.pending().conflicts().get(last);
+                    String value = rest.getFirst().equals("--ours") ? conflict.ours() : conflict.theirs();
+                    var work = new TreeMap<>(state.work());
+                    if (value == null) work.remove(last);
+                    else work.put(last,value);
+                    state = state.files(state.index(),work);
+                    return "Selected " + rest.getFirst() + ". Stage with git add " + last;
+                }
+            }
             case "status" -> { if (rest.isEmpty()) return state.status(); }
             case "log" -> {
                 if (rest.isEmpty() || rest.equals(List.of("--oneline")))
@@ -271,21 +382,19 @@ public final class GitSandbox {
                 if (rest.equals(List.of("--staged"))) return diff(state.head().files(),state.index());
             }
             case "add" -> {
-                if (rest.size() == 1) {
-                    require(last.equals(".") || state.work().containsKey(last),"Unknown file. Try git status.");
-                    var staged = last.equals(".") ? state.work() : with(state.index(),last,state.work().get(last));
-                    state = state.files(staged,state.work());
-                    return state.status();
-                }
+                if (rest.size() == 1) return stage(last);
             }
             case "commit" -> {
                 if (rest.size() == 2 && rest.getFirst().equals("-m")) {
                     require(!last.isBlank(),"Enter a message.");
+                    if (state.pending()!=null) return finishMerge(last);
                     require(!state.index().equals(state.head().files()),"Nothing staged. Edit a file, then use git add.");
                     return commit(last, List.of(state.head().id()), state.index(),state.work());
                 }
             }
             case "branch" -> {
+                if (rest.equals(List.of("-r"))) return state.remote().tracking().keySet().stream().sorted()
+                        .map(b -> "origin/" + b + " → C" + state.remote().tracking().get(b)).collect(Collectors.joining("\n"));
                 if (rest.isEmpty()) return (state.detached() ? "* (HEAD detached at " + state.head().label() + ")\n" : "")
                         + state.branches().keySet().stream().sorted()
                         .map(b -> (b.equals(state.branch()) ? "* " : "  ") + b + " → C" + state.branches().get(b))
@@ -306,7 +415,15 @@ public final class GitSandbox {
                     return state.position() + " at C" + tip;
                 }
             }
-            case "merge" -> { if (rest.size() == 1) return merge(last); }
+            case "merge" -> {
+                if (rest.equals(List.of("--continue"))) return finishMerge(null);
+                if (rest.equals(List.of("--abort"))) {
+                    require(state.pending()!=null,"No merge in progress.");
+                    state = state.mergeState(null).files(state.head().files(),state.head().files());
+                    return "Aborted. Restored the clean pre-merge files.";
+                }
+                if (rest.size() == 1) return merge(last);
+            }
             case "reflog" -> { if (rest.isEmpty()) return state.logEntries(); }
             case "reset" -> {
                 if (rest.isEmpty()) return resetTo("--mixed",state.head().id());
@@ -337,7 +454,7 @@ public final class GitSandbox {
 
     private String create(String name, boolean checkout, int target) {
         require(name.matches("[A-Za-z0-9_][A-Za-z0-9_-]{0,23}(/[A-Za-z0-9_-]+)*") && name.length() <= 32
-                && !name.equals("HEAD") && !name.matches("C[0-9]+"),"Use a short branch name such as feature/login.");
+                && !name.startsWith("origin/") && !name.equals("HEAD") && !name.matches("C[0-9]+"),"Use a short branch name such as feature/login.");
         require(state.branches().size() < 8, "This lab supports up to eight branches.");
         require(state.branches().keySet().stream().noneMatch(b -> b.equals(name) || b.startsWith(name+"/") || name.startsWith(b+"/")),
                 "Branch name already in use.");
@@ -352,10 +469,15 @@ public final class GitSandbox {
     }
 
     private int resolve(String ref) {
+        if (ref.startsWith("origin/")) {
+            Integer id = state.remote().tracking().get(ref.substring(7));
+            require(id!=null,"Unknown tracking branch. Try git fetch origin.");
+            return id;
+        }
         if (ref.equals("HEAD")) return state.head().id();
         if (ref.matches("C[0-9]{1,3}")) {
             int id = Integer.parseInt(ref.substring(1));
-            require(id < state.commits().size(),"Unknown commit.");
+            require(id < state.commits().size() && !state.remote().unfetched().contains(id),"Unknown local commit.");
             return id;
         }
         if (ref.matches("HEAD@\\{[0-9]{1,3}\\}")) {
@@ -441,12 +563,19 @@ public final class GitSandbox {
     }
 
     private Map<String,String> apply(Map<String,String> base, Map<String,String> incoming) {
+        return apply(base,incoming,null);
+    }
+
+    private Map<String,String> apply(Map<String,String> base, Map<String,String> incoming, Map<String,Conflict> conflicts) {
         var merged = new TreeMap<>(state.head().files());
         for (String path : paths(base,incoming)) {
             String old = base.get(path), current = merged.get(path), next = incoming.get(path);
             if (Objects.equals(old,next)) continue;
-            require(Objects.equals(current,old) || Objects.equals(current,next),
-                    "Conflict in " + path + ". Operation stopped; no changes applied.");
+            if (!Objects.equals(current,old) && !Objects.equals(current,next)) {
+                require(conflicts != null,"Conflict in " + path + ". Operation stopped; no changes applied.");
+                conflicts.put(path,new Conflict(old,current,next));
+                continue;
+            }
             if (next == null) merged.remove(path);
             else merged.put(path,next);
         }
@@ -458,8 +587,41 @@ public final class GitSandbox {
                 "This lab requires a clean working tree here. Commit your changes or undo the edit.");
     }
 
+    private String stage(String path) {
+        boolean all = path.equals(".");
+        var pending = state.pending();
+        require(all || state.work().containsKey(path) || state.index().containsKey(path)
+                || pending != null && pending.unresolved().contains(path),"Unknown file. Try git status.");
+        var staged = new TreeMap<>(all ? state.work() : state.index());
+        if (!all) {
+            if (state.work().containsKey(path)) staged.put(path,state.work().get(path));
+            else staged.remove(path);
+        }
+        if (pending != null) {
+            var left = new TreeSet<>(pending.unresolved());
+            for (var file : pending.unresolved()) {
+                if (!all && !file.equals(path)) continue;
+                require(!pending.conflicts().get(file).markers().equals(staged.get(file)),"Resolve " + file + " before staging.");
+                left.remove(file);
+            }
+            state = state.mergeState(new Pending(pending.name(),pending.tip(),pending.conflicts(),left));
+        }
+        state = state.files(staged,state.work());
+        return state.status();
+    }
+
+    private String finishMerge(String message) {
+        var pending = state.pending();
+        require(pending != null,"No merge in progress.");
+        require(pending.unresolved().isEmpty(),"Resolve and stage all conflicts first.");
+        state = state.mergeState(null);
+        return commit(message == null ? "Merge " + pending.name() : message,
+                List.of(state.head().id(),pending.tip()),state.index(),state.work());
+    }
+
     private String merge(String name) {
-        int theirs = tip(name), ours = state.head().id();
+        require(state.pending()==null,"Finish or abort the current merge first.");
+        int theirs = resolve(name), ours = state.head().id();
         var ancestors = state.ancestors(ours);
         if (ancestors.contains(theirs)) return "Already up to date.";
         clean();
@@ -473,7 +635,14 @@ public final class GitSandbox {
         int baseId = ancestors.iterator().next();
         require(state.ancestors(baseId).containsAll(ancestors),"Multiple merge bases are outside this lab.");
         var base = state.commits().get(baseId).files();
-        var merged = apply(base,incoming);
+        var conflicts = new TreeMap<String,Conflict>();
+        var merged = apply(base,incoming,conflicts);
+        if (!conflicts.isEmpty()) {
+            var work = new TreeMap<>(merged);
+            conflicts.forEach((path,conflict) -> work.put(path,conflict.markers()));
+            state = state.files(merged,work).mergeState(new Pending(name,theirs,conflicts,conflicts.keySet()));
+            return "Conflict in " + String.join(", ",conflicts.keySet()) + ". Resolve, stage and continue, or git merge --abort.";
+        }
         return commit("Merge " + name + " into " + (state.detached() ? "HEAD" : state.branch()),List.of(ours,theirs),merged,merged);
     }
 

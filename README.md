@@ -75,7 +75,7 @@ The second merge moves `main` forward without creating another commit.
 **Files** compares the last commit, staging area and working tree.
 **Commands** lists supported syntax. `edit` is a lab shortcut that replaces
 the contents of a simulated single-line file. `git log` shows only ancestors
-of HEAD. Conflicting edits stop the merge without modifying the repository.
+of HEAD. Conflicting edits pause a merge for resolution.
 Switching between different snapshots requires a clean working tree.
 
 Try **Stage and commit**, **Branch** and **Merge**. Each checks the repository
@@ -83,6 +83,30 @@ state and offers a worked hint. Undo/redo track the last 100 changes; Reset
 restores only the selected scenario. Each has its own in-memory repository
 (up to eight branches and 100 commits) until the window closes. There is no
 host Git process, filesystem access, XP or checkpoint credit in this lab.
+
+### Resolve conflicts and collaborate offline
+
+In **Resolve**, run `git merge docs`. Compare the common base, current and
+incoming versions of README.md. Choose **Current** or **Incoming**, or type
+`Welcome guide` and select **Apply**. Select **Stage** for each resolved
+file, then **Continue** to create a two-parent commit. **Abort** restores the
+clean pre-merge files. The command equivalents are `git checkout --ours README.md`,
+`git checkout --theirs README.md`, `edit README.md "Welcome guide"`,
+`git add README.md`, `git merge --continue` and `git merge --abort`.
+
+In **Reconcile**, try `git push` first. The simulated server rejects a push
+that would lose a teammate's work. Run `git fetch origin`, then `git branch -r`.
+The **Server** graph shows published commits; the upper graph shows locally
+available commits. Ahead/behind compares the current branch with its last
+known `origin/` position, which can be stale until you fetch. Fetch leaves
+your working files alone. Run `git merge origin/main` or `git rebase origin/main`,
+then `git push origin main`. Alternatively, `git pull` fetches and merges;
+`git pull --ff-only origin main` refuses divergent histories after fetching.
+
+Use `peer team.txt "Another update"` to simulate another developer publishing
+to main. Only the in-memory origin exists. Short pull and push commands use
+the current branch name; `git push origin docs` publishes the local docs branch.
+Undo and Reset cover both sides of this simulation, unlike real Git.
 
 ### Rewrite and recover Git history
 
