@@ -1,0 +1,13 @@
+[
+  {
+    "id":"llm-mcp","name":"Model Context Protocol","title":"Map an integration to MCP roles",
+    "meaning":"Standardize how applications connect to providers of context and capabilities.",
+    "story":"Trivia: one host can manage multiple clients, each connected to a server.",
+    "source":"https://modelcontextprotocol.io/docs/learn/architecture",
+    "intro":"An editor hosts two integrations. A client connects to a documentation server and another to an issue tracker. Identify what each exposes: readable data, callable functions or reusable prompt templates.",
+    "examples":[["resource","A readable handbook page."],["tool","A function that looks up an issue."],["prompt","A reusable review template."],["client","Maintains one server connection."],["host","Coordinates the editor integrations."]],
+    "mistake":"Discovery of a tool is distinct from permission to use it.","tip":"Ask whether the consumer reads data, invokes a function or selects a template.",
+    "labs":[["Choose resource, tool or prompt for a readable document exposed by URI.","resource","The consumer reads identified content.","No function is invoked by the model."],["Choose resource, tool or prompt for a callable lookup function.","tool","The consumer supplies arguments to an operation.","Look for an action."]],
+    "check":["Which component coordinates clients: host or server?","host","The host manages the client instances."]
+  }
+]

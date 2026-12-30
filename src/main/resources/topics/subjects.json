@@ -1,0 +1,31 @@
+[
+  {
+    "id":"llm","title":"Large language models",
+    "description":"Follow a prediction from tokens to a sampled word. Then design, ground and measure an AI application.",
+    "modules":[
+      {"level":"Beginner","title":"Learning from text","file":"llm-basics"},
+      {"level":"Beginner","title":"Inside a decoder","file":"llm-decoder"},
+      {"level":"Beginner","title":"Prompt design","file":"llm-prompts"},
+      {"level":"Beginner","title":"Local models","file":"llm-local"},
+      {"level":"Intermediate","title":"Sampling controls","file":"llm-sampling"},
+      {"level":"Intermediate","title":"Hardware and memory","file":"llm-memory"},
+      {"level":"Intermediate","title":"API integration","file":"llm-api"},
+      {"level":"Intermediate","title":"Embedding search","file":"llm-search"},
+      {"level":"Intermediate","title":"Grounded answers","file":"llm-rag"},
+      {"level":"Advanced","title":"Agent workflows","file":"llm-agents"},
+      {"level":"Advanced","title":"Model Context Protocol","file":"llm-mcp"},
+      {"level":"Advanced","title":"Training and adaptation","file":"llm-adapt"},
+      {"level":"Advanced","title":"Evaluation and safety","file":"llm-eval"},
+      {"level":"Advanced","title":"Serving and performance","file":"llm-serving"}
+    ],
+    "activities":[
+      {"id":"visual-decoder","lessonId":"llm-predict","title":"Visual lab · Predict a token","engine":"decoder","goal":"Open the toy decoder. Step through the model, then predict the highest probability word before sampling.","hint":"Look for the longest probability bar.","answers":["predicted"],"output":"Prediction matched the most likely word. The random draw may differ."},
+      {"id":"project-llm-chat","lessonId":"llm-stream","title":"Project · Local chat request","engine":"project","goal":"Design a one-response client. Give the HTTP method for Ollama generation in uppercase.","hint":"Use POST and the generation path. Disable streaming for one JSON object.","answers":["POST","/api/generate","false"],"output":"Method selected. Supply the generation path only, starting with /api/.\nEndpoint chosen. Enter the JSON boolean for stream to request a single response.\nThe client can now parse one response object. This was an offline request plan."},
+      {"id":"project-llm-search","lessonId":"llm-cosine","title":"Project · Route a search","engine":"project","goal":"Query (1,0). A=(0,1), B=(1,0). Enter the letter of the nearest vector by cosine.","hint":"Compare directions. Identical directions score one; perpendicular vectors score zero.","answers":["B","1","0"],"output":"B aligns with the query. Type its cosine score.\nCorrect. What score does A receive?\nThe ranked list is B then A. Relevance still needs a content check."},
+      {"id":"project-llm-rag","lessonId":"llm-rag","title":"Project · Cite the handbook","engine":"project","goal":"D1: cafe opens 8am. D2: library opens 9am. Which ID supports the library opening time?","hint":"Match the place first. Return unknown for facts missing from the excerpts.","answers":["D2","9am","unknown"],"output":"Now extract the exact time from D2.\nA user asks for the closing time. Enter unknown if evidence is missing.\nYou cited the right document and avoided inventing a closing time."},
+      {"id":"project-llm-agent","lessonId":"llm-tools","title":"Project · Calculator assistant","engine":"project","goal":"Available tools: add and weather. For 9 plus 15, enter the tool name.","hint":"Use add. Supply two integers as a compact JSON array and verify the sum.","answers":["add","[9,15]","24"],"output":"Tool selected. Enter operands in request order as a JSON array without spaces.\nSchema accepted. Type the expected result to check the fixture.\nThe simulated tool returned 24. No external tool ran."},
+      {"id":"project-llm-review","lessonId":"llm-evaluation","title":"Project · Evaluate a coding assistant","engine":"project","goal":"A draft passes 8 of 10 held-out tests. Give its pass percentage as digits.","hint":"Use passed divided by total. Release requires at least 90 percent.","answers":["80","2","hold"],"output":"How many checks failed?\nThe release threshold is 90%. Type ship or hold.\nRelease held. Inspect the failures before revising the prompt."},
+      {"id":"project-llm-speed","lessonId":"llm-throughput","title":"Project · Choose a local model","engine":"project","goal":"A generates 60 tokens in 3 seconds. Type its generation rate as digits.","hint":"Divide generated tokens by generation seconds. Compare only models that met the quality bar.","answers":["20","15","A"],"output":"B generates 60 tokens in 4 seconds. Enter its rate.\nBoth pass the same quality test. Enter the faster model letter.\nA wins this throughput comparison. Prompt processing and startup are separate costs."}
+    ]
+  }
+]

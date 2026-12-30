@@ -1,0 +1,13 @@
+[
+  {
+    "id":"llm-rag","name":"Retrieval-augmented generation","title":"Answer from a handbook",
+    "meaning":"Retrieve relevant material and condition generation on that evidence.",
+    "story":"History: Lewis and colleagues described a retrieval-augmented generation architecture in 2020.",
+    "source":"https://arxiv.org/abs/2005.11401",
+    "intro":"Split a handbook into passages with stable IDs. Retrieve by relevance, include the passages with the question and check every claim. Here D1 says returns take 7 days. D2 says shipping takes 3 days. No excerpt mentions fees.",
+    "examples":[["D1","Supports the return period."],["D2","Supports shipping time."],["7","Days for a return according to D1."],["3","Shipping days according to D2."],["unknown","No evidence for the fee."]],
+    "mistake":"A citation is useful only if its passage supports the specific claim.","tip":"If evidence is absent, explicitly say so.",
+    "labs":[["D1: returns 7 days. D2: shipping 3 days. Cite the shipping document ID.","D2","D2 states the requested time.","Match the service name."],["D1: returns 7 days. D2: shipping 3 days. Fee amount? Use unknown if missing.","unknown","Neither source mentions fees.","Missing does not mean free."]],
+    "check":["What is the uppercase abbreviation for retrieval-augmented generation?","RAG","Retrieval supplies evidence for generation."]
+  }
+]

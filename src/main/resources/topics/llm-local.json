@@ -1,0 +1,13 @@
+[
+  {
+    "id":"llm-local","name":"Ollama inventory","title":"Read a local model inventory",
+    "meaning":"Distinguish installed model files from models currently loaded for inference.",
+    "story":"Trivia: the model inventory can include parameter size and quantization details.",
+    "source":"https://docs.ollama.com/api/tags",
+    "intro":"A mock workstation has three downloaded models and one loaded model. Inventory answers what is installed. Running-model status answers what is resident. All requests below are examples; practice does not contact a service.",
+    "examples":[["GET","Read a list without requesting generation."],["/api/tags","List installed models."],["/api/ps","List running models."],["name","Identify an entry by its model name."],["size","Inspect its reported file size in bytes."]],
+    "mistake":"An installed model need not occupy GPU memory right now.","tip":"Check inventory before selecting a model name.",
+    "labs":[["Which local API path lists installed models? Include the leading slash.","/api/tags","Inventory includes downloaded models.","Use the tags endpoint."],["Which local API path lists running models? Include the leading slash.","/api/ps","Running is a smaller set in this fixture.","Think of process status."]],
+    "check":["What uppercase HTTP method reads the model inventory?","GET","Inventory is a read operation."]
+  }
+]
