@@ -15,7 +15,10 @@
           "explanation": "The Docker command-line client sends requests to an engine that manages images and containers. They can run on different machines. Version output helps you distinguish a working client from a reachable engine.",
           "examples": [
             {"command": "docker version", "explanation": "Look for both Client and Server sections. A Server version means the engine answered."},
-            {"command": "docker --version", "explanation": "Print the installed client version alone, even if the engine is offline."}
+            {"command": "docker --version", "explanation": "Print the installed client version alone, even if the engine is offline."},
+            {"command": "docker version --format '{{.Server.Version}}'", "explanation": "Select just the engine version in a Bash shell. A successful reply gives you a single value for a support ticket."},
+            {"command": "docker version --format json", "explanation": "Request structured version details so a script can read client and server fields without parsing columns."},
+            {"command": "docker context show", "explanation": "Print the current context name. Check it before investigating a version mismatch on a machine with several engines."}
           ],
           "mistake": "A client version alone cannot confirm that containers can start.",
           "tip": "If the server connection fails, check whether the engine is running and which context the client targets.",
@@ -30,7 +33,10 @@
           "explanation": "An image packages files and defaults for creating containers. Several containers can use the same image. In the image list, combine the repository and tag with a colon to read an image reference.",
           "examples": [
             {"command": "docker image ls", "explanation": "A row with repository nginx and tag alpine represents nginx:alpine."},
-            {"command": "docker image ls nginx", "explanation": "Narrow the local listing to the nginx repository."}
+            {"command": "docker image ls nginx", "explanation": "Narrow the local listing to the nginx repository."},
+            {"command": "docker image ls nginx:1.27", "explanation": "Check for one exact local tag. An empty result means that reference is missing, even if nginx:alpine exists."},
+            {"command": "docker image ls -q nginx", "explanation": "Print only matching image IDs. Repeated IDs can reveal tags that point to the same image."},
+            {"command": "docker image ls --digests", "explanation": "Show repository digests alongside tags. A digest identifies specific content even if the tag later moves."}
           ],
           "mistake": "A downloaded web server image does not mean a web server is running.",
           "tip": "Compare image IDs when different tags look similar. Multiple tags can reference the same image.",
@@ -50,7 +56,10 @@
           "explanation": "A container can survive after its main process exits. The default process listing hides stopped containers. Include all states and read NAMES alongside STATUS to find the right instance.",
           "examples": [
             {"command": "docker ps -a", "explanation": "Find web in NAMES. Exited (0) means its main process ended with exit code zero."},
-            {"command": "docker ps", "explanation": "Show running containers. A stopped web container drops out of this view."}
+            {"command": "docker ps", "explanation": "Show running containers. A stopped web container drops out of this view."},
+            {"command": "docker ps -a --filter status=exited", "explanation": "Limit the all-states listing to containers whose processes have exited, regardless of exit code."},
+            {"command": "docker ps -a --filter name=web", "explanation": "Find names containing web across all states. Read the full name because web-test can match too."},
+            {"command": "docker ps -a --no-trunc", "explanation": "Show full container IDs and commands so you can distinguish similar entries in a diagnostic report."}
           ],
           "mistake": "An empty running list does not prove the container was removed.",
           "tip": "Use the container name rather than the image column when several instances share an image.",
@@ -65,7 +74,10 @@
           "explanation": "Starting a stopped container launches its configured process again using the same container ID, writable layer and port mappings. The old process's memory is gone, so the application initializes again.",
           "examples": [
             {"command": "docker start web", "explanation": "Start the existing container named web using its saved configuration."},
-            {"command": "docker ps -a", "explanation": "Check for Up in the status column. If web exited again, inspect its logs."}
+            {"command": "docker ps -a", "explanation": "Check for Up in the status column. If web exited again, inspect its logs."},
+            {"command": "docker start -a web", "explanation": "Start a stopped web container and attach to its output. The terminal stays attached while the service runs."},
+            {"command": "docker logs --tail 10 web", "explanation": "Read the last ten available log lines from web to look for startup errors without starting it again."},
+            {"command": "docker inspect --format '{{.State.Running}}' web", "explanation": "In Bash, request the running flag alone. A true result confirms the process is running, not that it can serve requests."}
           ],
           "mistake": "docker run web treats web as an image reference and tries to create another container.",
           "tip": "If the process stops immediately, docker logs web can reveal a startup error.",

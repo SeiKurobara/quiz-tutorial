@@ -1,0 +1,278 @@
+[
+  {
+    "id":"linux-grep",
+    "name":"grep",
+    "title":"Locate the pear deliveries",
+    "meaning":"Print lines that match a pattern.",
+    "story":"History: grep takes its name from the ed command g/re/p, short for global/regular expression/print.",
+    "source":"https://www.gnu.org/software/grep/manual/html_node/Usage.html",
+    "intro":"The file stock has four lines in order: apple 2, pear 10, apple 2, pear 3. Find the pear entries and their original line numbers. Assume GNU tools with LC_ALL=C throughout.",
+    "examples":[
+      ["grep pear stock","Print pear 10 and pear 3."],
+      ["grep -n pear stock","Show 2:pear 10 and 4:pear 3."],
+      ["grep -c pear stock","Print 2, the number of matching lines."],
+      ["grep -v pear stock","Keep both apple rows."],
+      ["grep '2$' stock","Match rows ending in 2."]
+    ],
+    "mistake":"The count from -c measures matching lines, not the sum of the quantities.",
+    "tip":"Use -n when you need to point someone to a row in the original file.",
+    "labs":[
+      ["Use grep with a short flag to show line numbers for matches of pear in stock.","grep -n pear stock","You see 2:pear 10 and 4:pear 3.","Put the line-number flag before pear."],
+      ["Use grep with a short flag to count lines containing pear in stock.","grep -c pear stock","The count is 2.","Use the first letter of count."]
+    ],
+    "check":["Which short grep flag selects nonmatching lines?","-v","The -v flag inverts the match."]
+  },
+  {
+    "id":"linux-sort",
+    "name":"sort",
+    "title":"Put quantities in numeric order",
+    "meaning":"Order lines by their full text or by selected fields.",
+    "story":"Trivia: when sort keys tie, GNU sort normally compares the entire lines as a last resort.",
+    "source":"https://www.gnu.org/software/coreutils/manual/html_node/sort-invocation.html",
+    "intro":"In stock the lines are apple 2, pear 10, apple 2, pear 3. With LC_ALL=C, comparing text puts pear 10 before pear 3. Compare the second field as a number to put the smaller delivery first.",
+    "examples":[
+      ["sort stock","Show both apple rows, then pear 10 and pear 3."],
+      ["sort -r stock","Reverse text order so pear 3 comes first."],
+      ["sort -u stock","Print each distinct line once in text order."],
+      ["sort -k2,2n stock","Sort numerically on field 2 alone: 2, 2, 3, 10."],
+      ["sort -k2,2nr stock","Reverse the numeric key: 10, 3, 2, 2."]
+    ],
+    "mistake":"Using -n alone starts the numeric comparison at the fruit name.",
+    "tip":"In -k2,2n the two 2s mark the start and end fields. The n selects numeric order.",
+    "labs":[
+      ["Sort stock by field 2 alone, ascending numerically. Use one attached -k key ending in n.","sort -k2,2n stock","The two apple rows precede pear 3 and pear 10.","Give the same start and end field."],
+      ["Use sort with one short flag to print distinct lines of stock in text order.","sort -u stock","You see apple 2, pear 10 and pear 3 once each.","Choose the unique option."]
+    ],
+    "check":["Which letter after a sort key selects numeric comparison?","n","The n modifier treats the key as a number."]
+  },
+  {
+    "id":"linux-uniq",
+    "name":"uniq",
+    "title":"Audit duplicate deliveries",
+    "meaning":"Compare adjacent lines and report or collapse runs of identical lines.",
+    "story":"Trivia: GNU uniq -D prints every copy in repeated groups, including the first, and skips singletons.",
+    "source":"https://www.gnu.org/software/coreutils/manual/html_node/uniq-invocation.html",
+    "intro":"The lines of stock are apple 2, pear 10, apple 2, pear 3. The apple entries are separated. With LC_ALL=C, sort the rows first so uniq can compare the copies side by side.",
+    "examples":[
+      ["uniq stock","All four lines survive because no neighbors match."],
+      ["sort stock | uniq","Collapse the adjacent apple rows and keep both distinct pear rows."],
+      ["sort stock | uniq -c","Show counts of 2 for apple 2 and 1 for each pear row."],
+      ["sort stock | uniq -d","Print apple 2 once for the repeated group."],
+      ["sort stock | uniq -D","Print apple 2 twice and neither pear row."]
+    ],
+    "mistake":"A repeated fruit name does not make pear 10 and pear 3 identical lines.",
+    "tip":"Choose lowercase -d for one representative or uppercase -D for all copies in repeated groups.",
+    "labs":[
+      ["Pipe sort stock to uniq with a short flag to print one line per repeated group only.","sort stock | uniq -d","Only one apple 2 appears.","Use lowercase d."],
+      ["Pipe sort stock to GNU uniq with a short flag to print all copies from repeated groups only.","sort stock | uniq -D","Two apple 2 lines appear, with no pear rows.","Use uppercase D."]
+    ],
+    "check":["Which short uniq flag prefixes each group with its count?","-c","The count includes the first line of the group."]
+  },
+  {
+    "id":"linux-cut",
+    "name":"cut",
+    "title":"Extract a column of quantities",
+    "meaning":"Select fields or character positions from each input line.",
+    "story":"Trivia: cut uses a tab as its default field delimiter.",
+    "source":"https://www.gnu.org/software/coreutils/manual/html_node/cut-invocation.html",
+    "intro":"The four lines of stock are apple 2, pear 10, apple 2, pear 3. Each name and quantity has exactly one space between them. Extract a column without losing the row order.",
+    "examples":[
+      ["cut -d ' ' -f1 stock","Print apple, pear, apple and pear on separate lines."],
+      ["cut -d ' ' -f2 stock","Print 2, 10, 2 and 3 on separate lines."],
+      ["cut -c1 stock","Take the first character of each row."],
+      ["cut -c1-3 stock","Show app or pea from each name."],
+      ["cut -c6- stock","Start at position 6, which is a space for apple but a digit for pear."]
+    ],
+    "mistake":"Two consecutive spaces create an empty field when the delimiter is one space.",
+    "tip":"Quote the space so the shell passes it as one argument to -d.",
+    "labs":[
+      ["Extract field 2 of stock with cut. Use -d followed by a single-quoted space, then attached -f.","cut -d ' ' -f2 stock","The quantities are 2, 10, 2 and 3.","Number fields from 1."],
+      ["Use cut with one attached -c range to print characters 1 through 3 of each line in stock.","cut -c1-3 stock","The prefixes are app, pea, app and pea.","Join the endpoints with a hyphen."]
+    ],
+    "check":["Which short cut option sets the field delimiter?","-d","The argument to -d separates adjacent fields."]
+  },
+  {
+    "id":"linux-tr",
+    "name":"tr",
+    "title":"Translate characters in a stream",
+    "meaning":"Replace, delete or squeeze characters read from standard input.",
+    "story":"Trivia: tr can squeeze a run of repeated characters down to one with -s.",
+    "source":"https://www.gnu.org/software/coreutils/manual/html_node/tr-invocation.html",
+    "intro":"The lines of stock are apple 2, pear 10, apple 2, pear 3. Assume LC_ALL=C. Feed stock to tr with input redirection to change individual characters across every row.",
+    "examples":[
+      ["tr ' ' ',' < stock","Turn pear 10 into pear,10 and likewise for every row."],
+      ["tr 'a-z' 'A-Z' < stock","Uppercase the fruit names."],
+      ["tr -d '0-9' < stock","Remove digits, leaving a trailing space after each name."],
+      ["tr -s 'p' < stock","Squeeze the double p in apple to produce aple."],
+      ["tr ' ' '\\n' < stock","Put each name and quantity on its own line."]
+    ],
+    "mistake":"A filename after the character sets is not an input file operand for tr.",
+    "tip":"Read the first set as the characters to find and the second as their replacements.",
+    "labs":[
+      ["Use tr to replace spaces with commas. Single-quote both characters and end with < stock.","tr ' ' ',' < stock","The first two rows become apple,2 and pear,10.","Put the original space first."],
+      ["Use tr with a short flag to delete digits using the single-quoted range 0-9. End with < stock.","tr -d '0-9' < stock","Only names, spaces and newlines remain.","Use d for delete."]
+    ],
+    "check":["Which short tr flag squeezes repeated characters?","-s","The -s flag reduces repeated runs of selected characters to one."]
+  },
+  {
+    "id":"linux-paste",
+    "name":"paste",
+    "title":"Reunite two columns by row",
+    "meaning":"Merge corresponding lines of files or join successive lines of one file.",
+    "story":"Trivia: paste inserts empty fields when one input runs out of lines before another.",
+    "source":"https://www.gnu.org/software/coreutils/manual/html_node/paste-invocation.html",
+    "intro":"The file names lists apple, pear, apple, pear on separate lines. The file counts lists 2, 10, 2, 3 in the same order. Pair the first name with the first count and continue down both files.",
+    "examples":[
+      ["paste names counts","Print four rows with a tab between each name and count."],
+      ["paste counts names","Put the quantity in the first column."],
+      ["paste -d, names counts","Produce comma-separated rows starting with apple,2."],
+      ["paste -d ' ' names counts","Rebuild the space-separated stock rows."],
+      ["paste -s -d, counts","Join the counts into one line: 2,10,2,3."]
+    ],
+    "mistake":"Sorting only one file breaks the pairing because paste matches by position.",
+    "tip":"Check the first and last pair before trusting the merged rows.",
+    "labs":[
+      ["Use paste with an attached -d comma to merge names then counts by row.","paste -d, names counts","The first two lines are apple,2 and pear,10.","Place the comma directly after d."],
+      ["Join counts on one comma-separated line with paste, using -s then an attached -d comma.","paste -s -d, counts","You see 2,10,2,3.","Serial mode joins successive lines."]
+    ],
+    "check":["What is the default separator between columns in paste?","tab","Without -d, paste separates corresponding lines with a tab."]
+  },
+  {
+    "id":"linux-diff",
+    "name":"diff",
+    "title":"Review a corrected quantity",
+    "meaning":"Compare two files line by line and report differences.",
+    "story":"Trivia: GNU diff exits with status 1 when files differ and 2 when trouble prevents a normal comparison.",
+    "source":"https://www.gnu.org/software/diffutils/manual/html_node/Invoking-diff.html",
+    "intro":"The file old contains apple 2, pear 10, apple 2, pear 3 on separate lines. In new, only the last line changes to pear 4. Compare old to new to review the correction.",
+    "examples":[
+      ["diff old new","The marker 4c4 says line 4 changed."],
+      ["diff -u old new","The unified view shows -pear 3 and +pear 4 with surrounding rows."],
+      ["diff -q old new","Report that the files differ without printing the changed lines."],
+      ["diff -y old new","Show the two versions side by side."],
+      ["diff -u new old","Reverse the comparison: pear 4 is removed and pear 3 added."]
+    ],
+    "mistake":"Swapping the operands reverses the meaning of additions and removals.",
+    "tip":"Read the unified headers first: --- identifies the first file and +++ the second.",
+    "labs":[
+      ["Use diff with one short flag to show a unified comparison of old then new.","diff -u old new","The changed lines read -pear 3 and +pear 4.","Use the initial of unified."],
+      ["Use diff with one short flag to report only whether old and new differ, in that order.","diff -q old new","You see that old and new differ, without the rows.","Choose quiet output."]
+    ],
+    "check":["Which exit status means GNU diff found differences?","1","Status 0 means identical inputs and 1 means differences."]
+  },
+  {
+    "id":"linux-sed",
+    "name":"sed",
+    "title":"Preview a label change",
+    "meaning":"Apply editing commands to a stream of input lines.",
+    "story":"Trivia: sed normally prints each processed line automatically. The -n option suppresses that output.",
+    "source":"https://www.gnu.org/software/sed/manual/html_node/Command_002dLine-Options.html",
+    "intro":"The file stock lists apple 2, pear 10, apple 2, pear 3 on separate lines. Preview a new label for pear deliveries or isolate one row for review.",
+    "examples":[
+      ["sed 's/pear/plum/' stock","Replace the first pear on each matching line."],
+      ["sed 's/p/P/g' stock","Change every lowercase p, producing aPPle and Pear."],
+      ["sed '4s/3/4/' stock","Change the quantity on line 4 only."],
+      ["sed -n '2p' stock","Print only pear 10."],
+      ["sed '/pear/d' stock","Drop the pear rows from the output."]
+    ],
+    "mistake":"Using 2p without -n prints line 2 twice and the other lines once.",
+    "tip":"Put a line number before a command to restrict the edit to that row.",
+    "labs":[
+      ["Use sed on stock to replace the first pear per line with plum. Single-quote the slash-delimited s command.","sed 's/pear/plum/' stock","You see plum 10 and plum 3 among the apple rows.","Write the old label before the new label."],
+      ["Print only line 2 of stock with sed -n and a single-quoted numeric p command.","sed -n '2p' stock","Only pear 10 appears.","Put the line number immediately before p."]
+    ],
+    "check":["Which sed substitution suffix replaces every match on a line?","g","The global suffix continues after the first match."]
+  },
+  {
+    "id":"linux-awk",
+    "name":"awk",
+    "title":"Total the deliveries",
+    "meaning":"Test records against patterns and run actions on their fields.",
+    "story":"History: awk takes its name from the initials of its designers, Alfred V. Aho, Peter J. Weinberger and Brian W. Kernighan. The original version was written at Bell Labs in 1977.",
+    "source":"https://www.gnu.org/software/gawk/manual/html_node/History.html",
+    "intro":"The lines in stock are apple 2, pear 10, apple 2, pear 3. Each row is a delivery, so both apple rows count. Use the second field to calculate the total.",
+    "examples":[
+      ["awk '{print $1}' stock","Print the fruit name from each row."],
+      ["awk '{print $2}' stock","Print the quantities in input order."],
+      ["awk '$2 > 2' stock","Print both pear rows because their quantities exceed 2."],
+      ["awk '{print NR, $1}' stock","Prefix each name with the record number."],
+      ["awk '{sum += $2} END {print sum}' stock","Add all four quantities and print 17 once."]
+    ],
+    "mistake":"Printing the sum in the per-row action produces running totals instead of one final value.",
+    "tip":"Single-quote the program so the shell passes $1 and $2 through to awk.",
+    "labs":[
+      ["Use awk on stock to print field 2 on every row. Single-quote a braced print action.","awk '{print $2}' stock","The output lines are 2, 10, 2 and 3.","Prefix the field number with a dollar sign."],
+      ["Use awk on stock to print rows with field 2 above 2. Single-quote just the comparison using >.","awk '$2 > 2' stock","You see pear 10 and pear 3.","A true pattern with no action prints the whole row."]
+    ],
+    "check":["Which uppercase awk keyword runs an action after all input records?","END","An END action can print the completed total once."]
+  },
+  {
+    "id":"linux-find",
+    "name":"find",
+    "title":"Locate recent stock reports",
+    "meaning":"Walk a directory tree and select paths that pass tests.",
+    "story":"Trivia: GNU find counts complete 24-hour periods for -mtime, rounding the age down.",
+    "source":"https://www.gnu.org/software/findutils/manual/html_node/find_html/Age-Ranges.html",
+    "intro":"The reports directory contains only today.txt, week.txt and notes.csv, all regular files. At search time they were last modified one hour, exactly seven days and ten days ago, respectively.",
+    "examples":[
+      ["find reports","List the starting directory and its contents."],
+      ["find reports -type f","List all three regular files."],
+      ["find reports -type f -name '*.txt'","Match today.txt and week.txt."],
+      ["find reports -type f -mtime -7","Match only today.txt. Exactly seven days is outside the range."],
+      ["find reports -type f -mtime 7","Match week.txt, whose age is at least seven but less than eight days."]
+    ],
+    "mistake":"An unquoted *.txt can expand in the shell before find receives the pattern.",
+    "tip":"Read -mtime -7 as fewer than seven complete 24-hour periods.",
+    "labs":[
+      ["Find regular files under reports with find, using -type then -name with single-quoted *.txt.","find reports -type f -name '*.txt'","The matches are reports/today.txt and reports/week.txt.","Use f for regular files."],
+      ["Use find under reports for regular files modified less than 7 days ago. Put -type before -mtime.","find reports -type f -mtime -7","Only reports/today.txt matches.","Prefix the day count with a minus sign."]
+    ],
+    "check":["Does find -mtime -7 match a file modified exactly seven days ago? Answer yes or no.","no","Seven complete days fails the strict less-than-seven test."]
+  },
+  {
+    "id":"linux-xargs",
+    "name":"xargs",
+    "title":"Pass report names as arguments",
+    "meaning":"Build and run command lines using items from standard input.",
+    "story":"Trivia: GNU xargs runs the command once even on empty input by default. The -r flag skips that invocation.",
+    "source":"https://www.gnu.org/software/findutils/manual/html_node/find_html/xargs-options.html",
+    "intro":"The file list contains red, green and blue on separate lines. Use echo to see how xargs groups arguments. For filenames such as reports/may sales.txt, pass a NUL-separated list from find instead.",
+    "examples":[
+      ["xargs echo < list","Pass all three words to echo together."],
+      ["xargs -n 1 echo < list","Run echo once per word."],
+      ["xargs -n 2 echo < list","Print red green together, then blue."],
+      ["xargs -I{} echo 'item: {}' < list","Insert each line after the item: label."],
+      ["find reports -type f -print0 | xargs -0 -r echo","Keep each path intact as one argument and skip echo if no files match."]
+    ],
+    "mistake":"By default xargs splits on whitespace, so a space in a filename can turn one path into two arguments.",
+    "tip":"Pair find -print0 with xargs -0 so both commands agree on the item separator.",
+    "labs":[
+      ["Run echo once per word with xargs, using -n with a separate number and ending with < list.","xargs -n 1 echo < list","Red, green and blue appear in lowercase on separate lines.","Limit each invocation to one input argument."],
+      ["Use xargs to pass at most two words to echo per run. Use -n with a separate number and end with < list.","xargs -n 2 echo < list","The first line is red green and the second is blue.","Place the argument limit before echo."]
+    ],
+    "check":["Which short xargs flag reads NUL-separated items?","-0","The zero selects the NUL separator produced by find -print0."]
+  },
+  {
+    "id":"linux-tee",
+    "name":"tee",
+    "title":"Save a report while counting rows",
+    "meaning":"Copy standard input to standard output and to one or more files.",
+    "story":"Trivia: tee can write to several named files in a single pass.",
+    "source":"https://www.gnu.org/software/coreutils/manual/html_node/tee-invocation.html",
+    "intro":"The file stock has four lines: apple 2, pear 10, apple 2, pear 3. Save the pear rows for review and send them on to a line counter. Assume each example starts with an empty log and newline-terminated input.",
+    "examples":[
+      ["tee copy < stock","Display all four rows and save them in copy."],
+      ["grep pear stock | tee pears","Display the pear rows and write them to pears."],
+      ["grep pear stock | tee -a log","Append both pear rows to log and display them."],
+      ["grep pear stock | tee pears backup","Save identical rows in two files and display them."],
+      ["grep pear stock | tee pears | wc -l","Save both rows in pears while the terminal shows the count 2."]
+    ],
+    "mistake":"Without -a, tee replaces the existing contents of each output file.",
+    "tip":"Put tee before the counter to save the rows. Put it after the counter to save the number.",
+    "labs":[
+      ["Pipe grep pear stock to tee with a short flag to append the matches to log.","grep pear stock | tee -a log","Both pear rows appear on screen and at the end of log.","Use the first letter of append."],
+      ["Pipe grep pear stock through tee to overwrite pears, then pipe the rows to wc -l.","grep pear stock | tee pears | wc -l","The file pears holds two rows and the terminal shows 2.","Place the output filename immediately after tee."]
+    ],
+    "check":["Which short tee flag preserves existing contents by appending?","-a","The -a flag writes new data at the end of each file."]
+  }
+]

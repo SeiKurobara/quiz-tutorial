@@ -14,7 +14,11 @@
           "objective": "Identify the directory your next command will use.",
           "explanation": "Every shell has a working directory. A relative path like src starts there. The prompt might show only the last folder name, so two different projects can look identical.",
           "examples": [
-            {"command": "pwd", "explanation": "Print the working directory. In /home/lee/shop, the leading slash means the path starts at the filesystem root."}
+            {"command": "pwd", "explanation": "Print the working directory. In /home/lee/shop, the leading slash means the path starts at the filesystem root."},
+            {"command": "pwd -L", "explanation": "Show the logical path. If you entered through a symbolic link called shop, Bash can keep shop in the path."},
+            {"command": "pwd -P", "explanation": "Show the physical path. If shop links to /srv/store, you see /srv/store instead."},
+            {"command": "pwd --help", "explanation": "In Bash, read the built-in command's usage to compare the two path options."},
+            {"command": "dirname \"$(pwd)\"", "explanation": "Pass the printed path to dirname to see its parent. For /home/lee/shop the result is /home/lee."}
           ],
           "mistake": "Reading the final folder name alone can confuse /home/lee/shop with /tmp/shop.",
           "tip": "Read the path from right to left to identify the folder and its parent.",
@@ -29,7 +33,10 @@
           "explanation": "A project can look empty when it contains only names beginning with a dot. A plain listing skips these names, including configuration files such as .editorconfig.",
           "examples": [
             {"command": "ls -A", "explanation": "Show ordinary names and dotfiles, omitting . and .. only."},
-            {"command": "ls -a", "explanation": "Also show . for this directory and .. for its parent."}
+            {"command": "ls -a", "explanation": "Also show . for this directory and .. for its parent."},
+            {"command": "ls", "explanation": "Compare the default listing with the earlier ones. README.md stays visible while .gitignore disappears."},
+            {"command": "ls -A1", "explanation": "Combine almost-all with the digit 1 to put each name on its own line for easier scanning."},
+            {"command": "ls -Ad .git", "explanation": "If .git is a directory, -d lists the directory itself instead of opening it to list its contents."}
           ],
           "mistake": "Lowercase -a includes two extra entries. Option letters are case-sensitive.",
           "tip": "Remember uppercase A as almost all.",
@@ -49,7 +56,10 @@
           "explanation": "The cd command changes the working directory of your current shell. From a project root, src names a child. A leading slash would start the search at the filesystem root instead.",
           "examples": [
             {"command": "cd src", "explanation": "From /home/lee/shop, enter /home/lee/shop/src."},
-            {"command": "cd ..", "explanation": "Move up one level from src to shop."}
+            {"command": "cd ..", "explanation": "Move up one level from src to shop."},
+            {"command": "cd -", "explanation": "After moving up from src, switch back to src. Bash prints the destination when you use the previous directory."},
+            {"command": "cd /home/student/project", "explanation": "Return to this exact project from any directory. The leading slash anchors the path at the filesystem root."},
+            {"command": "cd \"release notes\"", "explanation": "Enter a child named release notes if it exists. The quotes keep the space inside one directory name."}
           ],
           "mistake": "Using cd /src looks for a top-level directory, even inside a project.",
           "tip": "A successful cd is usually silent. Use pwd to verify the change.",
@@ -64,7 +74,10 @@
           "explanation": "mkdir adds a directory entry under an existing parent. A simple name uses the working directory as that parent. Creating the folder leaves your shell in place.",
           "examples": [
             {"command": "mkdir docs", "explanation": "Create an empty child directory named docs."},
-            {"command": "ls -A", "explanation": "Check that docs now appears beside the existing entries."}
+            {"command": "ls -A", "explanation": "Check that docs now appears beside the existing entries."},
+            {"command": "mkdir notes drafts", "explanation": "Create two sibling directories. Each space-separated name is a separate destination."},
+            {"command": "mkdir -p guides/setup", "explanation": "Create guides if needed, then create setup inside it. Repeating this succeeds if both are already directories."},
+            {"command": "mkdir \"release notes\"", "explanation": "Create one directory with a space in its name. Without quotes you would ask for two directories."}
           ],
           "mistake": "Running mkdir twice with the same name produces a File exists error. It does not empty the first folder.",
           "tip": "Check pwd first: docs inside src and docs at the project root are different paths.",

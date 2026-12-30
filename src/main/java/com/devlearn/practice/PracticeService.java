@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 public final class PracticeService {
     private static final Map<String, Function<Exercise, PracticeEngine>> ENGINES = Map.of(
             "linux", LinuxEngine::new, "git", GitEngine::new,
-            "docker", DockerEngine::new, "challenge", ChallengeEngine::new);
+            "docker", DockerEngine::new, "challenge", ChallengeEngine::new, "project", ProjectEngine::new);
     private static final Pattern ID = Pattern.compile("[a-z][a-z0-9]*(?:-[a-z0-9]+)*");
     private static final JsonMapper JSON = JsonMapper.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
@@ -47,7 +47,13 @@ public final class PracticeService {
                 }
             }
             answers = List.copyOf(answers);
-            if (engine.equals("challenge") ? output.isBlank() : !output.isEmpty() || answers.size() != 1) {
+            if (engine.equals("project")) {
+                var steps = output.split("\n", -1);
+                if (steps.length != answers.size() || steps.length < 2 ||
+                        java.util.Arrays.stream(steps).anyMatch(String::isBlank)) {
+                    throw new IllegalArgumentException("Each project step needs feedback: " + id);
+                }
+            } else if (engine.equals("challenge") ? output.isBlank() : !output.isEmpty() || answers.size() != 1) {
                 throw new IllegalArgumentException("Invalid engine configuration: " + id);
             }
         }
@@ -102,7 +108,8 @@ public final class PracticeService {
             throw new IOException("Invalid or duplicate exercise: " + (lab == null ? null : lab.id()));
         }
         // Verify the canonical goal against a disposable simulation, never a live session.
-        if (!lab.engine().equals("challenge") && !start(lab.id()).run(lab.answers().getFirst()).solved()) {
+        if (!lab.engine().equals("challenge") && !lab.engine().equals("project")
+                && !start(lab.id()).run(lab.answers().getFirst()).solved()) {
             throw new IOException("Unsupported simulator goal: " + lab.id());
         }
     }

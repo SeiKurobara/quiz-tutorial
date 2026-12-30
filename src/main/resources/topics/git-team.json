@@ -1,0 +1,278 @@
+[
+  {
+    "id": "git-remote",
+    "name": "git remote",
+    "title": "Give the team repository a name",
+    "meaning": "Manage local names and settings for other repositories.",
+    "story": "Trivia: a remote can have different URLs for fetching and pushing.",
+    "source": "https://git-scm.com/docs/git-remote",
+    "intro": "You started a repository locally. The team now has a shared repository at https://example.com/team.git. Give it the name origin so you can use that name in later commands.",
+    "examples": [
+      ["git remote", "List configured remote names."],
+      ["git remote add origin https://example.com/team.git", "Save the team URL under the name origin."],
+      ["git remote -v", "List remote names and their fetch and push URLs."],
+      ["git remote get-url origin", "Print the first fetch URL for origin."],
+      ["git remote rename origin team", "Rename origin to team and update its remote-tracking branch names."]
+    ],
+    "mistake": "Adding a remote without -f saves configuration but does not fetch commits.",
+    "tip": "Check the URL before the first fetch so you know which repository you are contacting.",
+    "labs": [
+      ["Use git remote add to name https://example.com/team.git origin.", "git remote add origin https://example.com/team.git", "The local configuration now associates origin with the team URL.", "Put the short name before the URL."],
+      ["Use git remote get-url to print the first fetch URL for origin.", "git remote get-url origin", "Git prints https://example.com/team.git.", "Supply the remote name after get-url."]
+    ],
+    "check": ["Which short git remote flag lists URLs alongside remote names?", "-v", "Verbose output includes the fetch and push URLs."]
+  },
+  {
+    "id": "git-fetch",
+    "name": "git fetch",
+    "title": "Inspect incoming work before merging",
+    "meaning": "Download objects and refs from another repository and update local refs according to the fetch settings.",
+    "story": "Trivia: Git normally records the fetched ref names and object IDs in FETCH_HEAD.",
+    "source": "https://git-scm.com/docs/git-fetch",
+    "intro": "A teammate pushed two commits to main on origin. You are on local main, and origin uses the usual mapping from remote branches to origin/* tracking refs. You want to inspect the new work before integrating it.",
+    "examples": [
+      ["git fetch origin", "Download new work and refresh remote-tracking refs such as origin/main."],
+      ["git fetch --dry-run origin", "Show what a fetch would do without making the updates."],
+      ["git fetch origin main", "Request just the main branch and refresh its mapped origin/main ref."],
+      ["git fetch --prune origin", "Also remove stale remote-tracking refs for branches deleted on origin."],
+      ["git fetch --tags origin", "Fetch all tags from origin in addition to the normally fetched refs."]
+    ],
+    "mistake": "Fetching updates your view of origin. It does not merge origin/main into local main.",
+    "tip": "After fetching, compare main with origin/main before deciding how to integrate the commits.",
+    "labs": [
+      ["Fetch from origin with git fetch, naming the remote and using no options or branch names.", "git fetch origin", "origin/main advances by two commits. Local main and the checked-out files stay put.", "Give fetch only the remote name."],
+      ["Use git fetch with the long prune flag before origin to clean up stale remote-tracking branches.", "git fetch --prune origin", "A stale origin/old-demo ref disappears because old-demo was deleted on origin.", "Place --prune between fetch and the remote."]
+    ],
+    "check": ["Does git fetch origin merge origin/main into the current branch? Answer yes or no.", "no", "Fetching and merging are separate operations."]
+  },
+  {
+    "id": "git-pull",
+    "name": "git pull",
+    "title": "Bring the current branch up to date",
+    "meaning": "Fetch remote work and integrate the selected branch into the current branch.",
+    "story": "Memory aid: think of pull as fetch followed by an integration step.",
+    "source": "https://git-scm.com/docs/git-pull",
+    "intro": "Local main tracks origin/main. Sometimes you are simply behind; other times you and a teammate have both committed. Choose how Git should handle those two situations.",
+    "examples": [
+      ["git pull --ff-only", "Use the configured upstream and refuse to integrate divergent histories."],
+      ["git pull --ff-only origin main", "Fetch main from origin and allow only a fast-forward update."],
+      ["git pull --rebase origin main", "Replay local commits on top of the fetched main when the histories diverge."],
+      ["git pull --no-rebase origin main", "Use merge rather than rebase for integration."],
+      ["git pull --no-rebase --no-ff origin main", "Request a merge commit even when incoming work could be fast-forwarded."]
+    ],
+    "mistake": "The branch named after origin is the source. Pull integrates it into whichever branch you currently have checked out.",
+    "tip": "Use --ff-only when you want to stop and inspect any divergence yourself.",
+    "labs": [
+      ["Use git pull with --ff-only before origin main to update the current branch from main on origin.", "git pull --ff-only origin main", "With local main two commits behind and no local commits ahead, main advances without a merge commit.", "Put the remote before the source branch."],
+      ["Use git pull with the long rebase flag before origin main to replay local commits onto fetched main.", "git pull --rebase origin main", "A nonconflicting local commit is replayed on top of the new team commits.", "Use --rebase before the remote name."]
+    ],
+    "check": ["Which long git pull flag permits only fast-forward integration?", "--ff-only", "With --ff-only, divergent branches cause integration to stop."]
+  },
+  {
+    "id": "git-push",
+    "name": "git push",
+    "title": "Publish a review branch",
+    "meaning": "Send needed objects and request updates to refs in another repository.",
+    "story": "Trivia: a push refspec can give the source and destination branches different names.",
+    "source": "https://git-scm.com/docs/git-push",
+    "intro": "Your commits are on a local branch called fixes. The team reviews branches on origin. Preview the update, then publish the branch under the agreed name.",
+    "examples": [
+      ["git push --dry-run origin fixes", "Preview the proposed update without sending it."],
+      ["git push origin fixes", "Push local fixes to the same branch name on origin under the usual settings."],
+      ["git push -u origin fixes", "Push fixes and set its upstream on success."],
+      ["git push origin fixes:review", "Update review on origin from local fixes."],
+      ["git push origin tag v1.0", "Push the local tag v1.0 to the same tag name on origin."]
+    ],
+    "mistake": "Edits in the working tree or staging area are not part of the branch tip you push.",
+    "tip": "If a push is rejected as non-fast-forward, fetch and inspect the remote commits before retrying.",
+    "labs": [
+      ["Preview pushing fixes to origin with git push and the long dry-run flag before the remote.", "git push --dry-run origin fixes", "Git reports the proposed fixes update without creating the remote branch.", "Use --dry-run followed by the remote and branch."],
+      ["Use git push to publish local fixes as review on origin with a short source:destination refspec.", "git push origin fixes:review", "The new review branch on origin points to the local fixes commit.", "Put the local branch to the left of the colon."]
+    ],
+    "check": ["Which short git push flag sets the upstream on a successful push?", "-u", "The -u flag is short for --set-upstream."]
+  },
+  {
+    "id": "git-upstream-tracking",
+    "name": "upstream tracking",
+    "title": "Connect a local branch to its upstream",
+    "meaning": "Configure which branch a local branch normally pulls from and compares itself with.",
+    "story": "Trivia: git branch -vv can show the upstream name alongside a local branch.",
+    "source": "https://git-scm.com/docs/git-branch",
+    "intro": "You created local fixes before fetching origin/fixes. Both refs now exist, but local fixes has no upstream. Connect them so Git can report whether your branch is ahead or behind.",
+    "examples": [
+      ["git branch -vv", "List local branches with commit details and configured upstreams."],
+      ["git branch -u origin/fixes fixes", "Set the upstream of local fixes to origin/fixes."],
+      ["git branch --set-upstream-to=origin/fixes", "Set origin/fixes as the upstream of the current branch."],
+      ["git branch --unset-upstream fixes", "Remove the upstream setting from local fixes."],
+      ["git branch --track review origin/fixes", "Create a new local review branch at origin/fixes and configure tracking."]
+    ],
+    "mistake": "Setting an upstream neither moves the local branch tip nor downloads new commits.",
+    "tip": "Fetch before relying on ahead and behind counts. Git computes them from locally available refs.",
+    "labs": [
+      ["Use git branch -u to set origin/fixes as the upstream of fixes, naming both branches explicitly.", "git branch -u origin/fixes fixes", "Local fixes now tracks origin/fixes.", "Place the upstream first and the local branch last."],
+      ["Use git branch with the long unset-upstream flag to remove tracking from fixes by name.", "git branch --unset-upstream fixes", "The fixes branch still exists but has no configured upstream.", "Put the local branch name after --unset-upstream."]
+    ],
+    "check": ["Which short git branch flag sets an existing branch's upstream?", "-u", "With git branch, -u is short for --set-upstream-to."]
+  },
+  {
+    "id": "git-gitignore",
+    "name": ".gitignore",
+    "title": "Keep generated files out of reviews",
+    "meaning": "Write patterns that tell Git which untracked paths to ignore.",
+    "story": "Trivia: within one .gitignore file, the last matching pattern decides whether a path is ignored.",
+    "source": "https://git-scm.com/docs/gitignore",
+    "intro": "Your build creates logs throughout the project and a build directory at the repository root. Each example is a line in the root .gitignore file. All example paths are untracked.",
+    "examples": [
+      ["*.log", "Ignore names ending in .log at any depth."],
+      ["!sample.log", "After *.log, make sample.log eligible for tracking again wherever its parent is visible."],
+      ["/build/", "Ignore only the build directory at the repository root and its contents."],
+      ["cache/", "Ignore directories named cache at any depth."],
+      ["/.env", "Ignore the root .env path without matching nested .env paths."]
+    ],
+    "mistake": "Adding a pattern does not stop Git from tracking a file already in the index.",
+    "tip": "A leading slash anchors a name to the directory containing the ignore file. A trailing slash restricts a pattern to directories.",
+    "labs": [
+      ["Write a root .gitignore pattern with one * and no slashes to ignore names ending in .log at any depth.", "*.log", "Both app.log and logs/debug.log disappear from the untracked file list.", "Put the wildcard before the literal suffix."],
+      ["Write a root .gitignore line with leading and trailing slashes to ignore only the root build directory.", "/build/", "Git ignores build/output.txt but still reports an untracked src/build/output.txt.", "Place the directory name between two slashes."]
+    ],
+    "check": ["Which character starts a negated .gitignore pattern?", "!", "A leading ! can override an earlier exclusion when the parent directory is not excluded."]
+  },
+  {
+    "id": "git-ls-files",
+    "name": "git ls-files",
+    "title": "Check which files Git knows about",
+    "meaning": "List paths using information from the index and working tree.",
+    "story": "Trivia: with no selection options, git ls-files defaults to listing cached paths from the index.",
+    "source": "https://git-scm.com/docs/git-ls-files",
+    "intro": "From the repository root, you see a tracked README.md, an untracked draft.txt and an ignored debug.log. Find out which paths are already in the index and which still need attention.",
+    "examples": [
+      ["git ls-files", "List paths in the index."],
+      ["git ls-files -m", "List tracked paths with unstaged changes, including unstaged deletions."],
+      ["git ls-files -d", "List paths deleted from the working tree but still in the index."],
+      ["git ls-files -o --exclude-standard", "List untracked paths after applying standard ignore rules."],
+      ["git ls-files -s", "Show the mode, object ID and stage number for each index entry along with its path."]
+    ],
+    "mistake": "The -o option alone can include ignored files. Add --exclude-standard to honor the usual ignore rules.",
+    "tip": "Use -d when you suspect a tracked file was removed from disk but its deletion has not been staged.",
+    "labs": [
+      ["Use git ls-files without arguments to list paths in the index.", "git ls-files", "README.md appears, while draft.txt and debug.log do not.", "The default selection is the index."],
+      ["List untracked, nonignored paths with git ls-files using short -o followed by the standard exclusion flag.", "git ls-files -o --exclude-standard", "Git lists draft.txt and leaves out the ignored debug.log.", "The long option is --exclude-standard."]
+    ],
+    "check": ["Which short git ls-files flag selects unstaged deletions specifically?", "-d", "The -d option selects paths missing from disk but present in the index."]
+  },
+  {
+    "id": "git-mv",
+    "name": "git mv",
+    "title": "Move tracked notes into a docs folder",
+    "meaning": "Move or rename tracked files or directories and update the index.",
+    "story": "Trivia: git mv accepts multiple sources when the destination is an existing directory.",
+    "source": "https://git-scm.com/docs/git-mv",
+    "intro": "The team is reorganizing tracked notes. Assume docs/ exists, the destination names are free and each example starts with the original files in place.",
+    "examples": [
+      ["git mv -n guide.md docs/", "Preview moving guide.md into docs/."],
+      ["git mv guide.md docs/", "Move guide.md into docs/ and stage the path change."],
+      ["git mv guide.md manual.md", "Rename guide.md in the current directory."],
+      ["git mv guide.md faq.md docs/", "Move both files into the existing docs directory."],
+      ["git mv -v notes docs/notes", "Move the tracked notes directory and report the move."]
+    ],
+    "mistake": "A successful git mv updates the index, but you still need to commit the change.",
+    "tip": "Use a dry run before moving several files into one directory.",
+    "labs": [
+      ["Preview moving guide.md into docs/ with git mv, its short dry-run flag and the directory operand docs/.", "git mv -n guide.md docs/", "Git reports the planned move. The file and index stay in place.", "Put -n before the source path."],
+      ["Use git mv to rename guide.md to manual.md in place, with bare filenames and no flags.", "git mv guide.md manual.md", "The file is now named manual.md and the path change is staged.", "Write the old name before the new name."]
+    ],
+    "check": ["Which short git mv flag requests a dry run?", "-n", "The -n flag previews the move without changing paths."]
+  },
+  {
+    "id": "git-grep",
+    "name": "git grep",
+    "title": "Find a marker in the code under review",
+    "meaning": "Search for matching lines in tracked working files, the index or a specified tree.",
+    "story": "Trivia: git grep can search a committed tree without checking it out.",
+    "source": "https://git-scm.com/docs/git-grep",
+    "intro": "A TODO appears in the staged version of src/app.c on line 12. You removed it in the working file but have not staged that edit. Search each version to see what the next commit would contain.",
+    "examples": [
+      ["git grep TODO", "Search tracked working files for TODO."],
+      ["git grep -n TODO -- src/", "Show matching working lines under src/ with line numbers."],
+      ["git grep --cached TODO", "Search the staged contents in the index."],
+      ["git grep -n --cached TODO -- src/", "Show numbered matches in the index under src/."],
+      ["git grep TODO HEAD -- src/", "Search the committed src/ tree at HEAD."]
+    ],
+    "mistake": "A clean search of the working files can miss a TODO still present in the index.",
+    "tip": "Use -- to separate the search pattern and any revision from the paths to search.",
+    "labs": [
+      ["Search the index for TODO using git grep with only the long cached flag before the pattern.", "git grep --cached TODO", "The staged TODO in src/app.c appears even though the working copy no longer contains it.", "Use --cached to read the index."],
+      ["Use git grep with -n then --cached to find TODO in staged src/ files, separating src/ with --.", "git grep -n --cached TODO -- src/", "The result identifies src/app.c, line 12, and the staged text containing TODO.", "Put TODO between the options and the path separator."]
+    ],
+    "check": ["Which short git grep flag adds line numbers to matches?", "-n", "The -n flag prefixes each matching line with its line number."]
+  },
+  {
+    "id": "git-blame",
+    "name": "git blame",
+    "title": "Trace a surprising line to its commit",
+    "meaning": "Annotate file lines with the revision and author that last changed them.",
+    "story": "Trivia: git blame automatically follows whole-file renames through history.",
+    "source": "https://git-scm.com/docs/git-blame",
+    "intro": "A timeout setting is on line 12 of the unchanged tracked file src/app.c. Look up the commit behind that line so you can read why the setting changed.",
+    "examples": [
+      ["git blame src/app.c", "Annotate the whole file."],
+      ["git blame -L 12,12 src/app.c", "Limit the annotation to line 12."],
+      ["git blame -L 10,15 src/app.c", "Annotate lines 10 through 15, including both endpoints."],
+      ["git blame -w src/app.c", "Ignore whitespace differences when tracing changes."],
+      ["git blame HEAD~1 -- src/app.c", "Annotate the version in the first parent of HEAD, assuming the path existed there."]
+    ],
+    "mistake": "The last edit to a line may be a formatting change. Its author may not have introduced the behavior.",
+    "tip": "Read the attributed commit message and surrounding diff to understand the reason for a change.",
+    "labs": [
+      ["Use git blame -L with equal numeric start and end lines to annotate only line 12 of src/app.c.", "git blame -L 12,12 src/app.c", "One annotation shows the commit and author for the timeout line.", "Separate the two line numbers with a comma."],
+      ["Use git blame with only the short ignore-whitespace flag before src/app.c to annotate the whole file.", "git blame -w src/app.c", "A whitespace-only edit no longer gets credit for the timeout line.", "Use lowercase -w before the path."]
+    ],
+    "check": ["Which short git blame option takes a line range?", "-L", "Uppercase -L limits annotation to a specified range."]
+  },
+  {
+    "id": "git-shortlog",
+    "name": "git shortlog",
+    "title": "Summarize contributions for a release",
+    "meaning": "Group commits by contributor and show their subjects or counts.",
+    "story": "Trivia: git shortlog groups by author by default, but it can group by committer instead.",
+    "source": "https://git-scm.com/docs/git-shortlog",
+    "intro": "The last release was tagged v1.0. You are preparing acknowledgments for changes since then. Use HEAD explicitly as the tip of the history to summarize.",
+    "examples": [
+      ["git shortlog HEAD", "Group commit subjects reachable from HEAD by author."],
+      ["git shortlog -s HEAD", "Show just the commit count and name for each author."],
+      ["git shortlog -sn HEAD", "List author counts from highest to lowest."],
+      ["git shortlog -sne HEAD", "Include author email addresses in the count ranking."],
+      ["git shortlog -sn v1.0..HEAD", "Rank authors for commits reachable from HEAD but not from v1.0."]
+    ],
+    "mistake": "A commit count does not measure lines changed or the amount of effort involved.",
+    "tip": "Specify a revision explicitly so shortlog knows which history to use even when standard input is redirected.",
+    "labs": [
+      ["Use git shortlog with only -s and explicit HEAD to show counts by author without commit subjects.", "git shortlog -s HEAD", "Each author has a count instead of a list of subjects.", "Put the summary flag before HEAD."],
+      ["Rank author counts since v1.0 using git shortlog with combined -sn and a two-dot range ending at HEAD.", "git shortlog -sn v1.0..HEAD", "Authors are listed by descending count for commits in HEAD's history outside v1.0's history.", "Join v1.0 and HEAD with two dots."]
+    ],
+    "check": ["Which short git shortlog flag sorts by descending commit count?", "-n", "Numeric ordering puts authors with more commits first."]
+  },
+  {
+    "id": "git-worktree",
+    "name": "git worktree",
+    "title": "Review another branch beside your current work",
+    "meaning": "Manage multiple working trees attached to a single repository.",
+    "story": "Trivia: linked working trees share repository objects but each has its own HEAD and index.",
+    "source": "https://git-scm.com/docs/git-worktree",
+    "intro": "You have unfinished edits on main. The existing local review branch is free to check out, and the sibling path ../review is unused. Open that branch in its own directory while keeping your current files in place.",
+    "examples": [
+      ["git worktree list", "Show the paths, commits and branch information for working trees."],
+      ["git worktree add ../review review", "Check out the existing review branch in a linked working tree."],
+      ["git worktree add -b hotfix ../hotfix main", "Create a new hotfix branch from main and check it out at ../hotfix."],
+      ["git worktree add --detach ../snapshot HEAD", "Create a detached working tree at the current commit."],
+      ["git worktree remove ../review", "Remove the clean linked working tree at ../review and keep the review branch."]
+    ],
+    "mistake": "By default, Git refuses to check out a branch already checked out in another working tree.",
+    "tip": "Run git worktree list to find where each branch is checked out before adding another working tree.",
+    "labs": [
+      ["Use git worktree add with path ../review and explicit existing branch review, without flags.", "git worktree add ../review review", "The sibling directory contains review while the unfinished edits on main stay in the original directory.", "Put the new directory before the branch name."],
+      ["Use git worktree remove with no flags to remove the clean linked working tree at ../review.", "git worktree remove ../review", "The linked directory is removed and the local review branch remains.", "Pass the working tree path to remove."]
+    ],
+    "check": ["Which git worktree subcommand shows all working tree paths? Give only the subcommand.", "list", "The list subcommand reports the main working tree and linked working trees."]
+  }
+]

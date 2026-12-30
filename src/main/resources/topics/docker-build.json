@@ -1,0 +1,278 @@
+[
+  {
+    "id":"docker-from",
+    "name":"FROM",
+    "title":"Choose a starting image",
+    "meaning":"Start a build stage and select its base image.",
+    "story":"Trivia: A single Dockerfile can contain several FROM instructions, each starting a new stage.",
+    "source":"https://docs.docker.com/reference/dockerfile/#from",
+    "intro":"A service needs Python, but a standalone binary might need no runtime at all. Choose the starting filesystem for each build.",
+    "examples":[
+      ["FROM alpine:3.21","Start with the Alpine 3.21 image."],
+      ["FROM python:3.13-slim","Start with Python 3.13 on a slim base."],
+      ["FROM node:22 AS builder","Name the Node.js stage builder for later reference."],
+      ["FROM builder AS tests","Start a tests stage based on the earlier builder stage."],
+      ["FROM scratch","Start with an empty filesystem."]
+    ],
+    "mistake":"An empty scratch base supplies neither a shell nor standard utilities.",
+    "tip":"Use an explicit tag to show which version you intend to build from.",
+    "labs":[
+      ["Use FROM to start an unnamed stage from alpine:3.21.","FROM alpine:3.21","The stage starts with the Alpine 3.21 filesystem.","Put the tagged image after FROM."],
+      ["Use FROM with uppercase AS to name a node:22 stage builder.","FROM node:22 AS builder","Later instructions can refer to the stage as builder.","Place AS and the stage name after the image."]
+    ],
+    "check":["Which special FROM base starts empty?","scratch","Docker treats scratch as an empty starting point."]
+  },
+  {
+    "id":"docker-workdir",
+    "name":"WORKDIR",
+    "title":"Set the working directory",
+    "meaning":"Set the directory used by subsequent instructions and the default directory for the container process.",
+    "story":"Trivia: WORKDIR creates the directory if it does not exist, even if no later instruction uses it.",
+    "source":"https://docs.docker.com/reference/dockerfile/#workdir",
+    "intro":"Your project keeps source files and tests under /app. Set an absolute starting point, then follow how relative paths change the working directory.",
+    "examples":[
+      ["WORKDIR /app","Set the working directory to /app."],
+      ["WORKDIR src","From /app, move into /app/src."],
+      ["WORKDIR lib","From /app/src, move into /app/src/lib."],
+      ["WORKDIR /app/tests","Switch to /app/tests regardless of the previous directory."],
+      ["WORKDIR /","Reset the working directory to the filesystem root."]
+    ],
+    "mistake":"A relative first WORKDIR can unexpectedly extend a directory inherited from the base image.",
+    "tip":"Set an absolute WORKDIR before using relative destinations in COPY.",
+    "labs":[
+      ["Use WORKDIR with the absolute path /app.","WORKDIR /app","Subsequent instructions use /app as their working directory.","Start the path with a slash."],
+      ["From /app, use WORKDIR with the relative path src.","WORKDIR src","The working directory becomes /app/src.","Leave off the leading slash."]
+    ],
+    "check":["After WORKDIR /app and WORKDIR src, what is the absolute working directory?","/app/src","The relative path src extends /app."]
+  },
+  {
+    "id":"docker-copy",
+    "name":"COPY",
+    "title":"Bring project files into the image",
+    "meaning":"Copy files or directories from the build context or another source into the current stage.",
+    "story":"Trivia: Copying a directory copies its contents into the destination, rather than nesting the source directory itself.",
+    "source":"https://docs.docker.com/reference/dockerfile/#copy",
+    "intro":"A Python service has a dependency list, source tree and startup script in its build context. Assume a Linux image with WORKDIR /app.",
+    "examples":[
+      ["COPY requirements.txt ./","Place requirements.txt in /app."],
+      ["COPY src/ ./src/","Copy the contents of src into /app/src."],
+      ["COPY settings.json /etc/service.json","Give the copied file a new absolute path."],
+      ["COPY README.md LICENSE /docs/","Copy two files into the same directory."],
+      ["COPY --chmod=755 start.sh /usr/local/bin/start","Install the script with executable permissions."]
+    ],
+    "mistake":"With a single file, a destination such as /app/config can become a filename when the directory does not exist.",
+    "tip":"End a directory destination with a slash to make the intent clear.",
+    "labs":[
+      ["Use COPY to place requirements.txt in the working directory using ./ as the destination.","COPY requirements.txt ./","The dependency file keeps its original name.","Write the source before the destination."],
+      ["Use COPY to save settings.json as /etc/service.json.","COPY settings.json /etc/service.json","The image contains the settings at /etc/service.json.","Use the full new filename as the destination."]
+    ],
+    "check":["Which end of a COPY instruction holds the destination: first or last?","last","All source paths precede the destination."]
+  },
+  {
+    "id":"dockerfile-run",
+    "name":"RUN",
+    "title":"Prepare files during the build",
+    "meaning":"Execute a build-time command and record its filesystem changes in the image.",
+    "story":"Trivia: Docker can reuse a cached RUN result instead of executing the command again.",
+    "source":"https://docs.docker.com/reference/dockerfile/#run",
+    "intro":"An Alpine image needs a data directory and a marker file before anyone starts a container. Compare shell syntax with an explicit argument list.",
+    "examples":[
+      ["RUN mkdir -p /app/data","Create the data directory and any missing parents."],
+      ["RUN touch /app/data/ready","Create an empty marker in the existing directory."],
+      ["RUN echo ready > /app/status","Use shell redirection to write a status file."],
+      ["RUN chmod 644 /app/status","Make the owner able to write and everyone able to read the file."],
+      ["RUN [\"test\", \"-f\", \"/app/status\"]","Use exec form to fail the build if the path is not a regular file."]
+    ],
+    "mistake":"Changing directories with cd in one RUN does not set the directory for the next RUN.",
+    "tip":"Use WORKDIR for a persistent working directory and shell form when you need redirection.",
+    "labs":[
+      ["Use shell-form RUN and mkdir -p to create /app/data.","RUN mkdir -p /app/data","The resulting filesystem contains /app/data.","Put the parent-creation flag before the path."],
+      ["Use shell-form RUN and touch to create /app/data/ready in an existing directory.","RUN touch /app/data/ready","A new empty marker file appears at that path.","Pass the absolute filename to touch."]
+    ],
+    "check":["Which Dockerfile instruction executes a command at build time?","RUN","RUN prepares the image during the build."]
+  },
+  {
+    "id":"docker-arg",
+    "name":"ARG",
+    "title":"Accept build-time settings",
+    "meaning":"Declare a build argument that the builder can set, optionally with a default value.",
+    "story":"Trivia: An ARG before the first FROM can supply the base tag but must be redeclared inside a stage to be used there.",
+    "source":"https://docs.docker.com/reference/dockerfile/#arg",
+    "intro":"A release team wants to select a Python version and label each build. Declare the version before FROM and bring it into scope inside the stage.",
+    "examples":[
+      ["ARG PYTHON_VERSION=3.13","Declare a global version argument with a default before FROM."],
+      ["FROM python:${PYTHON_VERSION}-slim","Use the global argument in the base image tag."],
+      ["ARG PYTHON_VERSION","Make the global version available in this stage."],
+      ["ARG RELEASE","Declare a stage argument without a default."],
+      ["ARG MODE=production","Use production unless the builder supplies another mode."]
+    ],
+    "mistake":"ARG values can appear in build history or provenance, so they are unsuitable for secrets.",
+    "tip":"Use docker build --build-arg NAME=value to supply an argument.",
+    "labs":[
+      ["Use ARG to declare PYTHON_VERSION with the default 3.13.","ARG PYTHON_VERSION=3.13","The build uses 3.13 when no override is supplied.","Join the name and default with an equals sign."],
+      ["Use ARG to declare RELEASE without a default.","ARG RELEASE","The stage can receive a RELEASE value from the builder.","Write only the argument name after ARG."]
+    ],
+    "check":["Which docker build flag supplies an ARG value?","--build-arg","The flag accepts a build argument such as MODE=test."]
+  },
+  {
+    "id":"docker-env",
+    "name":"ENV",
+    "title":"Set environment defaults",
+    "meaning":"Set environment variables for subsequent instructions and containers started from the image.",
+    "story":"Trivia: The same ENV instruction can assign multiple variables using separate key=value pairs.",
+    "source":"https://docs.docker.com/reference/dockerfile/#env",
+    "intro":"A service reads its port, logging level and data directory from the environment. Give it defaults that operators can override when starting a container.",
+    "examples":[
+      ["ENV PORT=8080","Set the default PORT value to 8080."],
+      ["ENV LOG_LEVEL=info","Choose info as the default logging level."],
+      ["ENV APP_HOME=/srv/app","Define a base path for the application."],
+      ["ENV DATA_DIR=${APP_HOME}/data","Use the previously defined APP_HOME to set DATA_DIR."],
+      ["ENV MODE=production DEBUG=false","Set two environment defaults together."]
+    ],
+    "mistake":"Setting PORT alone does not publish a port or make an application listen on it.",
+    "tip":"Use docker run -e to override a default for one container.",
+    "labs":[
+      ["Use ENV with key=value syntax to set PORT to 8080.","ENV PORT=8080","Containers inherit PORT with the value 8080 by default.","Put the equals sign directly after PORT."],
+      ["Use one ENV line with key=value pairs to set MODE to production, then DEBUG to false.","ENV MODE=production DEBUG=false","Both defaults are stored in the image.","Separate the two assignments with a space."]
+    ],
+    "check":["Which persists as a container environment default: ARG or ENV?","ENV","ENV values are stored in the image configuration."]
+  },
+  {
+    "id":"docker-cmd",
+    "name":"CMD",
+    "title":"Choose a default startup command",
+    "meaning":"Provide the default command or default arguments for an image's entrypoint.",
+    "story":"Trivia: If a Dockerfile contains multiple CMD instructions, only the last one takes effect.",
+    "source":"https://docs.docker.com/reference/dockerfile/#cmd",
+    "intro":"A Python image normally starts a web service, but a developer may want a different command. Compare alternative defaults, assuming no entrypoint unless specified.",
+    "examples":[
+      ["CMD [\"python\", \"app.py\"]","Start the application with Python by default."],
+      ["CMD [\"python\", \"-m\", \"http.server\", \"8080\"]","Serve the working directory on port 8080."],
+      ["CMD [\"python\", \"--version\"]","Print the Python version and exit."],
+      ["CMD echo \"$HOME\"","Use shell form so the shell expands HOME at startup."],
+      ["CMD [\"--help\"]","Supply a default help flag to an existing exec-form entrypoint."]
+    ],
+    "mistake":"An exec-form array containing only \"python app.py\" asks Docker to find an executable with a space in its name.",
+    "tip":"Give each argument its own double-quoted JSON string in exec form.",
+    "labs":[
+      ["Use exec-form CMD to start python app.py. Separate array items with a comma and space.","CMD [\"python\", \"app.py\"]","The default command starts app.py with Python.","Use separate strings for python and app.py."],
+      ["Use exec-form CMD to pass only --help to an existing exec-form entrypoint.","CMD [\"--help\"]","The entrypoint receives --help by default.","Use a one-item JSON array."]
+    ],
+    "check":["Which CMD takes effect when several appear in one stage: first or last?","last","Each new CMD replaces the previous default."]
+  },
+  {
+    "id":"docker-entrypoint",
+    "name":"ENTRYPOINT",
+    "title":"Run an image like a command",
+    "meaning":"Configure the executable that starts when a container runs.",
+    "story":"Trivia: Arguments after the image name in docker run replace CMD defaults and follow an exec-form ENTRYPOINT.",
+    "source":"https://docs.docker.com/reference/dockerfile/#entrypoint",
+    "intro":"A command-line tool should run whenever someone starts its image. Set the executable in ENTRYPOINT so callers can supply different arguments.",
+    "examples":[
+      ["ENTRYPOINT [\"/usr/local/bin/report\"]","Run the installed report tool directly."],
+      ["ENTRYPOINT [\"python\", \"report.py\"]","Always invoke the script through Python."],
+      ["ENTRYPOINT [\"/entrypoint.sh\"]","Start an executable setup script at the filesystem root."],
+      ["ENTRYPOINT [\"wc\", \"-l\"]","Invoke wc with line counting already selected."],
+      ["ENTRYPOINT [\"cat\"]","Treat arguments supplied by the caller as inputs to cat."]
+    ],
+    "mistake":"Shell-form ENTRYPOINT ignores CMD and arguments supplied after the image name.",
+    "tip":"Pair an exec-form ENTRYPOINT with an exec-form CMD for replaceable default arguments.",
+    "labs":[
+      ["Use exec-form ENTRYPOINT to run /usr/local/bin/report with no fixed arguments.","ENTRYPOINT [\"/usr/local/bin/report\"]","The report executable starts when the container runs.","Put the absolute path in a one-item JSON array."],
+      ["Use exec-form ENTRYPOINT to run wc with -l. Separate array items with a comma and space.","ENTRYPOINT [\"wc\", \"-l\"]","The container invokes wc in line-counting mode.","Put wc and its flag in separate strings."]
+    ],
+    "check":["Which docker run flag overrides the configured ENTRYPOINT?","--entrypoint","The flag selects another executable for this run."]
+  },
+  {
+    "id":"docker-healthcheck",
+    "name":"HEALTHCHECK",
+    "title":"Check whether a service responds",
+    "meaning":"Define a command Docker runs periodically inside a container to determine its health.",
+    "story":"Trivia: A container with a health check starts with health status starting and becomes healthy after a successful check.",
+    "source":"https://docs.docker.com/reference/dockerfile/#healthcheck",
+    "intro":"A web process can stay alive while it stops responding. Assume the image includes curl and a shell, and the service listens on port 80.",
+    "examples":[
+      ["HEALTHCHECK CMD curl -f http://localhost/health || exit 1","Report a failed HTTP probe with exit status 1."],
+      ["HEALTHCHECK --interval=30s CMD test -f /tmp/ready","Check for a readiness file at a 30-second interval."],
+      ["HEALTHCHECK --timeout=3s CMD curl -f http://localhost/ || exit 1","Allow the probe up to three seconds to finish."],
+      ["HEALTHCHECK --retries=5 CMD test -f /tmp/ready","Require five consecutive counted failures before marking the container unhealthy."],
+      ["HEALTHCHECK NONE","Disable a health check inherited from the base image."]
+    ],
+    "mistake":"Several HEALTHCHECK lines do not create independent probes. Only the last one takes effect.",
+    "tip":"Choose a probe that checks the behavior your users depend on.",
+    "labs":[
+      ["Use HEALTHCHECK with --interval=30s and shell-form CMD test -f /tmp/ready.","HEALTHCHECK --interval=30s CMD test -f /tmp/ready","The probe checks for a regular file at /tmp/ready every 30 seconds.","Place the interval before CMD."],
+      ["Use HEALTHCHECK to disable the inherited probe.","HEALTHCHECK NONE","The image no longer inherits the base image's probe.","Use the uppercase keyword meaning no check."]
+    ],
+    "check":["What exit code signals a successful health check?","0","Docker treats a zero exit status as success."]
+  },
+  {
+    "id":"docker-build",
+    "name":"docker build",
+    "title":"Build an image from a project",
+    "meaning":"Build an image using a Dockerfile and a build context.",
+    "story":"Trivia: The default Dockerfile is named Dockerfile and is located at the root of the build context.",
+    "source":"https://docs.docker.com/reference/cli/docker/buildx/build/",
+    "intro":"You are in the project root. Use the current directory as the build context and vary the image name, Dockerfile or build settings.",
+    "examples":[
+      ["docker build .","Build with the current directory as the context."],
+      ["docker build -t demo:dev .","Give the resulting image the local name demo:dev."],
+      ["docker build -f Dockerfile.test .","Use the project's test Dockerfile."],
+      ["docker build --build-arg MODE=test .","Supply test for the Dockerfile's MODE argument."],
+      ["docker build --no-cache .","Build without reusing cached build steps."]
+    ],
+    "mistake":"The -f option selects a Dockerfile but does not supply the required build context.",
+    "tip":"Read the final dot as the directory whose files are available to the build.",
+    "labs":[
+      ["Use docker build with -t to name the image demo:dev, placing the context . last.","docker build -t demo:dev .","The build output is tagged demo:dev.","Put the image reference immediately after -t."],
+      ["Use docker build with -f to select Dockerfile.test, placing the context . last.","docker build -f Dockerfile.test .","The builder reads Dockerfile.test with the current directory as context.","Put the Dockerfile name immediately after -f."]
+    ],
+    "check":["Which short docker build flag selects a Dockerfile?","-f","The -f option takes the path to the Dockerfile."]
+  },
+  {
+    "id":"docker-image-tag",
+    "name":"docker image tag",
+    "title":"Give an image another name",
+    "meaning":"Create a target image reference that points to an existing local image.",
+    "story":"Trivia: When the source reference omits a tag, Docker assumes latest.",
+    "source":"https://docs.docker.com/reference/cli/docker/image/tag/",
+    "intro":"The local image demo:dev has passed testing. Give the same image a release tag or a registry-qualified name without rebuilding it.",
+    "examples":[
+      ["docker image tag demo:dev demo:1.0","Add the release tag 1.0 to the same image."],
+      ["docker image tag demo:dev demo:latest","Explicitly point latest at the development image."],
+      ["docker image tag demo:dev team/demo:dev","Add the team namespace to the target name."],
+      ["docker image tag demo:dev registry.example.com/team/demo:1.0","Prepare a reference for a specific registry."],
+      ["docker image tag demo:dev localhost:5000/demo:test","Name the image for a local registry on port 5000."]
+    ],
+    "mistake":"Tagging an image with a registry address does not upload it.",
+    "tip":"Read the operands from left to right as existing name, then new name.",
+    "labs":[
+      ["Use docker image tag to give demo:dev the additional name demo:1.0.","docker image tag demo:dev demo:1.0","Both local names refer to the same image ID.","Write the existing reference first."],
+      ["Use docker image tag to name demo:dev as localhost:5000/demo:test.","docker image tag demo:dev localhost:5000/demo:test","The local image gains a registry-qualified test reference.","Include the port before the slash in the target."]
+    ],
+    "check":["What source tag is assumed when omitted from docker image tag?","latest","An untagged source name is resolved with the latest tag."]
+  },
+  {
+    "id":"docker-multi-stage-builds",
+    "name":"Multi-stage builds",
+    "title":"Ship the output without the build tools",
+    "meaning":"Use multiple FROM instructions and copy selected artifacts between stages.",
+    "story":"Trivia: Unnamed stages can be referenced by number, starting at zero.",
+    "source":"https://docs.docker.com/build/building/multi-stage/",
+    "intro":"A Go project has a standalone main.go in its build context. Read the five Dockerfile lines in order to compile a binary and place it in an empty final image.",
+    "examples":[
+      ["FROM golang:1.24 AS build","Name the stage that contains the Go compiler."],
+      ["COPY main.go /src/main.go","Bring the program into the build stage."],
+      ["RUN CGO_ENABLED=0 go build -o /hello /src/main.go","Compile the standalone program to /hello with cgo disabled."],
+      ["FROM scratch AS runtime","Start a new empty stage named runtime."],
+      ["COPY --from=build /hello /hello","Copy only the compiled binary from build into runtime."]
+    ],
+    "mistake":"A plain COPY reads from the build context, so it cannot retrieve a binary created only in an earlier stage.",
+    "tip":"Use stage names rather than numbers so references survive reordering.",
+    "labs":[
+      ["Use FROM scratch with uppercase AS to name the final stage runtime.","FROM scratch AS runtime","The runtime stage starts empty, without the Go compiler.","Put the stage name after AS."],
+      ["Use COPY with --from=build to copy /hello to /hello in the current stage.","COPY --from=build /hello /hello","The current stage receives the compiled binary at /hello.","Put the stage selector before both absolute paths."]
+    ],
+    "check":["What number identifies the first unnamed stage in COPY --from?","0","Docker numbers stages from zero."]
+  }
+]

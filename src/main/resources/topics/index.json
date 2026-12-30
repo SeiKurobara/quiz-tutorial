@@ -1,0 +1,11 @@
+[
+  {"course":"linux","file":"linux-files","level":"Beginner","title":"Files and links"},
+  {"course":"linux","file":"linux-text","level":"Intermediate","title":"Text pipelines"},
+  {"course":"linux","file":"linux-shell","level":"Advanced","title":"Systems and Bash"},
+  {"course":"git","file":"git-workflow","level":"Beginner","title":"Local workflows"},
+  {"course":"git","file":"git-team","level":"Intermediate","title":"Team workflows"},
+  {"course":"git","file":"git-history","level":"Advanced","title":"History and recovery"},
+  {"course":"docker","file":"docker-runtime","level":"Beginner","title":"Container operations"},
+  {"course":"docker","file":"docker-build","level":"Intermediate","title":"Building images"},
+  {"course":"docker","file":"docker-ops","level":"Advanced","title":"Storage, networking and Compose"}
+]

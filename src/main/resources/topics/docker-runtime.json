@@ -1,0 +1,278 @@
+[
+  {
+    "id":"docker-pull",
+    "name":"docker pull",
+    "title":"Fetch an image before a workshop",
+    "meaning":"Download an image from a registry into the local image store.",
+    "story":"Trivia: Docker uses the tag latest when you omit both a tag and a digest.",
+    "source":"https://docs.docker.com/reference/cli/docker/image/pull/",
+    "intro":"Your workshop uses Alpine Linux. Fetch the image while the network is available so the class can start containers later. Assume the registry offers both Linux architectures shown.",
+    "examples":[
+      ["docker pull alpine","Fetch alpine:latest from Docker Hub."],
+      ["docker pull alpine:3.20","Fetch the tag used in the workshop."],
+      ["docker pull -q alpine:3.20","Suppress the layer progress display."],
+      ["docker pull --platform linux/amd64 alpine:3.20","Request the Linux AMD64 image."],
+      ["docker pull --platform linux/arm64 alpine:3.20","Request the Linux ARM64 image."]
+    ],
+    "mistake":"The tag latest does not guarantee the newest release. The publisher chooses what it points to.",
+    "tip":"Use a digest when you need the exact same image contents on every machine.",
+    "labs":[
+      ["Use docker pull to fetch alpine:3.20 with no flags.","docker pull alpine:3.20","Docker reports that alpine:3.20 is downloaded or up to date.","Put the tag after a colon."],
+      ["Use docker pull with --platform and a space to fetch alpine:3.20 for linux/arm64.","docker pull --platform linux/arm64 alpine:3.20","Docker selects the ARM64 variant for Linux.","Put the platform before the image reference."]
+    ],
+    "check":["Which tag does docker pull alpine request?","latest","An image name alone implies the latest tag."]
+  },
+  {
+    "id":"docker-run",
+    "name":"docker run",
+    "title":"Start a disposable test",
+    "meaning":"Create and start a new container from an image.",
+    "story":"Trivia: Docker can pull a missing image automatically when you run a container.",
+    "source":"https://docs.docker.com/reference/cli/docker/container/run/",
+    "intro":"You need a quick Linux shell command and a web server that stays up after the terminal prompt returns. Treat each example as a separate trial with the name web available.",
+    "examples":[
+      ["docker run alpine:3.20 echo ready","Run echo in a new container and leave the stopped container behind."],
+      ["docker run --rm alpine:3.20 echo ready","Remove the container automatically after echo exits."],
+      ["docker run --rm -it alpine:3.20 sh","Open an interactive shell and remove the container on exit."],
+      ["docker run -d --name web nginx:alpine","Start a named web server in the background."],
+      ["docker run -d -p 127.0.0.1:8080:80 nginx:alpine","Publish container port 80 on host loopback port 8080."]
+    ],
+    "mistake":"Options after the image name become part of the container command rather than options for docker run.",
+    "tip":"Read the command in three parts: Docker options, image reference, then the command and its arguments.",
+    "labs":[
+      ["Use docker run with --rm to execute echo ready in alpine:3.20.","docker run --rm alpine:3.20 echo ready","The terminal prints ready and Docker removes the container.","Put --rm before the image and echo after it."],
+      ["Use docker run with -d then --name web to start nginx:alpine.","docker run -d --name web nginx:alpine","Docker prints a container ID and web runs in the background.","Place both options before nginx:alpine."]
+    ],
+    "check":["Which short docker run flag starts a container in detached mode?","-d","Detached mode returns control to the terminal while the container runs."]
+  },
+  {
+    "id":"docker-create",
+    "name":"docker create",
+    "title":"Prepare a container for later",
+    "meaning":"Create a container and save its configuration without starting its process.",
+    "story":"Trivia: A newly created container has the status created until it starts.",
+    "source":"https://docs.docker.com/reference/cli/docker/container/create/",
+    "intro":"A deployment window opens at noon. Prepare the container now so the operator can start it by name later. Each example assumes the requested name is available.",
+    "examples":[
+      ["docker create nginx:alpine","Prepare a web server with a generated container name."],
+      ["docker create --name web nginx:alpine","Reserve the name web for the prepared server."],
+      ["docker create --name web -p 127.0.0.1:8080:80 nginx:alpine","Configure a loopback port mapping for startup."],
+      ["docker create --name probe alpine:3.20 echo ready","Save a one-shot command for a later start."],
+      ["docker create -it alpine:3.20 sh","Prepare a shell with open standard input and a pseudo-terminal."]
+    ],
+    "mistake":"The returned ID confirms creation. It does not mean the application is serving requests.",
+    "tip":"Use docker start web when it is time to launch the prepared server.",
+    "labs":[
+      ["Use docker create with --name web to prepare nginx:alpine.","docker create --name web nginx:alpine","Docker prints an ID and web stays in the created state.","Put the name option before the image."],
+      ["Use docker create with --name probe to configure alpine:3.20 to run echo ready later.","docker create --name probe alpine:3.20 echo ready","Docker prints an ID. The message ready has not been printed yet.","Place the saved command after the image."]
+    ],
+    "check":["What status does a container have immediately after docker create succeeds?","created","Docker has prepared the container but has not started its process."]
+  },
+  {
+    "id":"docker-stop",
+    "name":"docker stop",
+    "title":"Give a service time to shut down",
+    "meaning":"Ask running containers to exit and force them to stop if the grace period expires.",
+    "story":"Trivia: A timeout of -1 tells Docker to wait indefinitely for the container to exit.",
+    "source":"https://docs.docker.com/reference/cli/docker/container/stop/",
+    "intro":"Before maintenance, a worker needs time to finish its current job. Assume web and worker are running Linux containers without automatic removal at the start of each example.",
+    "examples":[
+      ["docker stop web","Stop web using its configured shutdown behavior."],
+      ["docker stop web worker","Request shutdown of both named containers."],
+      ["docker stop -t 30 worker","Allow up to 30 seconds before forcing the worker to stop."],
+      ["docker stop -t -1 worker","Wait for the worker to exit without a deadline."],
+      ["docker stop --signal SIGINT web","Send SIGINT as the initial shutdown signal."]
+    ],
+    "mistake":"The timeout is a maximum grace period. Docker can finish sooner if the process exits promptly.",
+    "tip":"Choose a timeout long enough for the application to finish pending writes.",
+    "labs":[
+      ["Use docker stop without flags to stop web and worker, in that order on the command line.","docker stop web worker","Docker reports both container names as they stop.","List both names after the command."],
+      ["Use docker stop with -t and a space to give worker a 30-second shutdown timeout.","docker stop -t 30 worker","The worker gets up to 30 seconds to exit before Docker forces it to stop.","Give the timeout in seconds before the name."]
+    ],
+    "check":["Which docker stop timeout value means wait indefinitely?","-1","A negative one disables the shutdown deadline."]
+  },
+  {
+    "id":"docker-restart",
+    "name":"docker restart",
+    "title":"Reload a service by restarting it",
+    "meaning":"Stop and start existing containers using their saved configuration.",
+    "story":"Trivia: The restart timeout controls how long Docker waits for shutdown before sending SIGKILL.",
+    "source":"https://docs.docker.com/reference/cli/docker/container/restart/",
+    "intro":"The web service reads a mounted configuration file only at startup. After editing the file, restart the service. Assume web and worker are running Linux containers.",
+    "examples":[
+      ["docker restart web","Restart the existing web container."],
+      ["docker restart web worker","Restart both named containers."],
+      ["docker restart -t 20 worker","Allow up to 20 seconds for worker to shut down before startup."],
+      ["docker restart --signal SIGINT web","Begin the shutdown phase with SIGINT."],
+      ["docker restart -t -1 worker","Wait indefinitely for worker to exit before starting it again."]
+    ],
+    "mistake":"Restarting a container does not switch it to a newly pulled image.",
+    "tip":"Check the application logs after a restart to see whether the new configuration loaded.",
+    "labs":[
+      ["Use docker restart without flags to restart web alone.","docker restart web","The existing web container starts again and Docker prints its name.","Supply the container name directly."],
+      ["Use docker restart with -t and a space to give worker a 20-second shutdown timeout.","docker restart -t 20 worker","Docker allows up to 20 seconds for shutdown, then starts worker again.","Place the timeout before worker."]
+    ],
+    "check":["Which short docker restart flag sets the shutdown timeout?","-t","The -t option takes a timeout in seconds."]
+  },
+  {
+    "id":"docker-logs",
+    "name":"docker logs",
+    "title":"Trace a failed request",
+    "meaning":"Read log output captured from a container's standard output and standard error.",
+    "story":"Trivia: Docker can add RFC3339Nano timestamps to log entries.",
+    "source":"https://docs.docker.com/reference/cli/docker/container/logs/",
+    "intro":"A request just failed on web. The service writes requests and errors to its output streams, and the logging driver supports reading them. Narrow the output before watching for another failure.",
+    "examples":[
+      ["docker logs web","Read the available log history for web."],
+      ["docker logs --tail 20 web","Show at most the last 20 lines."],
+      ["docker logs --since 10m web","Show entries from the past ten minutes."],
+      ["docker logs -t web","Prefix entries with timestamps."],
+      ["docker logs -f --tail 5 web","Show up to five recent lines and keep streaming new output."]
+    ],
+    "mistake":"A file written only inside the container does not automatically appear in docker logs.",
+    "tip":"Combine --tail with follow mode to avoid replaying a long history.",
+    "labs":[
+      ["Use docker logs with --since 10m to read the past ten minutes of logs from web.","docker logs --since 10m web","Only entries within the requested time window appear.","Put the duration before the container name."],
+      ["Use docker logs with -f then --tail 5 to follow web from its last five lines.","docker logs -f --tail 5 web","Up to five recent lines appear, followed by new entries as they arrive.","Put both flags before web."]
+    ],
+    "check":["Which short docker logs flag adds timestamps?","-t","The -t flag prefixes each log entry with a timestamp."]
+  },
+  {
+    "id":"docker-exec",
+    "name":"docker exec",
+    "title":"Look inside a running service",
+    "meaning":"Run an additional command in a running container.",
+    "story":"Trivia: A command launched by docker exec is not restarted when the container restarts.",
+    "source":"https://docs.docker.com/reference/cli/docker/container/exec/",
+    "intro":"The running web container uses nginx:alpine. Check its files and working directory while the server continues handling requests. Assume the standard Alpine utilities are available.",
+    "examples":[
+      ["docker exec web hostname","Print the hostname seen inside web."],
+      ["docker exec web ls /etc/nginx","List the server configuration directory."],
+      ["docker exec -w /tmp web pwd","Run pwd with /tmp as its working directory."],
+      ["docker exec -it web sh","Open an interactive shell with a pseudo-terminal."],
+      ["docker exec web sh -c 'pwd && ls'","Use a shell to list the current directory if pwd succeeds."]
+    ],
+    "mistake":"Docker expects an executable after the container name. A quoted chain of commands needs a shell to interpret it.",
+    "tip":"Use sh on minimal images that do not include Bash.",
+    "labs":[
+      ["Use docker exec without flags to run ls /etc/nginx in web.","docker exec web ls /etc/nginx","The terminal lists configuration files and directories inside web.","Put web before the executable."],
+      ["Use docker exec with -w /tmp to run pwd in web.","docker exec -w /tmp web pwd","The command prints /tmp.","Set the working directory before the container name."]
+    ],
+    "check":["Which short docker exec flag sets the working directory?","-w","The -w option selects the directory for the new command."]
+  },
+  {
+    "id":"docker-inspect",
+    "name":"docker inspect",
+    "title":"Read the saved container settings",
+    "meaning":"Return detailed information about Docker objects, optionally formatted with a Go template.",
+    "story":"Trivia: If different object types share a name, --type can restrict the lookup to one type.",
+    "source":"https://docs.docker.com/reference/cli/docker/inspect/",
+    "intro":"A teammate asks which image launched web and whether it is still running. Assume web uniquely identifies a running container created from nginx:alpine. Use single quotes around templates.",
+    "examples":[
+      ["docker inspect web","Return the full inspection data as a JSON array."],
+      ["docker inspect --type container web","Limit the lookup to containers."],
+      ["docker inspect -f '{{.State.Status}}' web","Print only the current container status."],
+      ["docker inspect -f '{{.Config.Image}}' web","Print the image reference supplied at creation."],
+      ["docker inspect -f '{{.RestartCount}}' web","Print the recorded restart count."]
+    ],
+    "mistake":"The top-level .Image field holds an image ID. Use .Config.Image for the configured image reference.",
+    "tip":"Inspect the full JSON first to find the field names and their capitalization.",
+    "labs":[
+      ["Use docker inspect -f on web with the single-quoted template {{.State.Status}}.","docker inspect -f '{{.State.Status}}' web","The terminal prints running.","Put the template between -f and web."],
+      ["Use docker inspect -f on web with the single-quoted template {{.Config.Image}}.","docker inspect -f '{{.Config.Image}}' web","The terminal prints nginx:alpine.","Place the quoted template before the object name."]
+    ],
+    "check":["Which docker inspect option restricts the lookup to an object type?","--type","For example, --type container selects only containers."]
+  },
+  {
+    "id":"docker-top",
+    "name":"docker top",
+    "title":"Find the busiest server process",
+    "meaning":"Display processes running in a container.",
+    "story":"Trivia: Docker accepts ps options after the container name.",
+    "source":"https://docs.docker.com/reference/cli/docker/container/top/",
+    "intro":"A web server has several worker processes. Check their IDs and CPU use from a Linux Docker host whose ps supports procps options. Assume web is running.",
+    "examples":[
+      ["docker top web","Show the default process listing for web."],
+      ["docker top web -o pid,comm","Show process IDs and command names."],
+      ["docker top web -o pid,ppid,comm","Include parent IDs to connect workers to their parent."],
+      ["docker top web -o user,pid,args","Show each process owner, ID and command arguments."],
+      ["docker top web -o pid,pcpu,comm --sort=-pcpu","List processes by descending CPU percentage."]
+    ],
+    "mistake":"The ps options belong after the container name. Their availability depends on the Docker host.",
+    "tip":"Compare a worker's PPID with the PID of the parent process.",
+    "labs":[
+      ["Use docker top on web with -o pid,comm to show IDs and command names.","docker top web -o pid,comm","The listing has PID and command-name columns.","Put the ps output option after web."],
+      ["Use docker top on web with -o pid,pcpu,comm then --sort=-pcpu for highest CPU first.","docker top web -o pid,pcpu,comm --sort=-pcpu","The process with the highest reported CPU percentage appears first.","The minus sign before pcpu requests descending order."]
+    ],
+    "check":["Which ps field in docker top web -o pid,ppid,comm gives the parent process ID?","ppid","The ppid field identifies the parent of each listed process."]
+  },
+  {
+    "id":"docker-stats",
+    "name":"docker stats",
+    "title":"Compare resource use across services",
+    "meaning":"Display container resource usage as a live stream or a single snapshot.",
+    "story":"Trivia: By default, docker stats shows running containers. The --all flag includes stopped containers too.",
+    "source":"https://docs.docker.com/reference/cli/docker/container/stats/",
+    "intro":"A Linux host runs web and worker. Compare their CPU and memory use, then capture a single reading for a support note.",
+    "examples":[
+      ["docker stats","Stream resource measurements for all running containers."],
+      ["docker stats web","Watch only web."],
+      ["docker stats web worker","Watch both named containers together."],
+      ["docker stats --no-stream web worker","Print one reading for each named container and exit."],
+      ["docker stats -a --no-stream","Take one snapshot including stopped containers."]
+    ],
+    "mistake":"A single reading can miss a brief spike. Use the live stream to watch changes over time.",
+    "tip":"Read memory usage alongside the memory limit to estimate remaining capacity.",
+    "labs":[
+      ["Use docker stats without flags to watch web and worker, listing web first.","docker stats web worker","The terminal refreshes resource measurements for both containers.","List the two names after stats."],
+      ["Use docker stats with -a then --no-stream for one snapshot including stopped containers.","docker stats -a --no-stream","Docker prints one table for all containers and returns to the prompt.","Use the short all flag before the snapshot option."]
+    ],
+    "check":["Which docker stats flag disables continuous updates?","--no-stream","Docker returns only the first set of measurements."]
+  },
+  {
+    "id":"docker-port",
+    "name":"docker port",
+    "title":"Find the host port for a service",
+    "meaning":"List a container's published port mappings or look up a specific container port.",
+    "story":"Trivia: A port lookup without a protocol uses TCP by default.",
+    "source":"https://docs.docker.com/reference/cli/docker/container/port/",
+    "intro":"The web container publishes TCP ports 80 and 443 on 127.0.0.1 at ports 8080 and 8443. A resolver named dns publishes both UDP and TCP port 53 on 127.0.0.1 at port 1053.",
+    "examples":[
+      ["docker port web","List both published web ports and their host bindings."],
+      ["docker port web 80","Look up container port 80 using the default protocol."],
+      ["docker port web 443/tcp","Find the host binding for HTTPS."],
+      ["docker port dns 53/udp","Look up the UDP binding for DNS."],
+      ["docker port dns 53/tcp","Look up the TCP binding for DNS."]
+    ],
+    "mistake":"The lookup takes the container port. Supplying the host port 8080 will not find the mapping for container port 80.",
+    "tip":"Include the protocol when a service handles both TCP and UDP.",
+    "labs":[
+      ["Use docker port to look up port 80 on web without a protocol suffix.","docker port web 80","The terminal prints 127.0.0.1:8080.","Put the container name before the port number."],
+      ["Use docker port to look up port 53 on dns with the explicit /udp suffix.","docker port dns 53/udp","The terminal prints 127.0.0.1:1053.","Attach the protocol directly to the port number."]
+    ],
+    "check":["Which protocol does docker port web 80 assume?","tcp","Omitting the suffix is equivalent to specifying 80/tcp."]
+  },
+  {
+    "id":"docker-cp",
+    "name":"docker cp",
+    "title":"Collect files from a container",
+    "meaning":"Copy files or directories between a container and the local filesystem.",
+    "story":"Trivia: Docker can copy files to or from a stopped container.",
+    "source":"https://docs.docker.com/reference/cli/docker/container/cp/",
+    "intro":"The web container holds a report at /tmp/report.txt and assets under /srv/assets. Your local directory contains note.txt and an empty backup directory. Assume all destination parents exist and each example starts fresh.",
+    "examples":[
+      ["docker cp web:/tmp/report.txt .","Copy the report into the current local directory."],
+      ["docker cp web:/tmp/report.txt ./backup/result.txt","Save the report locally under a new name."],
+      ["docker cp ./note.txt web:/tmp/note.txt","Send a local note into the container."],
+      ["docker cp web:/srv/assets ./backup","Copy the assets directory into backup as a subdirectory."],
+      ["docker cp web:/srv/assets/. ./backup","Copy the contents of assets directly into backup."]
+    ],
+    "mistake":"Docker does not create missing parent directories for the destination path.",
+    "tip":"Read the arguments from left to right: source first, destination second. The colon marks the container side.",
+    "labs":[
+      ["Use docker cp to copy web:/tmp/report.txt to the current local directory, written as a dot.","docker cp web:/tmp/report.txt .","A local file named report.txt appears in the current directory.","Put the container path first."],
+      ["Use docker cp to copy local ./note.txt to web:/tmp/note.txt.","docker cp ./note.txt web:/tmp/note.txt","The note appears at /tmp/note.txt inside web.","Place the local source before the container destination."]
+    ],
+    "check":["What two-character suffix on a docker cp source directory copies just its contents?","/.","A trailing /. selects the contents rather than the enclosing directory."]
+  }
+]

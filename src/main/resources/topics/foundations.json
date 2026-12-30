@@ -1,0 +1,266 @@
+[
+  {
+    "id": "linux-1",
+    "name": "pwd",
+    "title": "Where am I?",
+    "meaning": "Print the working directory as an absolute path.",
+    "story": "Memory aid: read pwd as print working directory. Trivia: Bash can print two different paths to the same directory when a symbolic link is involved.",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html",
+    "intro": "Two terminals both show project in the prompt. Before editing files, compare the full paths. A symbolic link is another name for a destination, so use the physical path to see where each link leads.",
+    "examples": [
+      ["pwd", "Print the working directory. In /home/lee/shop, the leading slash means the path starts at the filesystem root."],
+      ["pwd -L", "Show the logical path. If you entered through a symbolic link called shop, Bash can keep shop in the path."],
+      ["pwd -P", "Show the physical path. If shop links to /srv/store, you see /srv/store instead."],
+      ["pwd --help", "In Bash, read the built-in command's usage to compare the two path options."],
+      ["dirname \"$(pwd)\"", "Pass the printed path to dirname to see its parent. For /home/lee/shop the result is /home/lee."]
+    ],
+    "mistake": "Two different logical paths can lead to the same directory.",
+    "tip": "Compare the physical paths in both terminals before assuming you have two copies.",
+    "labs": [
+      ["Use pwd with a short flag to print the physical path, resolving symbolic links.", "pwd -P", "The resolved path is /home/student/project.", "Use a capital letter for physical."]
+    ],
+    "check": ["Which pwd flag preserves a valid logical path through a symbolic link?", "-L", "Logical mode can retain the link name you used to enter the directory."]
+  },
+  {
+    "id": "linux-2",
+    "name": "ls",
+    "title": "Spot hidden files",
+    "meaning": "List files or directory contents, choosing which names to show and how to display them.",
+    "story": "Memory aid: think of ls as a list. Trivia: GNU ls normally uses columns on a terminal but one name per line when output goes to a file.",
+    "source": "https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html",
+    "intro": "A teammate asks for a checklist of project files, including hidden configuration. One name per line makes it easier to compare your listing with theirs.",
+    "examples": [
+      ["ls -A", "Show ordinary names and dotfiles, omitting . and .. only."],
+      ["ls -a", "Also show . for this directory and .. for its parent."],
+      ["ls", "Compare the default listing with the earlier ones. README.md stays visible while .gitignore disappears."],
+      ["ls -A1", "Combine almost-all with the digit 1 to put each name on its own line for easier scanning."],
+      ["ls -Ad .git", "If .git is a directory, -d lists the directory itself instead of opening it to list its contents."]
+    ],
+    "mistake": "Lowercase l requests a long listing with metadata. The digit 1 requests one name per line.",
+    "tip": "Read combined options separately: A selects the names and 1 controls the layout.",
+    "labs": [
+      ["Use ls with one combined flag: almost all entries, then one name per line.", "ls -A1", ".gitignore, README.md and src each appear on a separate line.", "Put the digit 1 after uppercase A."]
+    ],
+    "check": ["Which short ls flag lists a directory itself instead of its contents?", "-d", "The directory becomes the entry being displayed."]
+  },
+  {
+    "id": "linux-3",
+    "name": "cd",
+    "title": "Enter the source tree",
+    "meaning": "Change the working directory of the current shell.",
+    "story": "Memory aid: think change directory. Trivia: Bash remembers the previous directory in OLDPWD, which is where cd - takes you.",
+    "source": "https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html",
+    "intro": "You move between the project root and its source tree while following setup instructions. A relative path depends on where you stand; an absolute path gives everyone the same destination on this machine.",
+    "examples": [
+      ["cd src", "From /home/lee/shop, enter /home/lee/shop/src."],
+      ["cd ..", "Move up one level from src to shop."],
+      ["cd -", "After moving up from src, switch back to src. Bash prints the destination when you use the previous directory."],
+      ["cd /home/student/project", "Return to this exact project from any directory. The leading slash anchors the path at the filesystem root."],
+      ["cd \"release notes\"", "Enter a child named release notes if it exists. The quotes keep the space inside one directory name."]
+    ],
+    "mistake": "The previous directory need not be the parent. It depends on your last move.",
+    "tip": "Use pwd after a jump to check where relative paths will start.",
+    "labs": [
+      ["From /home/student/project/src, use cd with the two-dot shortcut to move to the parent.", "cd ..", "The prompt now shows /home/student/project.", "Separate the command and the two dots with a space."]
+    ],
+    "check": ["Which single character after cd switches to the previous working directory?", "-", "Bash uses the saved previous path, even if it is in another branch of the directory tree."]
+  },
+  {
+    "id": "linux-4",
+    "name": "mkdir",
+    "title": "Make room for documentation",
+    "meaning": "Make one or more directories at the paths you supply.",
+    "story": "Memory aid: read mkdir as make directory. Trivia: GNU mkdir with -p leaves the permissions of existing parent directories alone.",
+    "source": "https://www.gnu.org/software/coreutils/manual/html_node/mkdir-invocation.html",
+    "intro": "A setup guide needs its own folder inside guides. Some teammates already have guides, so choose a command that works whether the parent exists or needs creating.",
+    "examples": [
+      ["mkdir docs", "Create an empty child directory named docs."],
+      ["ls -A", "Check that docs now appears beside the existing entries."],
+      ["mkdir notes drafts", "Create two sibling directories. Each space-separated name is a separate destination."],
+      ["mkdir -p guides/setup", "Create guides if needed, then create setup inside it. Repeating this succeeds if both are already directories."],
+      ["mkdir \"release notes\"", "Create one directory with a space in its name. Without quotes you would ask for two directories."]
+    ],
+    "mistake": "A space separates two destinations. A slash puts one directory inside another.",
+    "tip": "Use the parents option for setup instructions that people may run more than once.",
+    "labs": [
+      ["Use mkdir with a short flag to create guides/setup here, making any missing parent.", "mkdir -p guides/setup", "The guides directory contains setup. The shell stays in the project root.", "Think p for parents."]
+    ],
+    "check": ["How many directories does mkdir notes drafts create if neither name exists and both succeed?", "2", "The shell passes two separate names, so mkdir creates two siblings."]
+  },
+  {
+    "id": "git-1",
+    "name": "git status",
+    "title": "Read the working tree",
+    "meaning": "Report differences between the last commit, the index and working files, plus untracked paths.",
+    "story": "Memory aid: read the two short columns from left to right as staged, then still on disk. Trivia: Git uses two question marks for an untracked path in short output.",
+    "source": "https://git-scm.com/docs/git-status",
+    "intro": "You have a README edit and several branches open in different terminals. Before staging, check the branch and look for an M in the second column, indicating an unstaged modification.",
+    "examples": [
+      ["git status", "Look for README.md under Changes not staged for commit. Its edits are still outside the next snapshot."],
+      ["git status --short", "In short output, the first column describes the index and the second describes the working tree."],
+      ["git status --short --branch", "Add a branch header above the compact file list so you can check where the next commit will land."],
+      ["git status -- README.md", "Limit the report to README.md. Other files can still have changes even when this report is clean."],
+      ["git status --untracked-files=all", "Expand untracked directories to see individual files, useful when a new folder contains both drafts and finished work."]
+    ],
+    "mistake": "Ignoring the leading space in short output can make an unstaged M look staged.",
+    "tip": "Read the branch header before the file rows.",
+    "labs": [
+      ["Use git status with long flags for short output followed by branch information.", "git status --short --branch", "The header names main. README.md has an M in the second column.", "Use the long forms of short and branch, in that order."]
+    ],
+    "check": ["Which two symbols mark an untracked file in short Git status output?", "??", "Git has no tracked version of this path to compare against."]
+  },
+  {
+    "id": "git-2",
+    "name": "git add",
+    "title": "Stage just the README",
+    "meaning": "Update the index with selected changes for the next commit.",
+    "story": "Memory aid: picture adding items to a packing list before sealing a box. Trivia: Git can stage selected chunks of a single file interactively.",
+    "source": "https://git-scm.com/docs/git-add",
+    "intro": "The README contains a finished correction beside unfinished work. Preview the path first, then decide whether to stage the whole file or select individual chunks, called hunks.",
+    "examples": [
+      ["git add README.md", "Stage the current README without picking up unrelated notes."],
+      ["git status", "Confirm README.md appears under Changes to be committed."],
+      ["git add --dry-run README.md", "Before staging, preview whether Git would add README.md. The index stays as it was."],
+      ["git add -p README.md", "Review chunks of the edit interactively. Accept a setup fix and skip a separate unfinished section."],
+      ["git add -u -- README.md", "Stage a modification or deletion of the tracked README. The update option skips a brand-new untracked file."]
+    ],
+    "mistake": "A dry run previews the affected path but does not select it for commit.",
+    "tip": "Use patch mode when separate hunks in one file belong to different commits.",
+    "labs": [
+      ["Use git add with its long dry-run flag before README.md to preview staging that file.", "git add --dry-run README.md", "Git reports that it would add README.md. The edit remains unstaged.", "Put two hyphens before dry-run."]
+    ],
+    "check": ["Which short git add flag lets you select individual hunks?", "-p", "Patch mode asks which chunks to stage."]
+  },
+  {
+    "id": "git-3",
+    "name": "git diff",
+    "title": "Preview the commit",
+    "meaning": "Compare versions of files and display the changes as a patch or summary.",
+    "story": "Memory aid: read diff as differences. Trivia: on a branch with no commits, git diff --staged can show all staged changes even though there is no previous snapshot.",
+    "source": "https://git-scm.com/docs/git-diff",
+    "intro": "Your review has two questions: which files will change, and what will readers see? Start with the names, check the size of the edits, then read the actual patch.",
+    "examples": [
+      ["git diff --staged", "Review the proposed README change and check for unexpected file headers."],
+      ["git diff", "Compare working files with the index to see tracked edits still left out."],
+      ["git diff --staged --name-only", "List only the staged paths. An unexpected filename is a reason to pause before committing."],
+      ["git diff --staged --stat", "Summarize the size of each staged change. A large deletion can stand out even before you read the patch."],
+      ["git diff --staged -- README.md", "Inspect just the staged README patch. The double dash separates options from the path."]
+    ],
+    "mistake": "A list of expected filenames can still hide a typo in an added line.",
+    "tip": "Remove the summary option to read the patch after checking its scope.",
+    "labs": [
+      ["Use git diff with --staged first, then the long option that prints filenames only.", "git diff --staged --name-only", "README.md is the only path printed. No patch lines appear.", "The second option joins name and only with a hyphen."]
+    ],
+    "check": ["Which git diff option summarizes change sizes per file with a graph?", "--stat", "The diffstat summary shows how much changed without printing the edited lines."]
+  },
+  {
+    "id": "git-4",
+    "name": "git commit",
+    "title": "Record a local commit",
+    "meaning": "Record the staged snapshot and a message in local history.",
+    "story": "Memory aid: think of a commit as a labeled checkpoint. Trivia: Git joins repeated -m arguments as separate paragraphs in one commit message.",
+    "source": "https://git-scm.com/docs/git-commit",
+    "intro": "You are ready to save a setup note. Preview the paths one last time, then choose a subject someone can understand from a single line of history.",
+    "examples": [
+      ["git commit -m \"Update docs\"", "Record the staged README with Update docs as one message argument."],
+      ["git status", "Check whether any unrelated edits remain after the commit."],
+      ["git commit --dry-run", "Before recording anything, preview which paths would go into the commit and which would stay behind."],
+      ["git commit -m \"Document setup\" -m \"Point readers to the setup guide.\"", "For a staged change, use the first message as a subject and the second as a separate paragraph explaining it."],
+      ["git log -1 --oneline", "Read the newest commit's abbreviated ID and subject to confirm the message you just saved."]
+    ],
+    "mistake": "A dry run can list files ready for commit without creating a history entry.",
+    "tip": "Put the main change in the first paragraph so it stands on its own in a short log.",
+    "labs": [
+      ["Use git commit with its long dry-run flag to preview the next commit without recording it.", "git commit --dry-run", "README.md appears under Changes to be committed. It stays staged.", "Use the same preview flag as git add."]
+    ],
+    "check": ["How many commits does one successful git commit with two -m arguments create?", "1", "The two arguments supply paragraphs of a single message."]
+  },
+  {
+    "id": "docker-1",
+    "name": "docker version",
+    "title": "Check the engine",
+    "meaning": "Report version and platform details for the Docker client and the engine it contacts.",
+    "story": "Memory aid: think of Client and Server as the two ends of a call. Trivia: Docker can negotiate an API version supported by both ends.",
+    "source": "https://docs.docker.com/reference/cli/docker/version/",
+    "intro": "A support form asks for the engine version. The client and engine may have different releases, so read the Server field even if the Client number looks familiar.",
+    "examples": [
+      ["docker version", "Look for both Client and Server sections. A Server version means the engine answered."],
+      ["docker --version", "Print the installed client version alone, even if the engine is offline."],
+      ["docker version --format '{{.Server.Version}}'", "Select just the engine version in a Bash shell. A successful reply gives you a single value for a support ticket."],
+      ["docker version --format json", "Request structured version details so a script can read client and server fields without parsing columns."],
+      ["docker context show", "Print the current context name. Check it before investigating a version mismatch on a machine with several engines."]
+    ],
+    "mistake": "Reporting the client release as the engine release can send troubleshooting in the wrong direction.",
+    "tip": "Use structured output when another program needs to read both sets of details.",
+    "labs": [
+      ["Use docker version with the long format flag and lowercase JSON format for a script.", "docker version --format json", "The JSON object contains Client and Server details for the reachable engine.", "Follow --format with the lowercase format name."]
+    ],
+    "check": ["Which top-level docker version field contains the engine release: Client or Server?", "Server", "The engine answers the server side of the request."]
+  },
+  {
+    "id": "docker-2",
+    "name": "docker image ls",
+    "title": "Inventory local images",
+    "meaning": "List images on the selected engine, optionally matching a repository and tag.",
+    "story": "Memory aid: read the colon as a divider between the repository and its label. Trivia: Docker can show one image on several rows when it has multiple tags.",
+    "source": "https://docs.docker.com/reference/cli/docker/image/ls/",
+    "intro": "The deployment instructions specify nginx:1.27. A different nginx tag may already be present. Filter by the full reference before deciding whether you have the required version.",
+    "examples": [
+      ["docker image ls", "A row with repository nginx and tag alpine represents nginx:alpine."],
+      ["docker image ls nginx", "Narrow the local listing to the nginx repository."],
+      ["docker image ls nginx:1.27", "Check for one exact local tag. An empty result means that reference is missing, even if nginx:alpine exists."],
+      ["docker image ls -q nginx", "Print only matching image IDs. Repeated IDs can reveal tags that point to the same image."],
+      ["docker image ls --digests", "Show repository digests alongside tags. A digest identifies specific content even if the tag later moves."]
+    ],
+    "mistake": "An empty local listing tells you nothing about whether a registry has the tag.",
+    "tip": "Copy the complete repository and tag from the deployment instructions.",
+    "labs": [
+      ["Use docker image ls with one exact reference to find repository nginx, tag 1.27.", "docker image ls nginx:1.27", "The matching row shows nginx with tag 1.27 and image ID 7f553e8bbc89.", "Join the repository and tag with a colon."]
+    ],
+    "check": ["Which short docker image ls flag prints only image IDs?", "-q", "Quiet output omits the table and prints the identifiers."]
+  },
+  {
+    "id": "docker-3",
+    "name": "docker ps",
+    "title": "Find a stopped container",
+    "meaning": "List containers and their states, showing running containers by default.",
+    "story": "Memory aid: think process status when reading ps. Trivia: Docker's name filter matches parts of names, so web can also find web-test.",
+    "source": "https://docs.docker.com/reference/cli/docker/container/ls/",
+    "intro": "A busy engine has many running services. To investigate recent stops, include all states and then filter for exited containers. Check the name before acting on a row.",
+    "examples": [
+      ["docker ps -a", "Find web in NAMES. Exited (0) means its main process ended with exit code zero."],
+      ["docker ps", "Show running containers. A stopped web container drops out of this view."],
+      ["docker ps -a --filter status=exited", "Limit the all-states listing to containers whose processes have exited, regardless of exit code."],
+      ["docker ps -a --filter name=web", "Find names containing web across all states. Read the full name because web-test can match too."],
+      ["docker ps -a --no-trunc", "Show full container IDs and commands so you can distinguish similar entries in a diagnostic report."]
+    ],
+    "mistake": "A match on web might be a test instance. Confirm the full name in NAMES.",
+    "tip": "Filter by status first when you know what happened but do not remember the name.",
+    "labs": [
+      ["Use docker ps -a followed by the long filter flag to show only containers with status exited.", "docker ps -a --filter status=exited", "The web row shows Exited (0). Running containers are excluded.", "Pass status and exited joined by an equals sign."]
+    ],
+    "check": ["Which long docker ps flag prevents shortening container IDs?", "--no-trunc", "Disabling truncation displays the full identifiers."]
+  },
+  {
+    "id": "docker-4",
+    "name": "docker start",
+    "title": "Bring web back up",
+    "meaning": "Start an existing stopped container with its saved configuration.",
+    "story": "Memory aid: think of starting a parked car with the same license plate. Trivia: docker start can attach to standard output and standard error while starting the container.",
+    "source": "https://docs.docker.com/reference/cli/docker/container/start/",
+    "intro": "The web process starts and then exits again. Read its latest messages before trying another start. If you need to watch the next attempt live, attach when starting it.",
+    "examples": [
+      ["docker start web", "Start the existing container named web using its saved configuration."],
+      ["docker ps -a", "Check for Up in the status column. If web exited again, inspect its logs."],
+      ["docker start -a web", "Start a stopped web container and attach to its output. The terminal stays attached while the service runs."],
+      ["docker logs --tail 10 web", "Read the last ten available log lines from web to look for startup errors without starting it again."],
+      ["docker inspect --format '{{.State.Running}}' web", "In Bash, request the running flag alone. A true result confirms the process is running, not that it can serve requests."]
+    ],
+    "mistake": "The same -a means attach with start and all with ps.",
+    "tip": "Read recent logs first if a restart fails too quickly to watch.",
+    "labs": [
+      ["Use docker logs with the long tail flag, then 10 and the name web, to review recent output.", "docker logs --tail 10 web", "Up to ten recent log lines appear. Reading them leaves web stopped.", "Place the line count between --tail and the container name."]
+    ],
+    "check": ["Which short docker start flag attaches to the container's output?", "-a", "Attach mode connects the terminal to the process's output streams during startup."]
+  }
+]

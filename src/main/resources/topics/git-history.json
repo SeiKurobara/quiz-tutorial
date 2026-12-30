@@ -1,0 +1,278 @@
+[
+  {
+    "id": "git-rebase",
+    "name": "git rebase",
+    "title": "Move a draft onto today's main",
+    "meaning": "Replay a branch's commits on a new base.",
+    "story": "Trivia: Rebase can skip commits whose changes are already upstream.",
+    "source": "https://git-scm.com/docs/git-rebase",
+    "intro": "You are on draft with two unpublished edits. The main branch has advanced since you branched off. Both edits still apply cleanly, so you can review them against the latest main.",
+    "examples": [
+      ["git rebase main", "Replay the current branch's edits on main."],
+      ["git rebase main draft", "Switch to draft and rebase it on main."],
+      ["git rebase -i main", "Open an interactive list of commits to replay."],
+      ["git rebase --continue", "Resume after resolving conflicts and staging the resolutions."],
+      ["git rebase --abort", "Cancel an active rebase and restore the original branch state."]
+    ],
+    "mistake": "Rebasing published commits can leave collaborators working from the old commit IDs.",
+    "tip": "Check which branch is active before giving rebase only an upstream name.",
+    "labs": [
+      ["On draft, use git rebase with only main as the argument.", "git rebase main", "Two new commits now sit above main on draft.", "Name the new base after rebase."],
+      ["Cancel an in-progress git rebase and restore the original branch using the abort option.", "git rebase --abort", "The branch returns to its pre-rebase tip.", "Use the long option for abort."]
+    ],
+    "check": ["Which short git rebase flag opens the interactive commit list?", "-i", "The -i flag lets you edit the replay plan."]
+  },
+  {
+    "id": "git-cherry-pick",
+    "name": "git cherry-pick",
+    "title": "Bring one fix into the draft",
+    "meaning": "Apply the change introduced by a selected commit to the current branch.",
+    "story": "Trivia: Cherry-pick records a commit by default, but -n leaves the change ready to review.",
+    "source": "https://git-scm.com/docs/git-cherry-pick",
+    "intro": "The tip of fixes corrects a broken link. Its parent contains an unrelated layout edit. Start each exercise on a clean draft branch where the link correction is still missing and applies cleanly.",
+    "examples": [
+      ["git cherry-pick fixes", "Apply just the tip commit of fixes and record it on draft."],
+      ["git cherry-pick -n fixes", "Apply the correction to the index and working tree without committing."],
+      ["git cherry-pick -x fixes", "For this clean pick, add the source commit ID to the new commit message."],
+      ["git cherry-pick --continue", "Resume a stopped pick after staging conflict resolutions."],
+      ["git cherry-pick --abort", "Cancel the current sequence and return to the state before it began."]
+    ],
+    "mistake": "Picking the same fix twice can leave an empty change and stop the operation.",
+    "tip": "Check that the selected commit works without the edits in its parent.",
+    "labs": [
+      ["On draft, use git cherry-pick with just fixes to commit its missing tip change.", "git cherry-pick fixes", "Draft gains the link correction in one commit without the layout edit.", "A branch name identifies its tip."],
+      ["On a fresh draft, use git cherry-pick with a short flag before fixes to apply its tip without committing.", "git cherry-pick -n fixes", "The link correction is staged and HEAD stays put.", "Use the short form of --no-commit."]
+    ],
+    "check": ["Which git cherry-pick flag adds a source commit reference after a clean pick?", "-x", "The -x flag appends the original commit ID to the message."]
+  },
+  {
+    "id": "git-revert",
+    "name": "git revert",
+    "title": "Undo a published change",
+    "meaning": "Apply the inverse of a commit's change, normally recording a new commit.",
+    "story": "Trivia: Reverting a revert can bring the original change back.",
+    "source": "https://git-scm.com/docs/git-revert",
+    "intro": "A shared branch's latest commit removed a useful example. Teammates already have that commit. With a clean working tree, restore the example while keeping the published history intact.",
+    "examples": [
+      ["git revert HEAD", "Reverse the latest commit and open the message editor."],
+      ["git revert --no-edit HEAD", "Record the reversal with the generated message."],
+      ["git revert -n HEAD", "Stage the reversal for inspection without committing."],
+      ["git revert --continue", "Resume a revert after staging resolved conflicts."],
+      ["git revert --abort", "Cancel the active revert sequence."]
+    ],
+    "mistake": "Reverting HEAD again after a successful revert targets the new reversal commit.",
+    "tip": "Review the selected commit before reversing it, especially if the branch has advanced.",
+    "labs": [
+      ["Use git revert with --no-edit before HEAD to undo the latest commit using the default message.", "git revert --no-edit HEAD", "A new commit restores the example. The removal remains in history.", "Put the message option before the revision."],
+      ["Use git revert with a short flag before HEAD to stage the inverse without committing.", "git revert -n HEAD", "The restored example is staged for review.", "Use the short no-commit option."]
+    ],
+    "check": ["Which git revert option accepts the generated message without opening an editor?", "--no-edit", "The --no-edit option keeps the generated message."]
+  },
+  {
+    "id": "git-reflog",
+    "name": "git reflog",
+    "title": "Find the missing draft tip",
+    "meaning": "Inspect local records of changes to reference tips.",
+    "story": "Trivia: The HEAD reflog records branch switches as well as commits.",
+    "source": "https://git-scm.com/docs/git-reflog",
+    "intro": "A reset moved draft back one commit. You stayed on draft and made no further moves. The old tip no longer appears in the branch history, but the local reflogs still record it.",
+    "examples": [
+      ["git reflog", "Show recent HEAD movements, newest first."],
+      ["git reflog -n 5", "Limit the HEAD reflog to the five most recent entries."],
+      ["git reflog show draft", "Inspect movements of the draft branch itself."],
+      ["git reflog show --date=iso HEAD", "Display HEAD entries with ISO-style dates."],
+      ["git reflog show -n 2 draft", "Compare the latest two recorded tips of draft."]
+    ],
+    "mistake": "A fresh clone does not receive another repository's local reflogs.",
+    "tip": "Verify the old commit and give it a branch name before its reflog entry expires.",
+    "labs": [
+      ["Show up to five HEAD entries with git reflog and -n followed by a separate count. Omit show and HEAD.", "git reflog -n 5", "The reset appears first and the previous tip appears at HEAD@{1}.", "Place a space between -n and 5."],
+      ["Use git reflog show with only draft as its argument to inspect that branch's movements.", "git reflog show draft", "The tip before the reset appears at draft@{1}.", "Name the branch after show."]
+    ],
+    "check": ["Which reference does git reflog show by default?", "HEAD", "With no reference supplied, Git shows the HEAD reflog."]
+  },
+  {
+    "id": "git-reset-soft",
+    "name": "git reset --soft",
+    "title": "Rework the last draft commit",
+    "meaning": "Move HEAD to another commit while preserving the index and working tree.",
+    "story": "Trivia: Before moving the branch tip, reset saves its old value in ORIG_HEAD.",
+    "source": "https://git-scm.com/docs/git-reset",
+    "intro": "Draft has three unpublished commits in a straight line above main. The index and working tree match the tip. Move back one or two commits to prepare a cleaner replacement.",
+    "examples": [
+      ["git reset --soft HEAD~1", "Move back one parent and leave the last change staged."],
+      ["git reset --soft HEAD~2", "Leave the combined changes from two commits staged."],
+      ["git reset --soft main", "Move draft to main and keep all three edits staged."],
+      ["git reset --soft ORIG_HEAD", "Immediately after a reset, move back to the saved tip."],
+      ["git reset --soft HEAD", "Target the current tip, preserving staged and unstaged edits."]
+    ],
+    "mistake": "A soft reset preserves existing staged edits too. They can become part of the replacement commit.",
+    "tip": "Inspect the staged diff before committing the combined changes.",
+    "labs": [
+      ["On clean draft, use git reset --soft with HEAD~1 to reopen the last commit.", "git reset --soft HEAD~1", "Draft moves back one commit and the last edit is staged.", "Count one first-parent step from HEAD."],
+      ["On clean draft, use git reset --soft with HEAD tilde notation to combine the last two commits for review.", "git reset --soft HEAD~2", "The combined changes are staged against the tip from two commits ago.", "Use 2 after the tilde."]
+    ],
+    "check": ["Which git reset mode flag moves HEAD while preserving both index and working tree?", "--soft", "A soft reset changes the commit reference while retaining both snapshots."]
+  },
+  {
+    "id": "git-bisect",
+    "name": "git bisect",
+    "title": "Find the first broken preview",
+    "meaning": "Narrow a range of commits by testing revisions between known good and bad endpoints.",
+    "story": "Trivia: If a revision cannot be tested, git bisect skip lets Git try another candidate.",
+    "source": "https://git-scm.com/docs/git-bisect",
+    "intro": "The preview worked at tag v1.0 and fails at the tip of draft. Many commits separate them. Each time Git selects a candidate, check the same preview before labeling it.",
+    "examples": [
+      ["git bisect start draft v1.0", "Start with draft as the bad revision and v1.0 as the good revision."],
+      ["git bisect good", "Mark the current candidate as passing."],
+      ["git bisect bad", "Mark the current candidate as failing."],
+      ["git bisect skip", "Leave an untestable candidate unclassified."],
+      ["git bisect reset", "End the search and return to the original checkout."]
+    ],
+    "mistake": "Passing a single two-dot range hides the separate bad and good arguments that bisect start expects.",
+    "tip": "Use a repeatable test that distinguishes the original failure from unrelated build problems.",
+    "labs": [
+      ["Use git bisect start with separate refs: bad branch draft first, then good tag v1.0.", "git bisect start draft v1.0", "Git checks out an intermediate revision for the preview test.", "Separate the two names with a space."],
+      ["During git bisect, mark the current passing preview good using the good subcommand with no ref.", "git bisect good", "Git excludes the passing revision and its ancestors from the suspects.", "Omit the revision to label the current checkout."]
+    ],
+    "check": ["Which git bisect subcommand ends the search and restores the original checkout by default?", "reset", "The reset subcommand clears the bisection state and returns to the starting checkout."]
+  },
+  {
+    "id": "git-rev-parse",
+    "name": "git rev-parse",
+    "title": "Identify the exact draft revision",
+    "meaning": "Resolve revision names to object IDs and query repository information.",
+    "story": "Trivia: The --short option can return more characters than requested to keep a prefix unique.",
+    "source": "https://git-scm.com/docs/git-rev-parse",
+    "intro": "A reviewer needs the exact revision you previewed. You are in a subdirectory with draft checked out. Capture the current commit ID before the branch moves again.",
+    "examples": [
+      ["git rev-parse HEAD", "Print the full object ID of the current commit."],
+      ["git rev-parse --short HEAD", "Print a unique abbreviated ID for the current commit."],
+      ["git rev-parse --abbrev-ref HEAD", "Print the current branch name for this attached HEAD."],
+      ["git rev-parse --verify draft^{commit}", "Require draft to resolve to a commit and print its ID."],
+      ["git rev-parse --show-toplevel", "Print the absolute path of the working tree root."]
+    ],
+    "mistake": "The --abbrev-ref option abbreviates a reference name, while --short abbreviates an object ID.",
+    "tip": "Save the full commit ID when a review needs to identify a fixed snapshot.",
+    "labs": [
+      ["Use git rev-parse with only HEAD to print the full current commit ID.", "git rev-parse HEAD", "A full commit ID appears on one line.", "Supply the current revision directly."],
+      ["Use git rev-parse with --short before HEAD to print an abbreviated object ID.", "git rev-parse --short HEAD", "A unique prefix of the current commit ID appears.", "Place the option before the revision."]
+    ],
+    "check": ["Which git rev-parse option prints the working tree root?", "--show-toplevel", "The top level is the root directory of the working tree."]
+  },
+  {
+    "id": "git-merge-base",
+    "name": "git merge-base",
+    "title": "Locate the shared starting point",
+    "meaning": "Find best common ancestors for a merge or test whether one commit is an ancestor of another.",
+    "story": "Trivia: Criss-cross merges can leave two branches with more than one best common ancestor.",
+    "source": "https://git-scm.com/docs/git-merge-base",
+    "intro": "Draft branched from main at tag v1.0. Both branches have advanced independently since then. Find the shared commit so a reviewer can focus on the draft edits.",
+    "examples": [
+      ["git merge-base main draft", "Print a best common ancestor of main and draft."],
+      ["git merge-base --all main draft", "Print every best common ancestor."],
+      ["git merge-base --is-ancestor v1.0 draft", "Return status 0 because draft descends from v1.0."],
+      ["git merge-base --is-ancestor main draft", "Return status 1 because draft lacks the latest main commits."],
+      ["git merge-base --independent main draft", "List both tips because neither is reachable from the other."]
+    ],
+    "mistake": "The --is-ancestor test reports its result through the exit status. Silence alone does not indicate success.",
+    "tip": "For ancestry tests, put the proposed ancestor first and its possible descendant second.",
+    "labs": [
+      ["Find a shared base with git merge-base, no flags, and main followed by draft.", "git merge-base main draft", "Git prints the ID of the commit tagged v1.0.", "Give the two branch names in the requested order."],
+      ["Use git merge-base --is-ancestor to test whether v1.0 is an ancestor of draft.", "git merge-base --is-ancestor v1.0 draft", "The test prints nothing and returns status 0.", "Place the tag before the branch."]
+    ],
+    "check": ["Which git merge-base flag lists every best common ancestor?", "--all", "Without --all, Git may select just one best common ancestor."]
+  },
+  {
+    "id": "git-range-diff",
+    "name": "git range-diff",
+    "title": "Compare two rounds of review",
+    "meaning": "Match commits across two patch series and show how their patches and messages changed.",
+    "story": "Trivia: Range-diff can match corresponding commits even when their commit IDs differ.",
+    "source": "https://git-scm.com/docs/git-range-diff",
+    "intro": "You saved the first review as draft-v1 and revised the second of two patches on draft. Both series start at main. A reviewer wants to see which patch changed between rounds.",
+    "examples": [
+      ["git range-diff main..draft-v1 main..draft", "Compare the old and new series using two explicit ranges."],
+      ["git range-diff main draft-v1 draft", "Use the shared base followed by the old and new tips."],
+      ["git range-diff draft-v1...draft", "Compare commits unique to each side of the three-dot expression."],
+      ["git range-diff --no-color main draft-v1 draft", "Print the comparison without terminal colors."],
+      ["git range-diff -U5 main draft-v1 draft", "Request five lines of context in the diff."]
+    ],
+    "mistake": "Comparing only the final file snapshots can hide changes to commit messages or how edits were split.",
+    "tip": "Save the old series under a branch name before rewriting the draft.",
+    "labs": [
+      ["Use git range-diff with two explicit two-dot ranges from main, first to draft-v1 and then to draft.", "git range-diff main..draft-v1 main..draft", "The first patch matches unchanged and the second shows revisions.", "Repeat main before each pair of dots."],
+      ["Use git range-diff in three-argument form: base main, old tip draft-v1, new tip draft.", "git range-diff main draft-v1 draft", "The same two series are compared using the shared base.", "Separate all three names with spaces."]
+    ],
+    "check": ["In three-argument git range-diff syntax, which comes first: base, old tip or new tip?", "base", "Git uses the first argument as the lower boundary for both ranges."]
+  },
+  {
+    "id": "git-describe",
+    "name": "git describe",
+    "title": "Label a draft preview",
+    "meaning": "Give a commit a readable name based on a reachable tag.",
+    "story": "Trivia: By default, git describe considers annotated tags. The --tags option includes lightweight tags too.",
+    "source": "https://git-scm.com/docs/git-describe",
+    "intro": "Draft is two commits past the annotated tag v1.0 in a linear history. HEAD also has a lightweight tag preview. Choose a label for a build report based on which tags count.",
+    "examples": [
+      ["git describe HEAD", "Show v1.0, the distance of two commits and a g-prefixed abbreviated ID."],
+      ["git describe --tags HEAD", "Include lightweight tags and report the exact match preview."],
+      ["git describe --abbrev=0 HEAD", "Print just the closest eligible tag name, v1.0."],
+      ["git describe --always HEAD", "Allow an abbreviated ID as a fallback if no eligible tag is reachable."],
+      ["git describe --dirty", "Describe the working tree and append a marker for tracked modifications."]
+    ],
+    "mistake": "A plain description can overlook a lightweight tag even when it points directly at HEAD.",
+    "tip": "Include the distance and abbreviated ID when several previews share a release tag.",
+    "labs": [
+      ["Use git describe with --tags before explicit HEAD to include lightweight tags.", "git describe --tags HEAD", "The exact lightweight tag preview appears.", "Use the plural tags option."],
+      ["Use git describe with --abbrev=0 before HEAD to print only the nearest annotated tag.", "git describe --abbrev=0 HEAD", "The output is v1.0 without a distance or commit ID.", "Set the abbreviation length to zero with an equals sign."]
+    ],
+    "check": ["Which git describe flag permits an abbreviated ID fallback when no tag qualifies?", "--always", "The --always flag allows an object ID when no tag-based name is available."]
+  },
+  {
+    "id": "git-format-patch",
+    "name": "git format-patch",
+    "title": "Prepare a review by email",
+    "meaning": "Turn non-merge commits into mailbox-format messages containing their patches.",
+    "story": "Trivia: By default, each patch file gets a numbered filename derived from the commit subject.",
+    "source": "https://git-scm.com/docs/git-format-patch",
+    "intro": "Draft has two ordinary commits beyond main. A reviewer wants to read each change separately by email. Prepare one message per commit, keeping the original order.",
+    "examples": [
+      ["git format-patch main..draft", "Write one patch file per draft commit, oldest first."],
+      ["git format-patch -1 HEAD", "Prepare only the current commit as a patch file."],
+      ["git format-patch -o review main..draft", "Write both patch files into the review directory."],
+      ["git format-patch --stdout main..draft", "Send both messages to standard output."],
+      ["git format-patch --cover-letter main..draft", "Add a cover letter template for the series."]
+    ],
+    "mistake": "A lone revision normally sets an exclusion boundary. Use -1 to select that commit itself.",
+    "tip": "Read the numbered files in order to check how the series will appear to the reviewer.",
+    "labs": [
+      ["Use git format-patch with only the explicit two-dot range from main to draft.", "git format-patch main..draft", "Two numbered patch filenames appear, starting with 0001 and 0002.", "Put the excluded branch before the two dots."],
+      ["Use git format-patch with -1 followed by HEAD to prepare only the latest commit.", "git format-patch -1 HEAD", "One patch file contains the tip commit's message and changes.", "Place the count before the revision."]
+    ],
+    "check": ["Which git format-patch option writes messages to standard output instead of files?", "--stdout", "The --stdout option sends the series to the output stream."]
+  },
+  {
+    "id": "git-bundle",
+    "name": "git bundle",
+    "title": "Transfer draft history offline",
+    "meaning": "Package Git objects and references in a file that another repository can fetch from.",
+    "story": "Trivia: An incremental bundle can omit history the receiving repository already has.",
+    "source": "https://git-scm.com/docs/git-bundle",
+    "intro": "A teammate working offline needs the draft branch. Send its full reachable history for a fresh start, or send only the new objects if the teammate already has the shared main history.",
+    "examples": [
+      ["git bundle create draft.bundle draft", "Package the draft ref and its full reachable history."],
+      ["git bundle create update.bundle main..draft", "Package draft with the shared history excluded."],
+      ["git bundle verify update.bundle", "Check the bundle format and prerequisites in the current repository."],
+      ["git bundle list-heads draft.bundle", "List the references advertised by the full bundle."],
+      ["git bundle create archive.bundle --all", "Include all refs and their reachable objects."]
+    ],
+    "mistake": "A bundle of draft does not capture uncommitted edits in the working tree or index.",
+    "tip": "Verify an incremental bundle in the receiving repository, where missing prerequisite commits matter.",
+    "labs": [
+      ["Use git bundle create to write draft.bundle with just the branch draft and its full history.", "git bundle create draft.bundle draft", "The bundle advertises refs/heads/draft and needs no earlier commits.", "Put the filename before the branch."],
+      ["In the receiving repository, use git bundle verify with only update.bundle to check prerequisites.", "git bundle verify update.bundle", "The bundle verifies successfully because the shared history is present.", "Name the bundle after verify."]
+    ],
+    "check": ["Which git bundle subcommand lists the references advertised by a bundle?", "list-heads", "The list-heads subcommand prints the stored reference names and object IDs."]
+  }
+]

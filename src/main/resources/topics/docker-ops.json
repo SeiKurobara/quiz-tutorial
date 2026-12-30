@@ -1,0 +1,278 @@
+[
+  {
+    "id":"docker-volume-create-inspect",
+    "name":"docker volume create / inspect",
+    "title":"Prepare a place for uploads",
+    "meaning":"Create Docker-managed storage and inspect its metadata by name.",
+    "story":"Trivia: If you omit the volume name, Docker generates one.",
+    "source":"https://docs.docker.com/engine/storage/volumes/",
+    "intro":"A photo service needs storage before its first deployment. Create a volume called photos, then check which driver manages it. Assume a Linux Docker host using the default local driver.",
+    "examples":[
+      ["docker volume create photos","Create a named volume for uploads."],
+      ["docker volume create","Create a volume with a generated name."],
+      ["docker volume create --label team=media previews","Create a separate volume tagged with its owning team."],
+      ["docker volume inspect photos","Display the volume metadata as JSON."],
+      ["docker volume inspect --format '{{.Driver}}' photos","Print just the storage driver in a POSIX shell."]
+    ],
+    "mistake":"Inspecting a volume shows metadata, not a listing of its files.",
+    "tip":"Use the volume name when mounting storage, even if inspect shows a host mountpoint.",
+    "labs":[
+      ["Use docker volume create with no flags to create photos.","docker volume create photos","Docker prints photos.","Place the name after create."],
+      ["Use docker volume inspect with no flags to show metadata for photos.","docker volume inspect photos","The JSON includes the name photos and driver local.","Use inspect followed by the volume name."]
+    ],
+    "check":["Which docker volume subcommand displays metadata?","inspect","inspect returns detailed information about the specified volume."]
+  },
+  {
+    "id":"docker-named-mounts",
+    "name":"Named volume mounts",
+    "title":"Read the same files from a new container",
+    "meaning":"Mount a named Docker volume at a path inside a container.",
+    "story":"Trivia: Removing a container with --rm leaves its named volumes in place.",
+    "source":"https://docs.docker.com/engine/storage/volumes/",
+    "intro":"An uploader left lake.jpg in the photos volume. Use temporary Alpine containers to list the files. Each container can see the same volume at a different path.",
+    "examples":[
+      ["docker run --rm -v photos:/data alpine ls /data","List the volume contents at /data."],
+      ["docker run --rm -v photos:/images alpine ls /images","Expose the same files at /images instead."],
+      ["docker run --rm -v photos:/data:ro alpine ls /data","Give the reader a read-only mount."],
+      ["docker run --rm --mount type=volume,src=photos,dst=/data alpine ls /data","Spell out the volume type, source and destination."],
+      ["docker run --rm --mount type=volume,src=photos,dst=/data,readonly alpine ls /data","Use the long mount syntax for read-only access."]
+    ],
+    "mistake":"With -v, a misspelled volume name can create a new empty volume.",
+    "tip":"Read photos:/data as the volume name on the left and the container path on the right.",
+    "labs":[
+      ["Use docker run --rm -v to mount photos at /data in alpine and run ls /data.","docker run --rm -v photos:/data alpine ls /data","The listing includes lake.jpg.","Join the name and destination with a colon."],
+      ["Use docker run --rm -v with :ro to mount photos at /data in alpine and run ls /data.","docker run --rm -v photos:/data:ro alpine ls /data","The listing includes lake.jpg on a read-only mount.","Append :ro to the container path."]
+    ],
+    "check":["Which two-letter -v mode makes a mount read-only?","ro","The ro mode prevents writes through this mount."]
+  },
+  {
+    "id":"docker-bind-mounts",
+    "name":"Bind mounts",
+    "title":"Preview files from the host",
+    "meaning":"Expose a specific host file or directory at a container path.",
+    "story":"Trivia: A bind mount hides existing files at the destination for the duration of the mount.",
+    "source":"https://docs.docker.com/engine/storage/bind-mounts/",
+    "intro":"On the Linux Docker host, /srv/site contains index.html and style.css. A preview container needs to read the latest edits directly from this directory.",
+    "examples":[
+      ["docker run --rm -v /srv/site:/web alpine ls /web","List the host directory through /web."],
+      ["docker run --rm -v /srv/site:/web:ro alpine ls /web","List the files without granting write access."],
+      ["docker run --rm -v /srv/site/index.html:/page:ro alpine cat /page","Expose only the HTML file and print its contents."],
+      ["docker run --rm --mount type=bind,src=/srv/site,dst=/web alpine ls /web","Use an explicit bind mount with an existing source."],
+      ["docker run --rm --mount type=bind,src=/srv/site,dst=/web,readonly alpine ls /web","Make the explicit bind mount read-only."]
+    ],
+    "mistake":"The source path belongs to the Docker daemon host, which can differ from the machine running the CLI.",
+    "tip":"Use --mount to catch a missing source path by default. The -v form can create a directory there.",
+    "labs":[
+      ["Use docker run --rm -v to bind /srv/site to /web in alpine and run ls /web.","docker run --rm -v /srv/site:/web alpine ls /web","The listing shows index.html and style.css.","Put the absolute host path first."],
+      ["Use docker run --rm -v with :ro to bind /srv/site/index.html to /page in alpine and run cat /page.","docker run --rm -v /srv/site/index.html:/page:ro alpine cat /page","The contents of index.html appear.","Use a file path on each side of the first colon."]
+    ],
+    "check":["Which --mount type selects a host path directly?","bind","type=bind uses a path on the daemon host as its source."]
+  },
+  {
+    "id":"docker-network-create",
+    "name":"docker network create",
+    "title":"Give a service pair its own network",
+    "meaning":"Create a Docker network that containers can join.",
+    "story":"Trivia: On Linux, docker network create uses the bridge driver by default.",
+    "source":"https://docs.docker.com/reference/cli/docker/network/create/",
+    "intro":"A web service and its cache will run on one Linux host. Prepare a user-defined bridge for them. Treat each example as a fresh setup with the requested name and subnet available.",
+    "examples":[
+      ["docker network create appnet","Create appnet with the default driver."],
+      ["docker network create --driver bridge appnet","Select the bridge driver explicitly."],
+      ["docker network create -d bridge testnet","Use the short driver flag for a test network."],
+      ["docker network create --internal backend","Create a network isolated from external connectivity."],
+      ["docker network create --subnet 172.28.0.0/16 labnet","Choose an IPv4 subnet for labnet."]
+    ],
+    "mistake":"Creating a network does not attach existing containers to it.",
+    "tip":"Let Docker choose the subnet unless the deployment needs a specific address range.",
+    "labs":[
+      ["Use docker network create with no flags to create appnet.","docker network create appnet","Docker prints the ID of the new bridge network.","Supply just the network name after create."],
+      ["Use docker network create with only --driver to create appnet as a bridge. Put the flag first.","docker network create --driver bridge appnet","Docker returns a network ID for appnet.","Place bridge between the flag and the network name."]
+    ],
+    "check":["Which long flag creates an externally isolated Docker network?","--internal","--internal restricts external connectivity for the network."]
+  },
+  {
+    "id":"docker-network-connect",
+    "name":"docker network connect",
+    "title":"Attach a running cache",
+    "meaning":"Connect an existing container to another Docker network.",
+    "story":"Trivia: A container can have different aliases on different networks.",
+    "source":"https://docs.docker.com/reference/cli/docker/network/connect/",
+    "intro":"The web container already uses appnet. The running cache and worker containers need access too. Try each attachment independently. Assume appnet is a user-defined bridge with 172.28.0.10 available in its configured subnet.",
+    "examples":[
+      ["docker network connect appnet cache","Attach cache to appnet."],
+      ["docker network connect appnet worker","Attach worker to the same network."],
+      ["docker network connect --alias redis appnet cache","Let peers on appnet reach cache by the name redis."],
+      ["docker network connect --alias jobs appnet worker","Give worker the network alias jobs."],
+      ["docker network connect --ip 172.28.0.10 appnet cache","Request a specific available address for cache."]
+    ],
+    "mistake":"Reversing the two operands makes Docker look for a network named after the container.",
+    "tip":"Read the operands as network first, container second.",
+    "labs":[
+      ["Use docker network connect without flags to attach cache to appnet.","docker network connect appnet cache","Cache joins appnet without a restart.","Put appnet before cache."],
+      ["Use docker network connect with --alias redis before the operands to attach cache to appnet.","docker network connect --alias redis appnet cache","Peers on appnet can resolve redis to cache.","Follow the alias with the network and container names."]
+    ],
+    "check":["Which operand comes first after docker network connect options: network or container?","network","The network precedes the container being attached."]
+  },
+  {
+    "id":"docker-network-inspect",
+    "name":"docker network inspect",
+    "title":"Check who joined the bridge",
+    "meaning":"Read network configuration and container attachment details.",
+    "story":"Trivia: Network inspection accepts multiple network names in one command.",
+    "source":"https://docs.docker.com/reference/cli/docker/network/inspect/",
+    "intro":"Web and cache should be the only containers on appnet, a local bridge. A second network named testnet also exists. Use a POSIX shell to quote Go templates.",
+    "examples":[
+      ["docker network inspect appnet","Show the full JSON details for appnet."],
+      ["docker network inspect appnet testnet","Inspect both networks in one request."],
+      ["docker network inspect --format '{{.Driver}}' appnet","Print the driver name alone."],
+      ["docker network inspect --format '{{json .Containers}}' appnet","Show the attached container records as JSON."],
+      ["docker network inspect --format '{{len .Containers}}' appnet","Count the entries in the container map."]
+    ],
+    "mistake":"A network name alone does not tell you which containers are attached. Check the Containers field.",
+    "tip":"Use a count for a quick check, then inspect the names if the count looks wrong.",
+    "labs":[
+      ["Use docker network inspect without flags to inspect appnet then testnet in one command.","docker network inspect appnet testnet","The JSON array contains records for both networks.","Separate the two names with a space."],
+      ["Use docker network inspect with --format and a single-quoted .Driver template before appnet.","docker network inspect --format '{{.Driver}}' appnet","The output is bridge.","Wrap .Driver in double braces inside single quotes."]
+    ],
+    "check":["Which top-level inspect field lists attached containers on a local bridge?","Containers","Containers maps container IDs to their network details."]
+  },
+  {
+    "id":"docker-memory-limits",
+    "name":"docker run --memory",
+    "title":"Cap a batch job's memory",
+    "meaning":"Set a hard memory limit for a container and optionally control its swap allowance.",
+    "story":"Trivia: With a positive memory limit, setting --memory-swap to the same value disables container swap use.",
+    "source":"https://docs.docker.com/engine/containers/resource_constraints/",
+    "intro":"A batch job shares a Linux host with a web service. Compare resource settings using a short Alpine sleep command. Assume the host supports memory and swap limits.",
+    "examples":[
+      ["docker run --rm --memory 256m alpine sleep 60","Set a 256 MiB memory limit for the one-minute job."],
+      ["docker run --rm -m 512m alpine sleep 60","Set a 512 MiB limit using the short flag."],
+      ["docker run --rm --memory 1g alpine sleep 60","Allow up to 1 GiB of memory."],
+      ["docker run --rm --memory 256m --memory-swap 256m alpine sleep 60","Cap memory at 256 MiB and disallow swap."],
+      ["docker run --rm --memory 256m --memory-swap 512m alpine sleep 60","Allow up to 256 MiB of swap in addition to 256 MiB of memory."]
+    ],
+    "mistake":"A positive --memory-swap value sets the combined memory and swap limit, not the swap allowance alone.",
+    "tip":"Subtract the memory limit from the positive combined limit to find the swap allowance.",
+    "labs":[
+      ["Use docker run --rm with only --memory 256m after it to run alpine sleep 60.","docker run --rm --memory 256m alpine sleep 60","The job runs with a 256 MiB memory cap and exits after a minute.","Place the limit before the image."],
+      ["Use docker run --rm with --memory then --memory-swap, both 256m, to run alpine sleep 60.","docker run --rm --memory 256m --memory-swap 256m alpine sleep 60","The job has a 256 MiB memory cap and no swap allowance.","Repeat 256m after each limit flag."]
+    ],
+    "check":["Which short docker run flag sets a hard memory limit?","-m","-m is the short form of --memory."]
+  },
+  {
+    "id":"docker-cpu-limits",
+    "name":"docker run --cpus",
+    "title":"Budget CPU time for a worker",
+    "meaning":"Limit aggregate CPU time or restrict which logical CPUs can run a container.",
+    "story":"Trivia: The --cpus option accepts fractional values such as 1.5.",
+    "source":"https://docs.docker.com/engine/containers/resource_constraints/",
+    "intro":"A worker shares a Linux host with four available logical CPUs numbered 0 through 3. Compare CPU settings on a temporary Alpine container. The sleep command uses very little of the available budget.",
+    "examples":[
+      ["docker run --rm --cpus 0.5 alpine sleep 60","Cap CPU time at half of one CPU's capacity."],
+      ["docker run --rm --cpus 1.5 alpine sleep 60","Allow up to one and a half CPUs of aggregate time."],
+      ["docker run --rm --cpuset-cpus 2 alpine sleep 60","Allow execution only on logical CPU 2."],
+      ["docker run --rm --cpuset-cpus 0-1 alpine sleep 60","Allow execution on logical CPUs 0 and 1."],
+      ["docker run --rm --cpus 1 --cpuset-cpus 0,2 alpine sleep 60","Share one CPU's worth of time across eligible CPUs 0 and 2."]
+    ],
+    "mistake":"--cpus 2 sets a time budget. It does not select logical CPU 2.",
+    "tip":"Use --cpus for how much CPU time and --cpuset-cpus for where execution is allowed.",
+    "labs":[
+      ["Use docker run --rm followed by --cpus 0.5 to run alpine sleep 60.","docker run --rm --cpus 0.5 alpine sleep 60","The container gets a ceiling of half a CPU's time.","Put the decimal value before alpine."],
+      ["Use docker run --rm with --cpuset-cpus and a range for CPUs 0 through 1 to run alpine sleep 60.","docker run --rm --cpuset-cpus 0-1 alpine sleep 60","The scheduler can run the container on CPU 0 or 1.","Join the two CPU numbers with a hyphen."]
+    ],
+    "check":["Which docker run flag selects eligible logical CPU IDs?","--cpuset-cpus","--cpuset-cpus accepts individual CPU IDs and ranges."]
+  },
+  {
+    "id":"docker-compose-config",
+    "name":"docker compose config",
+    "title":"Review the resolved Compose project",
+    "meaning":"Merge Compose files, resolve variables and render the project configuration.",
+    "story":"Trivia: Compose expands shorthand entries into their canonical form when rendering configuration.",
+    "source":"https://docs.docker.com/reference/cli/docker/compose/config/",
+    "intro":"A project directory contains a valid compose.yaml defining web and cache with image names supplied through variables. Check what Compose resolves before starting the services.",
+    "examples":[
+      ["docker compose config","Render the resolved project as YAML."],
+      ["docker compose config --quiet","Validate the configuration without printing it."],
+      ["docker compose config --services","Print the service names, one per line."],
+      ["docker compose config --images","Print the resolved image names."],
+      ["docker compose config --format json","Render the project as JSON for another tool."]
+    ],
+    "mistake":"A successful configuration check does not establish that a service can start or pass its health check.",
+    "tip":"Use --images to spot an unexpected image tag after variable substitution.",
+    "labs":[
+      ["Use docker compose config with only the long flag that lists service names.","docker compose config --services","The output lists web and cache on separate lines.","Use the plural noun for the project services."],
+      ["Use docker compose config with only the long quiet flag to validate silently.","docker compose config --quiet","Validation succeeds with no configuration printed.","Spell out quiet after two hyphens."]
+    ],
+    "check":["Which docker compose config flag lists resolved image names?","--images","--images prints the image names from the resolved project."]
+  },
+  {
+    "id":"docker-compose-up",
+    "name":"docker compose up",
+    "title":"Start the web stack",
+    "meaning":"Create or recreate service containers as needed and start them.",
+    "story":"Trivia: Compose can recreate a service after its image or configuration changes while preserving mounted volumes.",
+    "source":"https://docs.docker.com/reference/cli/docker/compose/up/",
+    "intro":"The current Compose project defines a buildable web service that depends on cache. Assume both services start successfully. Choose whether to watch output in the terminal or leave the stack running in the background.",
+    "examples":[
+      ["docker compose up","Start the project and follow combined service output."],
+      ["docker compose up -d","Start all services in detached mode."],
+      ["docker compose up -d web","Start web and its dependency cache in the background."],
+      ["docker compose up -d --build web","Build before starting web and its dependencies in detached mode."],
+      ["docker compose up -d --no-deps web","Start web in the background without starting its dependencies."]
+    ],
+    "mistake":"Naming web alone does not exclude its dependencies.",
+    "tip":"Use detached mode when you want the terminal back while services keep running.",
+    "labs":[
+      ["Use docker compose up with only the short detach flag to start the entire project.","docker compose up -d","Web and cache start and the terminal prompt returns.","Use the first letter of detach."],
+      ["Use docker compose up with -d then --build to start web and its dependencies. Name only web.","docker compose up -d --build web","Compose builds web and starts the stack in the background.","Put the service name after both flags."]
+    ],
+    "check":["Which docker compose up flag skips starting dependencies?","--no-deps","--no-deps limits startup to the requested services."]
+  },
+  {
+    "id":"docker-compose-logs",
+    "name":"docker compose logs",
+    "title":"Trace a web request",
+    "meaning":"Display recorded service output and optionally follow new log entries.",
+    "story":"Trivia: Compose applies --tail to each container, not to the combined output.",
+    "source":"https://docs.docker.com/reference/cli/docker/compose/logs/",
+    "intro":"The current project runs one web container and one cache container. Both have recorded more than 20 log lines. Narrow the output to investigate a recent request.",
+    "examples":[
+      ["docker compose logs","Show recorded output for all project services."],
+      ["docker compose logs web","Show recorded output for web alone."],
+      ["docker compose logs --tail 20 web","Show the last 20 lines from the web container."],
+      ["docker compose logs -f web","Display web output and keep watching for new lines."],
+      ["docker compose logs --timestamps web cache","Include timestamps when comparing web and cache output."]
+    ],
+    "mistake":"Without a follow flag, logs returns after displaying the available output.",
+    "tip":"Use timestamps to compare events across services when diagnosing a delay.",
+    "labs":[
+      ["Use docker compose logs with --tail and a space-separated count of 20 before web.","docker compose logs --tail 20 web","The most recent 20 web log lines appear.","Put 20 between the flag and service name."],
+      ["Use docker compose logs with only the short follow flag before web.","docker compose logs -f web","Existing web logs appear and new lines stream as they arrive.","Use the first letter of follow."]
+    ],
+    "check":["Which long docker compose logs flag adds timestamps?","--timestamps","--timestamps includes a time for each log entry."]
+  },
+  {
+    "id":"docker-compose-down",
+    "name":"docker compose down",
+    "title":"Tear down a test stack",
+    "meaning":"Stop and remove Compose service containers and their project networks.",
+    "story":"Trivia: Compose never removes networks or volumes declared external during down.",
+    "source":"https://docs.docker.com/reference/cli/docker/compose/down/",
+    "intro":"A disposable test project uses a default network and a named volume declared in compose.yaml for cache data. Consider each cleanup command independently, starting with the project running.",
+    "examples":[
+      ["docker compose down","Remove service containers and the default network while retaining the named volume."],
+      ["docker compose down --volumes","Also remove declared non-external named volumes and anonymous volumes attached to containers."],
+      ["docker compose down --remove-orphans","Also remove project containers for services absent from the current configuration."],
+      ["docker compose down --timeout 30","Set a 30-second shutdown timeout."],
+      ["docker compose down --rmi local","Also remove service images without a custom tag."]
+    ],
+    "mistake":"Adding --volumes can delete stored project data that a later up would otherwise reuse.",
+    "tip":"Use plain down when the next test run needs the existing named volume.",
+    "labs":[
+      ["Use docker compose down without flags to remove the stack and keep its named volume.","docker compose down","The service containers and default network disappear. The named volume remains.","End the command at down."],
+      ["Use docker compose down with only the long volumes flag to delete disposable project volumes too.","docker compose down --volumes","The declared cache volume is removed along with the containers and default network.","Use the plural word volumes after two hyphens."]
+    ],
+    "check":["Which docker compose down flag removes orphaned service containers?","--remove-orphans","It removes project containers for services no longer defined in the Compose configuration."]
+  }
+]

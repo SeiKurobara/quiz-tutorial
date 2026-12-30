@@ -1,0 +1,278 @@
+[
+  {
+    "id":"linux-touch",
+    "name":"touch",
+    "title":"Prepare a shift log",
+    "meaning":"Set file access and modification times, creating missing files by default.",
+    "story":"Memory aid: picture touching a clock beside the file rather than writing on its pages.",
+    "source":"https://man7.org/linux/man-pages/man1/touch.1.html",
+    "intro":"The morning shift needs a blank log. Yesterday's log, old.log, already contains notes. Try each command from the same starting point: you own old.log and the other names are missing from your writable directory.",
+    "examples":[
+      ["touch today.log","Create an empty log with the current timestamps."],
+      ["touch today.log tomorrow.log","Create two empty logs in one command."],
+      ["touch old.log","Set both access and modification times to now without erasing the notes."],
+      ["touch -m old.log","Set the modification time to now, leaving the access time alone."],
+      ["touch -c spare.log","Skip the missing file instead of creating it."]
+    ],
+    "mistake":"Running touch on an existing log does not empty it.",
+    "tip":"Use -c when a misspelled filename should never create a new file.",
+    "labs":[
+      ["Use touch without flags to create today.log and tomorrow.log in that order.","touch today.log tomorrow.log","Two zero-byte files appear. The command prints nothing.","Separate the two names with a space."],
+      ["Use touch with one short flag to set old.log's modification time to now but keep its access time.","touch -m old.log","The modification time is updated. The access time and notes stay intact.","Use the initial of modification."]
+    ],
+    "check":["Which short touch flag prevents creation of missing files?","-c","The -c option skips missing names."]
+  },
+  {
+    "id":"linux-cp",
+    "name":"cp",
+    "title":"Make a practice copy",
+    "meaning":"Copy files or directories to a destination.",
+    "story":"Memory aid: read cp as the consonants c and p in copy.",
+    "source":"https://man7.org/linux/man-pages/man1/cp.1.html",
+    "intro":"You want to edit a recipe without losing the original. Start each exercise with a file soup.txt, a folder recipes containing bread.txt, and an empty folder practice. The names draft.txt and backup are unused.",
+    "examples":[
+      ["cp soup.txt draft.txt","Make a second file under a new name."],
+      ["cp soup.txt practice/","Keep the original filename inside the destination folder."],
+      ["cp soup.txt practice/test.txt","Choose a new folder and a new filename together."],
+      ["cp -r recipes backup","Copy the whole tree into a new folder called backup."],
+      ["cp -r recipes practice/","Copy the tree under the existing folder as practice/recipes."]
+    ],
+    "mistake":"An existing destination directory adds a level to the resulting path. A new destination name becomes the copy itself.",
+    "tip":"Read the command from left to right: source first, destination last.",
+    "labs":[
+      ["Use cp without flags to copy soup.txt to the new file draft.txt.","cp soup.txt draft.txt","Both files contain the same recipe. Editing draft.txt will not change soup.txt.","Put the original name first."],
+      ["Use cp with lowercase -r to copy recipes into the existing folder practice/; keep the trailing slash.","cp -r recipes practice/","The copy contains practice/recipes/bread.txt. The original recipes/bread.txt remains.","Put the recursive flag before the source folder."]
+    ],
+    "check":["In cp soup.txt practice/test.txt, what is the destination path?","practice/test.txt","The last operand names the destination."]
+  },
+  {
+    "id":"linux-mv",
+    "name":"mv",
+    "title":"File a finished report",
+    "meaning":"Rename a file or directory, or move it to a different location.",
+    "story":"Memory aid: imagine moving a label from one spot on a filing cabinet to another.",
+    "source":"https://man7.org/linux/man-pages/man1/mv.1.html",
+    "intro":"A report is ready to file. Reset before each exercise: draft.txt and notes.txt are in your current directory, archive is an empty folder, and final.txt does not exist.",
+    "examples":[
+      ["mv draft.txt final.txt","Rename the report in place."],
+      ["mv draft.txt archive/","Move the report without changing its filename."],
+      ["mv draft.txt archive/final.txt","Move and rename the report in one step."],
+      ["mv draft.txt notes.txt archive/","Move both files into the same folder."],
+      ["mv -i draft.txt notes.txt","Ask before replacing the existing notes.txt."]
+    ],
+    "mistake":"A successful move removes the old path. Use cp if you need a separate working copy.",
+    "tip":"Use -i for an interactive prompt when a destination file might already exist.",
+    "labs":[
+      ["Use mv without flags to rename draft.txt to final.txt in the current folder.","mv draft.txt final.txt","The report is now named final.txt. There is no draft.txt at the old path.","Write the old name before the new name."],
+      ["Use one mv command without flags to move draft.txt to archive/final.txt.","mv draft.txt archive/final.txt","The report appears at archive/final.txt and disappears from its former location.","Include the folder and new name in one destination path."]
+    ],
+    "check":["Which short mv flag asks before overwriting a destination file?","-i","The -i option requests interactive confirmation."]
+  },
+  {
+    "id":"linux-rmdir",
+    "name":"rmdir",
+    "title":"Clear empty work folders",
+    "meaning":"Remove empty directories.",
+    "story":"Memory aid: split rmdir into rm for remove and dir for directory.",
+    "source":"https://man7.org/linux/man-pages/man1/rmdir.1.html",
+    "intro":"Clean up after a workshop. Each exercise starts with empty folders red and blue, a folder work containing only the empty folder tmp, and a folder keep containing notes.txt. You have permission to remove the empty folders.",
+    "examples":[
+      ["rmdir red","Remove one empty folder."],
+      ["rmdir red blue","Remove two empty folders in the listed order."],
+      ["rmdir keep","See an error because keep contains a file."],
+      ["rmdir work/tmp","Remove the empty child and leave work in place."],
+      ["rmdir -p work/tmp","Remove tmp and then its now-empty parent work."]
+    ],
+    "mistake":"Even a hidden file makes a directory nonempty.",
+    "tip":"Check the contents of each parent before using -p. Removal proceeds from the deepest folder upward.",
+    "labs":[
+      ["Use rmdir without flags to remove the empty folders red and blue in that order.","rmdir red blue","Both directories disappear without any output.","List the names separately after rmdir."],
+      ["Use rmdir with one short flag and only the path work/tmp to remove tmp and its now-empty parent.","rmdir -p work/tmp","The command removes work/tmp first and then work.","Choose the flag for parents."]
+    ],
+    "check":["Does rmdir keep succeed if keep contains notes.txt? Answer yes or no.","no","The directory must be empty for rmdir to remove it."]
+  },
+  {
+    "id":"linux-cat",
+    "name":"cat",
+    "title":"Read two shift notes together",
+    "meaning":"Concatenate files and print their contents on standard output.",
+    "story":"Trivia: with no file operands, cat reads standard input.",
+    "source":"https://man7.org/linux/man-pages/man1/cat.1.html",
+    "intro":"Reconstruct a handoff. The file am.txt has three lines: Open, an empty line, and Check. The file pm.txt has one line: Close. Both files end with a newline.",
+    "examples":[
+      ["cat am.txt","Read the morning note with its empty line."],
+      ["cat am.txt pm.txt","Read the morning note followed by the evening note."],
+      ["cat pm.txt am.txt","Put the evening note first without reversing any lines inside a file."],
+      ["cat -n am.txt","Number all three lines, including the empty one."],
+      ["cat -b am.txt","Number only the two nonempty lines."]
+    ],
+    "mistake":"cat inserts no separator. Without a final newline in the first file, the next note can start on the same line.",
+    "tip":"Use -n when the line numbers need to match an editor's line numbers.",
+    "labs":[
+      ["Use cat without flags to print am.txt followed by pm.txt in one command.","cat am.txt pm.txt","You see Open, an empty line, Check, then Close on four successive lines.","List the files in reading order."],
+      ["Use cat with one short flag to number only nonempty lines of am.txt.","cat -b am.txt","Open is numbered 1 and Check is numbered 2. The empty line between them has no number.","Think of skipping blank lines."]
+    ],
+    "check":["Which short cat flag numbers every line, including empty ones?","-n","The -n option counts every output line."]
+  },
+  {
+    "id":"linux-head",
+    "name":"head",
+    "title":"Preview a delivery list",
+    "meaning":"Print the beginning of a file, defaulting to ten lines.",
+    "story":"Memory aid: the head of a queue is where the first person stands.",
+    "source":"https://man7.org/linux/man-pages/man1/head.1.html",
+    "intro":"Check a delivery list before importing it. The first line of stops.txt is STOP. The next twelve lines contain A01 through A12 in order. All characters are ASCII and every line ends in a newline.",
+    "examples":[
+      ["head stops.txt","Show STOP and A01 through A09, ten lines in all."],
+      ["head -n 1 stops.txt","Read just the header."],
+      ["head -n 3 stops.txt","Read the header and the first two stops."],
+      ["head -c 4 stops.txt","Print the four bytes STOP without the newline."],
+      ["head -n -2 stops.txt","With GNU head, print everything except the last two lines."]
+    ],
+    "mistake":"The header counts as a line. Asking for two lines gives you only one delivery stop.",
+    "tip":"Use -n for whole lines. A byte limit with -c can cut through a line.",
+    "labs":[
+      ["Use head with -n and a separate positive number to print the first three lines of stops.txt.","head -n 3 stops.txt","The three lines are STOP, A01 and A02.","Count the header as line one."],
+      ["Use head with -c and a separate positive number to print the first four bytes of stops.txt.","head -c 4 stops.txt","You see STOP with no trailing newline.","Put the byte count between -c and the filename."]
+    ],
+    "check":["How many lines does head print by default from a 50-line file? Answer in digits.","10","Without a count, head selects the first ten lines."]
+  },
+  {
+    "id":"linux-tail",
+    "name":"tail",
+    "title":"Find the latest job status",
+    "meaning":"Print the end of a file or follow new data as it arrives.",
+    "story":"Memory aid: the tail of a queue is where new arrivals join.",
+    "source":"https://man7.org/linux/man-pages/man1/tail.1.html",
+    "intro":"A batch job writes one event per line to job.log. So far its five lines are Start, Load, Sort, Save and Done, in that order. Use GNU tail to inspect the most recent events or resume reading at a known line.",
+    "examples":[
+      ["tail job.log","Show all five lines because the default limit is ten."],
+      ["tail -n 1 job.log","Read just the latest event."],
+      ["tail -n 2 job.log","Show the last two events."],
+      ["tail -n +3 job.log","Start at line three and print through the end."],
+      ["tail -f job.log","Print the current last lines and keep watching for appended events. Press Ctrl+C to stop."]
+    ],
+    "mistake":"The plus sign changes the meaning: -n +3 starts at line three, while -n 3 counts back from the end.",
+    "tip":"Use -f while a job is running so you can see later messages without repeating the command.",
+    "labs":[
+      ["Use tail with -n and a separate unsigned number to print the last two lines of job.log.","tail -n 2 job.log","Save appears first and Done appears below it.","Use a count without a plus sign."],
+      ["Use tail with -n and a separate +number to print job.log from line three onward.","tail -n +3 job.log","The output is Sort, Save and Done on separate lines.","Prefix the starting line number with a plus sign."]
+    ],
+    "check":["Which lowercase short tail flag keeps watching for appended data?","-f","The -f option follows the growing file."]
+  },
+  {
+    "id":"linux-less",
+    "name":"less",
+    "title":"Navigate a long manual",
+    "meaning":"View text one screen at a time and move forward or backward through it.",
+    "story":"Trivia: less can start showing a file before reading the entire file.",
+    "source":"https://man7.org/linux/man-pages/man1/less.1.html",
+    "intro":"Open a 200-line guide called guide.txt in a terminal that shows about 20 lines. The word setup appears on lines 60 and 120 only. Start each exercise at the shell with default less settings. Inside less, press q to return to the shell.",
+    "examples":[
+      ["less guide.txt","Open the first screen. Space moves forward a screen and b moves back."],
+      ["less -N guide.txt","Show a line number beside each displayed line."],
+      ["less +G guide.txt","Run the end-of-file command on opening so the last screen appears first."],
+      ["less +/setup guide.txt","Start at the first match for setup. Press n to find the next match."],
+      ["less +80g guide.txt","Jump to line 80 on opening."]
+    ],
+    "mistake":"Type q inside the viewer. Typing it at the shell after leaving less tries to run a command named q.",
+    "tip":"To search while reading, type / followed by a word and press Enter.",
+    "labs":[
+      ["Open guide.txt with less using one uppercase short flag to display line numbers.","less -N guide.txt","The first screen opens with line numbers along the left edge.","Put the uppercase numbering flag before the filename."],
+      ["Open guide.txt with less using +/ followed immediately by setup to find the first match.","less +/setup guide.txt","The viewer shows the first setup match on line 60.","Keep the search word attached to +/ before the filename."]
+    ],
+    "check":["Which lowercase single key quits less?","q","Press q to close the viewer and return to the shell."]
+  },
+  {
+    "id":"linux-wc",
+    "name":"wc",
+    "title":"Check a tiny data export",
+    "meaning":"Count newlines, words, bytes or characters in input.",
+    "story":"Memory aid: think word count for wc, then use a flag to choose what to count.",
+    "source":"https://man7.org/linux/man-pages/man1/wc.1.html",
+    "intro":"Verify a UTF-8 export in a UTF-8 locale. The exact contents of colors.txt are two lines: red blue and café. Each ends with one LF newline. There is one space, no extra whitespace, and é is one character encoded in two bytes.",
+    "examples":[
+      ["wc colors.txt","Show 2 newlines, 3 words and 15 bytes, then the filename."],
+      ["wc -l colors.txt","Count the two newline characters."],
+      ["wc -w colors.txt","Count red, blue and café as three words."],
+      ["wc -c colors.txt","Count all 15 bytes, including the newlines."],
+      ["wc -m colors.txt","Count 14 characters, including the space and both newlines."]
+    ],
+    "mistake":"The -l option counts newlines. A final stretch of text without a newline adds no line to that count.",
+    "tip":"Compare -c and -m when characters such as é take more than one byte.",
+    "labs":[
+      ["Use wc with one short flag to count only words in colors.txt. Pass the filename directly.","wc -w colors.txt","The output shows 3 followed by colors.txt.","Use the initial of words."],
+      ["Use wc with one short flag to count only bytes in colors.txt. Pass the filename directly.","wc -c colors.txt","The output shows 15 followed by colors.txt.","Choose -c for bytes rather than -m for characters."]
+    ],
+    "check":["Which short wc flag counts newline characters?","-l","Lowercase -l counts newline characters in the input."]
+  },
+  {
+    "id":"linux-file",
+    "name":"file",
+    "title":"Identify an unlabeled download",
+    "meaning":"Classify a file using filesystem information, recognizable data patterns and text tests.",
+    "story":"Trivia: file normally reports the first classification that succeeds.",
+    "source":"https://man7.org/linux/man-pages/man1/file.1.html",
+    "intro":"A download called mystery has no extension. It is a valid PNG image. A second file, note, contains ordinary ASCII prose ending with a newline. Use file to identify both before choosing an application.",
+    "examples":[
+      ["file mystery","Show the filename and a description identifying PNG image data."],
+      ["file mystery note","Report the image first and the ASCII text second."],
+      ["file -b mystery","Show the image description without a filename prefix."],
+      ["file --mime-type mystery","Show the filename and the media type image/png."],
+      ["file -b --mime-type mystery","Print just image/png."]
+    ],
+    "mistake":"Changing a filename extension does not convert the data inside the file.",
+    "tip":"Use brief mode when you need just the classification without the path.",
+    "labs":[
+      ["Use file without flags to identify mystery and note in that order in one command.","file mystery note","Two reports appear: mystery is PNG image data and note is ASCII text.","List both names after the command."],
+      ["Use file with -b then --mime-type to print only the media type of mystery.","file -b --mime-type mystery","The single output line is image/png.","Place both options before the filename."]
+    ],
+    "check":["Which short file flag suppresses the filename prefix?","-b","Brief mode omits the filename from the report."]
+  },
+  {
+    "id":"linux-stat",
+    "name":"stat",
+    "title":"Check a file before publishing",
+    "meaning":"Display metadata about a file or filesystem.",
+    "story":"Memory aid: think of stat as a status card for a file.",
+    "source":"https://man7.org/linux/man-pages/man1/stat.1.html",
+    "intro":"Check a release note without printing its contents. The regular file release.txt is 240 bytes long, has permissions 644 and has one hard link. Use GNU stat in a shell where single quotes protect a format string.",
+    "examples":[
+      ["stat release.txt","Inspect a full report including size, permissions and timestamps."],
+      ["stat -c '%s' release.txt","Print the size in bytes: 240."],
+      ["stat -c '%a' release.txt","Print the permission bits in octal: 644."],
+      ["stat -c '%h' release.txt","Print the hard link count: 1."],
+      ["stat -c '%n %s' release.txt","Print the filename, a space and the byte size."]
+    ],
+    "mistake":"The size in bytes and the space allocated on disk are different measurements. Use %s for byte size.",
+    "tip":"Put several format codes inside one pair of quotes to make a compact report.",
+    "labs":[
+      ["Use stat -c with one single-quoted format code to print only the byte size of release.txt.","stat -c '%s' release.txt","The output is 240 on its own line.","The size code is a percent sign followed by lowercase s."],
+      ["Use stat -c with one single-quoted format code to print only the octal permissions of release.txt.","stat -c '%a' release.txt","The output is 644 on its own line.","Use the lowercase access-rights code %a."]
+    ],
+    "check":["Which stat format code prints the hard link count?","%h","The %h code reports how many hard links refer to the file."]
+  },
+  {
+    "id":"linux-ln",
+    "name":"ln",
+    "title":"Give a guide a second name",
+    "meaning":"Create a hard link to a file or a symbolic link to a path.",
+    "story":"Memory aid: read ln as link and the extra s in -s as symbolic.",
+    "source":"https://man7.org/linux/man-pages/man1/ln.1.html",
+    "intro":"Give readers another way to reach guide.txt. Start each exercise with one regular file guide.txt and an empty folder docs on the same filesystem. All new link names are unused. A hard link shares the file itself; a symbolic link stores a path.",
+    "examples":[
+      ["ln guide.txt manual.txt","Add a second name for the same file. Edits through either name affect both."],
+      ["ln guide.txt docs/copy.txt","Create a hard link inside docs despite the name copy.txt."],
+      ["ln -s guide.txt current.txt","Create a symbolic link beside its target."],
+      ["ln -s ../guide.txt docs/current.txt","From inside docs, go up one level to reach guide.txt."],
+      ["ln -s guide.txt docs/current.txt","Create a dangling link: it looks for the missing docs/guide.txt."]
+    ],
+    "mistake":"A relative symbolic link is resolved from the directory containing the link, even if you created it from elsewhere.",
+    "tip":"For a symbolic link, imagine standing in the new link's folder before writing the target path.",
+    "labs":[
+      ["Use ln without flags to make manual.txt a hard link to guide.txt.","ln guide.txt manual.txt","Both names refer to the same file. Its hard link count rises from one to two.","Put the existing filename before the new name."],
+      ["Use ln -s with target ../guide.txt to create the symbolic link docs/current.txt.","ln -s ../guide.txt docs/current.txt","Opening docs/current.txt reaches guide.txt in the parent folder.","Write the stored target path first and the link name last."]
+    ],
+    "check":["Which short ln flag creates a symbolic link?","-s","The -s option creates a symbolic link instead of the default hard link."]
+  }
+]

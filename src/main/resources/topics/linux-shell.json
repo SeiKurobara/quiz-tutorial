@@ -1,0 +1,278 @@
+[
+  {
+    "id":"linux-chmod",
+    "name":"chmod",
+    "title":"Make a script executable",
+    "meaning":"Change the permission bits of a file or directory.",
+    "story":"Memory aid: Read u+x as user plus execute. Here user means the file owner.",
+    "source":"https://www.gnu.org/software/coreutils/manual/html_node/chmod-invocation.html",
+    "intro":"You own a script named report. Each example starts with mode 0644: you can read and write it, while the group and others can only read it.",
+    "examples":[
+      ["chmod u+x report","Add owner execute permission, producing mode 0744."],
+      ["chmod g+w report","Let the group edit the script, producing mode 0664."],
+      ["chmod o-r report","Remove read permission for others, producing mode 0640."],
+      ["chmod go= report","Clear all permissions for the group and others, leaving mode 0600."],
+      ["chmod 750 report","Give the owner full access, the group read and execute access, and others no access."]
+    ],
+    "mistake":"Using u=x replaces the owner's read and write permissions with execute alone.",
+    "tip":"Use + or - for a small change and = to specify a complete set for one class.",
+    "labs":[
+      ["Use chmod with a symbolic + mode to add owner execute permission only to report.","chmod u+x report","The mode changes from 0644 to 0744.","Use u for the owner and x for execute."],
+      ["Use chmod with a three-digit mode to set report to rwxr-x---.","chmod 750 report","The owner can edit and run report; the group can read and run it.","Add 4 for read, 2 for write and 1 for execute in each class."]
+    ],
+    "check":["Which symbolic chmod letter selects only the group?","g","The classes u, g and o select owner, group and others."]
+  },
+  {
+    "id":"linux-umask",
+    "name":"umask",
+    "title":"Choose permissions for new files",
+    "meaning":"Display or set the shell's file creation mask.",
+    "story":"Trivia: Bash can display the allowed permissions symbolically with umask -S.",
+    "source":"https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html#index-umask",
+    "intro":"A tool requests mode 0666 for files and 0777 for directories. The mask clears selected bits from those requests. Each example starts with mask 0022 and no default directory ACL.",
+    "examples":[
+      ["umask","Display the current mask as 0022."],
+      ["umask -S","Show the allowed bits as u=rwx,g=rx,o=rx."],
+      ["umask 077","Block all group and other permissions. New files get 0600 and directories get 0700."],
+      ["umask 027","Block group write and all access for others. New files get 0640 and directories get 0750."],
+      ["umask 002","Block only write access for others. New files get 0664 and directories get 0775."]
+    ],
+    "mistake":"A mask never adds execute permission to a file requested with mode 0666.",
+    "tip":"Read each set mask bit as a permission to remove from the requested mode.",
+    "labs":[
+      ["Use umask with a short flag to display allowed permissions symbolically.","umask -S","Bash displays u=rwx,g=rx,o=rx.","Use uppercase S for symbolic output."],
+      ["Use umask with three digits to block group write and all permissions for others only.","umask 027","New files requested as 0666 get 0640.","Mask 2 clears write; 7 clears all three bits."]
+    ],
+    "check":["Does changing umask alter existing files? Answer yes or no.","no","The mask applies when a file or directory is created."]
+  },
+  {
+    "id":"linux-df",
+    "name":"df",
+    "title":"Check space on a filesystem",
+    "meaning":"Report space usage on mounted filesystems.",
+    "story":"Trivia: Given a file path, df reports the filesystem containing that file.",
+    "source":"https://www.gnu.org/software/coreutils/manual/html_node/df-invocation.html",
+    "intro":"A build cannot create another file. The project is on the root filesystem, which has 8 GiB available but no free inodes. An inode stores information about a filesystem object.",
+    "examples":[
+      ["df","List space usage across the filesystems GNU df normally displays."],
+      ["df -h .","Show readable sizes for the current directory's filesystem, including 8G available."],
+      ["df -i .","Show inode counts. IFree is 0 even though storage space remains."],
+      ["df -T /","Include the filesystem type in the report for the root path."],
+      ["df --output=avail .","Print just the available-space column and its heading for the project filesystem."]
+    ],
+    "mistake":"The size shown by df for a directory path describes the whole filesystem.",
+    "tip":"If file creation fails despite free space, check the IFree column.",
+    "labs":[
+      ["Use df with one short flag and . to show human-readable space on the current filesystem.","df -h .","The Avail column shows 8G.","Use lowercase h for readable sizes."],
+      ["Use df with one short flag and . to show inode usage on the current filesystem.","df -i .","IFree is 0 and IUse% is 100%.","Use the first letter of inode."]
+    ],
+    "check":["Which short df flag adds the filesystem type?","-T","Uppercase T adds a Type column."]
+  },
+  {
+    "id":"linux-du",
+    "name":"du",
+    "title":"Find the largest project directory",
+    "meaning":"Estimate the disk space used by files and directory trees.",
+    "story":"Trivia: GNU du normally counts a file with multiple hard links only once per invocation.",
+    "source":"https://www.gnu.org/software/coreutils/manual/html_node/du-invocation.html",
+    "intro":"The project tree uses 420 MiB in total. Its cache accounts for 360 MiB and its src directory for 60 MiB, rounded for display. Decide which directory deserves a closer look.",
+    "examples":[
+      ["du project","Report disk usage for the directories in the tree, ending with the project total."],
+      ["du -sh project","Summarize the entire tree in one readable line showing 420M."],
+      ["du -sh project/cache project/src","Show separate totals of 360M and 60M in operand order."],
+      ["du -ah project","Include individual files alongside directories, using readable sizes."],
+      ["du -h --max-depth=1 project","Show the project total and its immediate subdirectory totals."]
+    ],
+    "mistake":"Adding a parent total to its children's totals counts the children twice.",
+    "tip":"Start with a depth limit, then inspect the largest branch.",
+    "labs":[
+      ["Use du on project for one readable total. Combine short flags for summary then human-readable sizes.","du -sh project","One line reports 420M for project.","Combine s and h after one dash."],
+      ["Use du with -h then --max-depth=N to show project and just its first level of directories.","du -h --max-depth=1 project","The report includes cache, src and the project total.","The starting directory is at depth zero."]
+    ],
+    "check":["Which short du flag includes individual files in a directory listing?","-a","The all option adds files to the directory report."]
+  },
+  {
+    "id":"linux-ps",
+    "name":"ps",
+    "title":"Identify a process and its parent",
+    "meaning":"Display a snapshot of selected processes.",
+    "story":"Trivia: Linux procps ps accepts several option styles. Adding a dash can change an option's meaning.",
+    "source":"https://man7.org/linux/man-pages/man1/ps.1.html",
+    "intro":"In this Linux snapshot, a bash shell with process ID 210 started a worker with ID 412. Use PID to identify the worker and PPID to trace it back to the shell.",
+    "examples":[
+      ["ps","By default, show processes with your effective user ID and the same terminal as ps."],
+      ["ps -e","Select all processes visible to ps."],
+      ["ps -p 412","Select the worker by its process ID."],
+      ["ps -p 412 -o pid,ppid,comm","Show 412, 210 and worker under the three requested headings."],
+      ["ps -C worker","Select processes by the command name worker."]
+    ],
+    "mistake":"The PPID column identifies the parent, not the process on that row.",
+    "tip":"Use -p to select a process and -o to choose the fields you need.",
+    "labs":[
+      ["Use ps with one short dashed flag to select PID 412.","ps -p 412","The worker appears with PID 412.","Use lowercase p before the number."],
+      ["Use ps -p for PID 412 then -o with comma-separated fields pid, ppid and comm in that order, no spaces.","ps -p 412 -o pid,ppid,comm","The worker's row reads 412 210 worker.","Put the three field names in one argument."]
+    ],
+    "check":["Which column heading gives the parent process ID?","PPID","PPID is the PID of the process's parent."]
+  },
+  {
+    "id":"linux-env",
+    "name":"env",
+    "title":"Try a setting for one command",
+    "meaning":"Display the environment or run a command with a modified environment.",
+    "story":"Trivia: GNU env accepts a name more than once. The last assignment wins.",
+    "source":"https://www.gnu.org/software/coreutils/manual/html_node/env-invocation.html",
+    "intro":"The simulated shell exports MODE=live and a PATH that includes printenv. Compare what a child command sees with what the shell keeps after the command ends.",
+    "examples":[
+      ["env","List the inherited environment, including MODE=live."],
+      ["env MODE=demo printenv MODE","The child prints demo. The shell keeps MODE=live."],
+      ["env -u MODE printenv MODE","The child finds no MODE, prints nothing and returns status 1."],
+      ["env -i MODE=demo","With no command, display the entire replacement environment: just MODE=demo."],
+      ["env MODE=test MODE=demo printenv MODE","The second assignment takes precedence, so the child prints demo."]
+    ],
+    "mistake":"Putting MODE=demo after the command name passes it as an argument to that command.",
+    "tip":"Read an env line from left to right: options, assignments, command, arguments.",
+    "labs":[
+      ["Use env with one assignment to set MODE to demo for printenv MODE.","env MODE=demo printenv MODE","The child prints demo and the shell still has MODE=live.","Place MODE=demo before printenv."],
+      ["Use env with a short flag to remove MODE for printenv MODE.","env -u MODE printenv MODE","There is no output and the child returns status 1.","Use the unset flag followed by the variable name."]
+    ],
+    "check":["Which short env flag starts with an empty environment?","-i","The -i option ignores inherited environment entries."]
+  },
+  {
+    "id":"linux-bash-variables",
+    "name":"Bash variables",
+    "title":"Build a label from a variable",
+    "meaning":"Assign a value to a name and expand that name to reuse the value.",
+    "story":"Trivia: Bash permits digits in a variable name after the first character.",
+    "source":"https://www.gnu.org/software/bash/manual/html_node/Shell-Parameters.html",
+    "intro":"A release label needs a short base name and a suffix. Each example starts with the Bash variable tag set to beta and tag_2 unset.",
+    "examples":[
+      ["tag=stable","Replace beta with stable in the current shell."],
+      ["tag='release candidate'","Store both words in a single value without the quote characters."],
+      ["echo \"$tag\"","Expand tag and print beta."],
+      ["echo \"${tag}_2\"","Braces mark the end of the name, producing beta_2."],
+      ["tag+=-rc","Append -rc to the string, leaving tag set to beta-rc."]
+    ],
+    "mistake":"Writing tag = stable asks Bash to run a command named tag.",
+    "tip":"Use the bare name on the left of an assignment and a dollar sign to read the value.",
+    "labs":[
+      ["Assign release candidate to tag in Bash using a plain assignment and single quotes.","tag='release candidate'","The variable holds both words. The assignment prints nothing.","Put the opening quote immediately after the equals sign."],
+      ["Use echo with one double-quoted word and braced expansion to print tag's value followed by _2.","echo \"${tag}_2\"","With tag set to beta, the output is beta_2.","Close the brace before the underscore."]
+    ],
+    "check":["Which variable name does Bash read in $tag_2?","tag_2","The underscore and digit are valid parts of the name."]
+  },
+  {
+    "id":"linux-quoting",
+    "name":"quoting",
+    "title":"Keep a two-word name together",
+    "meaning":"Control which characters Bash interprets and how it groups command arguments.",
+    "story":"Trivia: Inside single quotes, even a backslash represents itself.",
+    "source":"https://www.gnu.org/software/bash/manual/html_node/Quoting.html",
+    "intro":"The variable city holds New York. Bash uses its default word separators. The printf format wraps each argument in brackets so you can see where one argument ends and another begins.",
+    "examples":[
+      ["printf '[%s]' $city","Word splitting gives printf two arguments to format, producing [New][York]."],
+      ["printf '[%s]' \"$city\"","Double quotes preserve one argument, producing [New York]."],
+      ["printf '[%s]' '$city'","Single quotes keep the dollar sign literal, producing [$city]."],
+      ["printf '[%s]' New\\ York","A backslash protects the space, producing [New York]."],
+      ["printf '[%s]' \"$city\"'!'","Adjacent quoted pieces form one word, producing [New York!]."]
+    ],
+    "mistake":"Single quotes around a variable reference prevent its value from being substituted.",
+    "tip":"Use double quotes when you want the value and single quotes when you want the exact text.",
+    "labs":[
+      ["Use printf '[%s]' followed by double-quoted $city to show its value as one argument.","printf '[%s]' \"$city\"","The result is [New York] with one pair of brackets.","Enclose the dollar sign and name together."],
+      ["Use printf '[%s]' followed by single-quoted $city to show the literal reference.","printf '[%s]' '$city'","The result is [$city].","Use the same quote style as the format."]
+    ],
+    "check":["How many arguments does \"$city\" supply when city holds New York?","1","Double quotes prevent the space from splitting the expansion."]
+  },
+  {
+    "id":"linux-test",
+    "name":"test",
+    "title":"Check a condition by exit status",
+    "meaning":"Evaluate a condition and return status zero for true or one for false.",
+    "story":"Trivia: In the bracket form of test, the closing bracket must be a separate argument.",
+    "source":"https://www.gnu.org/software/bash/manual/html_node/Bash-Conditional-Expressions.html",
+    "intro":"A simulated project has a regular file named report and a directory named logs. The Bash variable count holds 3. Inspect each condition's status; a valid test normally prints nothing.",
+    "examples":[
+      ["test -f report","The regular file check succeeds with status 0."],
+      ["test -d logs","The directory check succeeds with status 0."],
+      ["test -s report","Status is 0 if report has a size greater than zero and 1 if it is empty."],
+      ["test \"$count\" -gt 5","The integer comparison is false because 3 is not greater than 5. Status is 1."],
+      ["[ \"$count\" -eq 3 ]","The bracket form checks numeric equality and returns status 0."]
+    ],
+    "mistake":"The = operator compares strings. Use -eq for numeric equality.",
+    "tip":"Read -f as regular file, -d as directory and -gt as greater than.",
+    "labs":[
+      ["Use test with one unary operator to check whether report is a regular file.","test -f report","Nothing prints and the status is 0.","Choose the file-type operator for a regular file."],
+      ["Use test with double-quoted $count on the left to check whether it is numerically greater than 5.","test \"$count\" -gt 5","With count set to 3, the status is 1.","Place -gt between the two operands."]
+    ],
+    "check":["What exit status does test return for a true condition?","0","Shell conditions treat zero as success."]
+  },
+  {
+    "id":"linux-for-loops",
+    "name":"for loops",
+    "title":"Process one label at a time",
+    "meaning":"Repeat a block of commands for each word in a list.",
+    "story":"Trivia: A Bash for loop without an in list iterates over the positional parameters as if given \"$@\".",
+    "source":"https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html",
+    "intro":"Prepare a batch of labels in a predictable order. Each echo prints one line. The simulated script has two positional parameters: draft and final.",
+    "examples":[
+      ["for tag in red blue; do echo \"$tag\"; done","Print red and then blue on separate lines."],
+      ["for tag in 'dark red' blue; do echo \"$tag\"; done","Quoting dark red keeps it together, so the loop runs twice."],
+      ["for tag in red blue; do echo \"$tag.txt\"; done","Print red.txt and blue.txt without creating files."],
+      ["for tag; do echo \"$tag\"; done","Use the script arguments to print draft and then final."],
+      ["for ((i=1; i<=3; i++)); do echo \"$i\"; done","The arithmetic form prints 1, 2 and 3, then stops."]
+    ],
+    "mistake":"An unquoted space in the literal list separates two items before the loop body starts.",
+    "tip":"On one line, separate the list from do and the final body command from done with semicolons.",
+    "labs":[
+      ["Write a one-line for tag loop over red blue with semicolons and body echo \"$tag\".","for tag in red blue; do echo \"$tag\"; done","Two lines appear: red, then blue.","Use in before the list and do before echo."],
+      ["Write a one-line for tag loop over script arguments. Omit in, use semicolons and body echo \"$tag\".","for tag; do echo \"$tag\"; done","The two lines are draft and final.","Put the first semicolon directly after tag."]
+    ],
+    "check":["Which Bash keyword closes a for loop?","done","The repeated commands go between do and done."]
+  },
+  {
+    "id":"linux-pipefail",
+    "name":"pipefail",
+    "title":"Notice failures earlier in a pipeline",
+    "meaning":"Make a Bash pipeline report the rightmost nonzero command status, or zero if all commands succeed.",
+    "story":"Trivia: Rightmost refers to position in the pipeline, regardless of which command finishes last.",
+    "source":"https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+    "intro":"A producer fails but the last stage succeeds. Follow these simulated Bash examples in order, starting with pipefail and errexit off. The simulator shows exit statuses even when commands print nothing.",
+    "examples":[
+      ["false | true","By default the last command sets the pipeline status. true succeeds, so the status is 0."],
+      ["set -o pipefail","Enable pipefail for subsequent pipelines in this shell."],
+      ["false | true; echo \"$?\"","With pipefail enabled, echo prints 1 because false failed."],
+      ["(exit 7) | (exit 3) | true; echo \"$?\"","The stage statuses are 7, 3 and 0. The rightmost nonzero status is 3, so echo prints 3."],
+      ["set +o pipefail","Disable pipefail. The next false | true pipeline will again return 0."]
+    ],
+    "mistake":"Pipefail does not select the largest status or stop the pipeline at the first failure.",
+    "tip":"Read $? immediately after the pipeline, before another command replaces its status.",
+    "labs":[
+      ["Enable pipefail in Bash using set and the named option syntax.","set -o pipefail","The option is on. A subsequent false | true returns 1.","Use minus o before the option name."],
+      ["Disable pipefail in Bash using set and the named option syntax.","set +o pipefail","The option is off. A subsequent false | true returns 0.","Use plus o to turn a named option off."]
+    ],
+    "check":["With pipefail on, what status results from stage statuses 4, 2, 0 in that order?","2","Reading from the right, 2 is the first nonzero status."]
+  },
+  {
+    "id":"linux-bash-functions",
+    "name":"Bash functions",
+    "title":"Reuse a greeting with different arguments",
+    "meaning":"Define a named group of commands and call it with shell arguments.",
+    "story":"Trivia: During a Bash function call, the arguments temporarily replace the shell's positional parameters.",
+    "source":"https://www.gnu.org/software/bash/manual/html_node/Shell-Functions.html",
+    "intro":"Follow the examples in order to define and call two functions. Inside a function, $1 holds the first argument and $# counts all arguments.",
+    "examples":[
+      ["greet() { echo \"Hello, $1\"; }","Define greet without printing anything. Its body runs when called."],
+      ["greet Ada","Pass Ada as the first argument and print Hello, Ada."],
+      ["greet 'Ada Lovelace'","Pass the full name as one argument and print Hello, Ada Lovelace."],
+      ["count() { echo \"$#\"; }","Define a function that prints the number of arguments it receives."],
+      ["count red 'dark blue'","Print 2 because the quoted phrase is one argument."]
+    ],
+    "mistake":"Parentheses belong in the definition. Call a function by writing its name followed by arguments.",
+    "tip":"In a one-line brace body, put a space after the opening brace and a semicolon before the closing brace.",
+    "labs":[
+      ["Define greet on one line using name(), spaced braces and the body echo \"Hello, $1\" with a semicolon.","greet() { echo \"Hello, $1\"; }","Bash records the definition and prints nothing.","Place () directly after greet."],
+      ["Call greet with Ada Lovelace as one single-quoted argument.","greet 'Ada Lovelace'","The greeting reads Hello, Ada Lovelace.","Put both words inside one pair of single quotes."]
+    ],
+    "check":["Which Bash expansion gives the number of arguments in a function?","$#","Inside a function, $# counts the arguments supplied to that call."]
+  }
+]

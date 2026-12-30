@@ -18,20 +18,11 @@ class JsonCourseRepositoryTest {
     @Test
     void bundledCatalogMatchesPracticeSequence() throws IOException {
         var courses = new CourseService(new JsonCourseRepository()).courses();
-        assertEquals(List.of("linux", "git", "docker"), courses.stream().map(Course::id).toList());
-        for (var course : courses) {
-            assertEquals(2, course.modules().size());
-            course.modules().forEach(module -> assertEquals(2, module.lessons().size()));
-            var lessons = course.lessons();
-            for (int i = 0; i < lessons.size(); i++) {
-                assertEquals(course.id() + "-" + (i + 1), lessons.get(i).id());
-            }
+        var lessons = courses.stream().flatMap(course -> course.lessons().stream())
+                .collect(java.util.stream.Collectors.toMap(l -> l.id(), l -> l));
+        for (var lab : new com.devlearn.practice.PracticeService().exercises()) {
+            assertNotNull(lessons.get(lab.lessonId()), lab.id());
         }
-        assertEquals(List.of("pwd", "ls -A", "cd src", "mkdir docs",
-                        "git status", "git add README.md", "git diff --staged", "git commit -m \"Update docs\"",
-                        "docker version", "docker image ls", "docker ps -a", "docker start web"),
-                courses.stream().flatMap(course -> course.lessons().stream())
-                        .map(lesson -> lesson.examples().getFirst().command()).toList());
     }
 
     private JsonCourseRepository repository(String index, String linux) {

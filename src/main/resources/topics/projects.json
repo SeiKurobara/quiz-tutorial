@@ -1,0 +1,86 @@
+[
+  {
+    "id":"project-workspace","lessonId":"linux-4","engine":"project","title":"Project · Linux · Prepare a workspace",
+    "goal":"In /lab, create project/src/utils and missing parents with mkdir and its short flag.",
+    "hint":"Use -p, then cd into project and check the working directory.",
+    "answers":["mkdir -p project/src/utils","cd project","pwd"],
+    "output":"Directories created. Enter project using its relative name.\nNow inside project. Print your working directory.\n/lab/project — your project root is ready."
+  },
+  {
+    "id":"project-counts","lessonId":"linux-wc","engine":"project","title":"Project · Linux · Compare reports",
+    "goal":"Join am.txt and pm.txt in that order with cat, redirecting to day.txt (use spaces around >).",
+    "hint":"Use > for a fresh file, wc -l for newlines and tail -n for the last entry.",
+    "answers":["cat am.txt pm.txt > day.txt","wc -l day.txt","tail -n 1 day.txt"],
+    "output":"Joined two newline-terminated reports. Count newlines in day.txt with wc.\n8 day.txt — use tail -n to inspect the last line of day.txt.\n18:00 closed — the afternoon report is last."
+  },
+  {
+    "id":"project-stock","lessonId":"linux-uniq","engine":"project","title":"Project · Linux · Audit repeated rows",
+    "goal":"stock contains apple 2, pear 10, apple 2, pear 3 on separate lines. Sort stock in the C locale (already set).",
+    "hint":"Pipe sort stock into uniq. Compare lowercase and uppercase d. Put spaces around pipes.",
+    "answers":["sort stock","sort stock | uniq -d","sort stock | uniq -D"],
+    "output":"apple 2 · apple 2 · pear 10 · pear 3. Pipe the same sort into uniq to show each repeated line once.\napple 2 — now change the flag to show all copies of repeated lines.\napple 2 · apple 2 — neither pear row is duplicated."
+  },
+  {
+    "id":"project-status","lessonId":"linux-pipefail","engine":"project","title":"Project · Linux · Trace a hidden failure",
+    "goal":"Bash starts with pipefail off. Pipe false into true with spaces around the pipe.",
+    "hint":"Use set -o with the option name. Then repeat the pipeline and print $? on the same line with ; echo.",
+    "answers":["false | true","set -o pipefail","false | true; echo $?"],
+    "output":"Status 0 from true masks the failure. Enable pipefail using set.\nOption enabled. Repeat the pipeline followed by ; echo $? to inspect its status.\n1 — false returned 1 and true returned 0, so the rightmost failure was 1."
+  },
+  {
+    "id":"project-stage","lessonId":"git-4","engine":"project","title":"Project · Git · Ship documentation",
+    "goal":"A tracked README.md was edited. Stage only that file by name.",
+    "hint":"Use git add, git diff --staged and git commit with -m.",
+    "answers":["git add README.md","git diff --staged","git commit -m \"Update docs\""],
+    "output":"README.md staged. Inspect the staged patch with git diff and the --staged spelling.\n+ Install Java 21. Commit with -m and double-quoted message Update docs.\n[main 7ab2123] Update docs — the staged snapshot was recorded."
+  },
+  {
+    "id":"project-release","lessonId":"git-merge","engine":"project","title":"Project · Git · Fast-forward a release",
+    "goal":"On feature, one commit ahead of main with a clean tree, switch to main using git switch.",
+    "hint":"Require --ff-only before feature. Limit the final log with -1.",
+    "answers":["git switch main","git merge --ff-only feature","git log --oneline -1"],
+    "output":"On main. Merge feature only if it fast-forwards.\nFast-forward to 2a93bc1. Show just the newest commit with git log --oneline and a short count.\n2a93bc1 Publish release — main now points to the feature tip."
+  },
+  {
+    "id":"project-team","lessonId":"git-fetch","engine":"project","title":"Project · Git · Preview upstream work",
+    "goal":"In a local clone without remotes, add origin with URL https://example.com/team.git.",
+    "hint":"Use git remote add, git fetch and git log with range main..origin/main.",
+    "answers":["git remote add origin https://example.com/team.git","git fetch origin","git log --oneline main..origin/main"],
+    "output":"Remote configured. Fetch origin without integrating changes.\norigin/main advanced. Use git log --oneline with a two-dot range to list commits in origin/main absent from main.\n31bac20 Add guide — your local main has not moved."
+  },
+  {
+    "id":"project-rescue","lessonId":"git-reflog","engine":"project","title":"Project · Git · Recover a draft",
+    "goal":"You left a detached commit behind. List the last five HEAD reflog entries using -n and a separate count.",
+    "hint":"Create a branch with git branch NAME ID. Inspect the latest commit with git log --oneline -1 BRANCH.",
+    "answers":["git reflog -n 5","git branch rescue a12bc34","git log --oneline -1 rescue"],
+    "output":"HEAD@{1}: a12bc34 Draft notes. Create rescue at this abbreviated ID without switching.\nBranch saved. Show its tip with git log --oneline -1 followed by the branch name.\na12bc34 Draft notes — the commit is reachable from rescue."
+  },
+  {
+    "id":"project-engine","lessonId":"docker-4","engine":"project","title":"Project · Docker · Bring web online",
+    "goal":"Check Docker client and server versions using the version subcommand.",
+    "hint":"List images with image ls. Use start for an existing container.",
+    "answers":["docker version","docker image ls","docker start web"],
+    "output":"Client and server respond. List local images with the two-word image subcommand.\nnginx:alpine available. Start the existing stopped container web.\nweb — the existing container started without creating another."
+  },
+  {
+    "id":"project-health","lessonId":"docker-stats","engine":"project","title":"Project · Docker · Triage a service",
+    "goal":"Read only the last 10 log lines from web using --tail and a separate number.",
+    "hint":"After logs, use stats --no-stream and inspect -f with a single-quoted Go template.",
+    "answers":["docker logs --tail 10 web","docker stats --no-stream web","docker inspect -f '{{.State.Status}}' web"],
+    "output":"Latest request: GET / 200. Take one stats snapshot for web using the long flag.\nCPU 0.3%, memory 12 MiB. Inspect web with -f and single-quoted {{.State.Status}}.\nrunning — process state alone does not prove application health."
+  },
+  {
+    "id":"project-image","lessonId":"docker-build","engine":"project","title":"Project · Docker · Assemble a greeting",
+    "goal":"Begin a Dockerfile with the alpine:3.21 base image.",
+    "hint":"Use FROM, then exec-form CMD and docker build -t with the current directory.",
+    "answers":["FROM alpine:3.21","CMD [\"echo\", \"Hello\"]","docker build -t hello:dev ."],
+    "output":"Base selected. Add exec-form CMD to run echo with argument Hello, using one space after the comma.\nDockerfile ready. Build using -t, tag hello:dev and context .\nImage hello:dev built. Its default command will print Hello when run."
+  },
+  {
+    "id":"project-compose","lessonId":"docker-compose-logs","engine":"project","title":"Project · Docker · Launch a stack",
+    "goal":"Validate the current Compose file silently with docker compose config and a long flag.",
+    "hint":"Use --quiet, up -d and logs --tail 20 with the service name last.",
+    "answers":["docker compose config --quiet","docker compose up -d","docker compose logs --tail 20 web"],
+    "output":"Configuration valid. Start the whole stack detached with the short flag.\nweb and cache started. Request the last 20 log lines for web via Compose using --tail and a separate count.\nweb | Ready on port 8080 — the application reported startup."
+  }
+]

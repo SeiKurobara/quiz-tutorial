@@ -1,0 +1,278 @@
+[
+  {
+    "id":"git-init",
+    "name":"git init",
+    "title":"Start tracking a field guide",
+    "meaning":"Create an empty Git repository or reinitialize an existing one.",
+    "story":"Trivia: Running git init again in an existing repository does not overwrite files already there.",
+    "source":"https://git-scm.com/docs/git-init",
+    "intro":"Your field notes are in a folder outside any repository. You can start a repository here or ask Git to create a new folder for the guide. Each example starts fresh.",
+    "examples":[
+      ["git init","Initialize the current directory."],
+      ["git init guide","Create guide if needed and initialize it."],
+      ["git init -b main","Choose main as the initial branch in this directory."],
+      ["git init -b main guide","Initialize guide with main as its initial branch."],
+      ["git init --bare guide.git","Create a repository without a working tree."]
+    ],
+    "mistake":"Initializing a folder does not stage its files or create a first commit.",
+    "tip":"Choose the initial branch name explicitly when a team expects main.",
+    "labs":[
+      ["Initialize a Git repository in the current directory with no options or path.","git init","Git creates a .git directory. The notes are still untracked.","Use the two-word command."],
+      ["Initialize a new Git repository in guide with initial branch main. Use -b before the path.","git init -b main guide","Git creates guide/.git and selects main for the first commit.","Put the branch name immediately after -b."]
+    ],
+    "check":["Which long git init flag creates a repository without a working tree?","--bare","A bare repository stores Git data directly in the repository directory."]
+  },
+  {
+    "id":"git-clone",
+    "name":"git clone",
+    "title":"Get a working copy of the guide",
+    "meaning":"Create a new local repository from an existing repository.",
+    "story":"Trivia: Git normally names the source remote origin.",
+    "source":"https://git-scm.com/docs/git-clone",
+    "intro":"A teammate shares a repository at ../guide.git. Its default branch is main and it also has a review branch. Try each example from a fresh directory.",
+    "examples":[
+      ["git clone ../guide.git","Clone into the automatically chosen directory guide."],
+      ["git clone ../guide.git notes","Use notes as the destination directory."],
+      ["git clone -b review ../guide.git","Check out review in the new working tree."],
+      ["git clone -o team ../guide.git","Name the source remote team."],
+      ["git clone --no-checkout ../guide.git","Copy the repository without checking out working files."]
+    ],
+    "mistake":"The destination follows the source. Reversing them makes Git look for a repository at the destination.",
+    "tip":"Give the clone a distinct directory name when comparing two copies.",
+    "labs":[
+      ["Clone ../guide.git into notes using Git with no options.","git clone ../guide.git notes","The notes directory contains the working files from main.","Put notes last."],
+      ["Clone ../guide.git with review checked out. Use -b before the source and omit the destination.","git clone -b review ../guide.git","The new guide directory opens on branch review.","Follow -b with the branch name."]
+    ],
+    "check":["What default remote name does git clone use with standard settings?","origin","The source is recorded as origin unless the default is overridden."]
+  },
+  {
+    "id":"git-config",
+    "name":"git config",
+    "title":"Choose a commit identity",
+    "meaning":"Read and write Git settings at different scopes.",
+    "story":"Trivia: A repository's local settings normally live in .git/config.",
+    "source":"https://git-scm.com/docs/git-config",
+    "intro":"Your global email is personal. The guide needs a project address. Start each exercise inside the clone with a global user.name of Sam Lee and no local identity settings.",
+    "examples":[
+      ["git config --global user.name","Read the name from global configuration."],
+      ["git config user.email","Read the effective email for this repository."],
+      ["git config --local user.email sam@example.org","Set the email for this repository."],
+      ["git config --show-origin --get user.email","Show the effective email and where it came from."],
+      ["git config --local --list","List this repository's local settings."]
+    ],
+    "mistake":"Setting user.email changes commit metadata, not the credentials used to connect to a remote.",
+    "tip":"Check the setting's origin if Git uses an unexpected address.",
+    "labs":[
+      ["Read user.name with git config followed only by --global and the key.","git config --global user.name","Git prints Sam Lee.","Leave out the value to read the key."],
+      ["Set user.email to sam@example.org with git config --local followed by the key and value.","git config --local user.email sam@example.org","The repository now has its own email setting.","Put the address after user.email."]
+    ],
+    "check":["Which git config scope flag explicitly targets only this repository's config file?","--local","The local scope targets the repository rather than the user's global settings."]
+  },
+  {
+    "id":"git-log",
+    "name":"git log",
+    "title":"Find the last three changes",
+    "meaning":"List commits reachable from a starting point, normally HEAD.",
+    "story":"Trivia: --oneline combines a one-line format with abbreviated commit IDs.",
+    "source":"https://git-scm.com/docs/git-log",
+    "intro":"The guide has ten commits in a straight line. Two changed README.md. You need a quick summary before deciding which commit to inspect.",
+    "examples":[
+      ["git log","Read the commit history from HEAD."],
+      ["git log --oneline","Show a compact entry for each commit."],
+      ["git log --oneline -3","Limit the compact view to three commits."],
+      ["git log -- README.md","Show the history for README.md."],
+      ["git log --oneline -- README.md","Condense the README history to one line per commit."]
+    ],
+    "mistake":"The count limits commits, not the number of lines in a commit message.",
+    "tip":"Copy the abbreviated ID from a compact entry to inspect that commit with git show.",
+    "labs":[
+      ["List the latest three commits with git log using --oneline followed by a short numeric limit.","git log --oneline -3","Three entries appear, each with a short ID and subject.","Write the count directly after a hyphen."],
+      ["Show README.md history with git log in default format. Use -- before the path.","git log -- README.md","Git shows the two commits that changed README.md.","Separate the path from revisions with two hyphens."]
+    ],
+    "check":["Which single git log option combines one-line output and abbreviated commit IDs?","--oneline","It combines --pretty=oneline with --abbrev-commit."]
+  },
+  {
+    "id":"git-show",
+    "name":"git show",
+    "title":"Inspect a saved revision",
+    "meaning":"Display a Git object, such as a commit or a saved file.",
+    "story":"Trivia: With no object argument, git show defaults to HEAD.",
+    "source":"https://git-scm.com/docs/git-show",
+    "intro":"The latest commit edits README.md and has one parent. A new draft is already on disk. You want to read the saved version without disturbing the draft.",
+    "examples":[
+      ["git show","Read the latest commit message and patch."],
+      ["git show --stat HEAD","Summarize the latest commit's file changes."],
+      ["git show --no-patch HEAD","Read commit information without the patch."],
+      ["git show HEAD:README.md","Print the complete README saved in HEAD."],
+      ["git show HEAD~1:README.md","Print the README saved in the parent commit."]
+    ],
+    "mistake":"HEAD:README.md selects file contents. HEAD -- README.md limits a commit display to that path.",
+    "tip":"Use the path from the repository root after the colon.",
+    "labs":[
+      ["Print the saved README.md with git show using HEAD and colon syntax.","git show HEAD:README.md","The committed README appears without the draft edits.","Join HEAD and the path with a colon and no spaces."],
+      ["Show the file change summary for HEAD with git show. Put --stat before the revision.","git show --stat HEAD","Git lists README.md with insertion and deletion counts.","End with the explicit revision HEAD."]
+    ],
+    "check":["Which long git show flag beginning with --no- suppresses the patch?","--no-patch","It hides the diff while retaining the commit information."]
+  },
+  {
+    "id":"git-diff",
+    "name":"git diff",
+    "title":"Separate two rounds of edits",
+    "meaning":"Compare versions of files in the working tree, staging area or commits.",
+    "story":"Trivia: --staged is a synonym for --cached.",
+    "source":"https://git-scm.com/docs/git-diff",
+    "intro":"You staged a new README heading, then fixed a typo in a paragraph without staging it. The staging area, also called the index, holds only the heading change.",
+    "examples":[
+      ["git diff","Compare tracked working files with the index."],
+      ["git diff --staged","Compare the index with HEAD."],
+      ["git diff HEAD","Compare tracked working files with HEAD."],
+      ["git diff --stat","Summarize unstaged changes by file."],
+      ["git diff --staged -- README.md","Review the staged patch for README.md only."]
+    ],
+    "mistake":"An empty plain diff can mean all tracked edits are already staged.",
+    "tip":"Review the staged patch again after staging a correction.",
+    "labs":[
+      ["Show all unstaged tracked edits with git diff and no arguments.","git diff","Only the paragraph correction appears.","Use the default comparison."],
+      ["Show the entire staged patch with git diff using the long option spelled --staged.","git diff --staged","Only the heading change appears.","Compare the index with the last commit."]
+    ],
+    "check":["Which git diff option is the synonym for --staged?","--cached","Both compare the index with HEAD when no commit is specified and HEAD exists."]
+  },
+  {
+    "id":"git-branch",
+    "name":"git branch",
+    "title":"Mark a starting point for a feature",
+    "meaning":"List, create or manage branch names that point to commits.",
+    "story":"Trivia: In a normal branch listing, an asterisk marks the current branch.",
+    "source":"https://git-scm.com/docs/git-branch",
+    "intro":"You are on main at the latest guide commit. It is the only local branch. Create a feature branch at this point, then check which branch is still current.",
+    "examples":[
+      ["git branch","List local branches."],
+      ["git branch feature","Create feature at HEAD and stay on main."],
+      ["git branch --show-current","Print just the current branch name."],
+      ["git branch -r","List remote-tracking branches."],
+      ["git branch -a","List both local and remote-tracking branches."]
+    ],
+    "mistake":"Creating feature with git branch does not make it the current branch.",
+    "tip":"Check the current branch before recording the first feature commit.",
+    "labs":[
+      ["Create feature at HEAD without switching. Use git branch with only the new name.","git branch feature","Both names point to the same commit. Main remains current.","Omit the starting revision to use HEAD."],
+      ["Print only the current branch name using git branch and its --show-current option.","git branch --show-current","Git prints main.","Ask for the current name rather than the full list."]
+    ],
+    "check":["Which single character marks the current branch in a plain git branch listing?","*","The asterisk appears beside the checked-out branch."]
+  },
+  {
+    "id":"git-switch",
+    "name":"git switch",
+    "title":"Move work onto feature",
+    "meaning":"Switch the working tree and index to a branch and make it current.",
+    "story":"Trivia: A single dash can stand for the branch you previously switched from.",
+    "source":"https://git-scm.com/docs/git-switch",
+    "intro":"Start each lab on main with a clean working tree. The local feature branch already exists, but the draft branch does not. Decide whether to select a branch or create one.",
+    "examples":[
+      ["git switch feature","Select the existing feature branch."],
+      ["git switch main","Return to main by name."],
+      ["git switch -","Go back to the previous branch after a switch."],
+      ["git switch -c draft","Create draft at HEAD and switch to it."],
+      ["git switch -c review feature","Create review from feature and switch to review."]
+    ],
+    "mistake":"Using -c for an existing branch fails because -c requests a new branch.",
+    "tip":"If switching would overwrite local edits, save them before trying again.",
+    "labs":[
+      ["Switch to the existing local branch feature using git switch with only the branch name.","git switch feature","Feature becomes the current branch.","The branch already exists, so omit creation flags."],
+      ["Create draft at HEAD and switch to it using git switch with the short creation flag and no start point.","git switch -c draft","Git creates draft and makes it current.","Use the short flag for create before draft."]
+    ],
+    "check":["Which single-character argument to git switch returns to the previous branch?","-","A lone dash refers to the previous switch target."]
+  },
+  {
+    "id":"git-merge",
+    "name":"git merge",
+    "title":"Advance main to the reviewed feature",
+    "meaning":"Incorporate another branch's history into the current branch.",
+    "story":"Trivia: A fast-forward moves the current branch pointer without creating a merge commit.",
+    "source":"https://git-scm.com/docs/git-merge",
+    "intro":"Each example starts with a clean main two commits behind feature. Main points to an ancestor of feature and has no separate commits. Compare advancing main directly with recording a merge commit.",
+    "examples":[
+      ["git merge feature","Integrate feature using the configured merge behavior."],
+      ["git merge --ff feature","Allow a fast-forward, which is possible here."],
+      ["git merge --ff-only feature","Advance main only if no merge commit is needed."],
+      ["git merge --no-ff feature","Create a merge commit even though main could fast-forward."],
+      ["git merge --no-ff --no-commit feature","Prepare a non-fast-forward merge and pause before committing."]
+    ],
+    "mistake":"The named branch supplies commits. The current branch receives them.",
+    "tip":"Use --ff-only when you want Git to stop if the histories have diverged.",
+    "labs":[
+      ["On main behind feature, merge feature only by fast-forward. Use git merge with one long flag before feature.","git merge --ff-only feature","Main advances two commits to the tip of feature without a merge commit.","Choose the option that permits only a fast-forward."],
+      ["On main behind feature, force a merge commit with git merge and one long flag before feature.","git merge --no-ff feature","After the message is accepted, main points to a new two-parent commit.","Disable fast-forwarding with the no- prefix."]
+    ],
+    "check":["Which git merge flag refuses to merge divergent branches instead of creating a merge commit?","--ff-only","Divergent branches cannot be integrated by moving the current pointer forward alone."]
+  },
+  {
+    "id":"git-tag",
+    "name":"git tag",
+    "title":"Label a release",
+    "meaning":"Give a Git object, usually a commit, a stable name.",
+    "story":"Trivia: An annotated tag stores a tagger, date and message in its own Git object.",
+    "source":"https://git-scm.com/docs/git-tag",
+    "intro":"The guide is ready to publish. HEAD contains the release, and neither checkpoint nor v1.0 exists yet. Use a lightweight label for a personal checkpoint and an annotated tag for the release.",
+    "examples":[
+      ["git tag","List local tags."],
+      ["git tag checkpoint","Create a lightweight tag at HEAD with standard settings."],
+      ["git tag -a v1.0 -m \"First release\"","Create an annotated release tag with a message."],
+      ["git tag --list \"v*\"","List tags whose names start with v."],
+      ["git tag --points-at HEAD","List tags pointing at the current commit."]
+    ],
+    "mistake":"A tag does not advance when you add commits to the branch.",
+    "tip":"Check which tags point at HEAD before labeling a release.",
+    "labs":[
+      ["Create a lightweight tag checkpoint at HEAD using git tag with only the name and standard settings.","git tag checkpoint","The local tag checkpoint points to the current commit.","Omit the revision to use HEAD."],
+      ["At HEAD use git tag -a v1.0 then -m with the double-quoted message First release.","git tag -a v1.0 -m \"First release\"","The annotated tag v1.0 records the message First release.","Put the tag name between the two short flags."]
+    ],
+    "check":["Which short git tag flag explicitly requests an annotated tag without requesting a signature?","-a","The -a option creates an annotated tag."]
+  },
+  {
+    "id":"git-restore",
+    "name":"git restore",
+    "title":"Undo the right layer of an edit",
+    "meaning":"Restore selected paths in the working tree, the index or both.",
+    "story":"Trivia: The default source is the index for working-tree restores and HEAD when --staged is present.",
+    "source":"https://git-scm.com/docs/git-restore",
+    "intro":"Each exercise starts with a staged README heading and a later unstaged typo in README.md. Decide whether to discard the typo or keep both edits while taking the heading out of the index.",
+    "examples":[
+      ["git restore README.md","Replace the working copy with the staged version, losing the typo."],
+      ["git restore --staged README.md","Unstage the heading and keep both edits on disk."],
+      ["git restore --source=HEAD README.md","Replace the working copy with the committed file, leaving the index alone."],
+      ["git restore --staged --worktree README.md","Restore both copies from HEAD, discarding both edits."],
+      ["git restore -p README.md","Choose unstaged changes to discard interactively."]
+    ],
+    "mistake":"Restoring the working file can discard edits that Git has never saved.",
+    "tip":"Inspect git diff and git diff --staged before choosing which copy to replace.",
+    "labs":[
+      ["Discard unstaged edits to README.md using git restore with only the path. Keep the staged version.","git restore README.md","The typo disappears. The staged heading remains on disk and in the index.","The default working-tree source is the index."],
+      ["Unstage README.md but keep edits on disk. Use git restore with one long flag before the path.","git restore --staged README.md","Both edits remain in the working file and neither is staged.","Target the staging area only."]
+    ],
+    "check":["With HEAD present, what default source does git restore --staged use?","HEAD","Restoring the index defaults to the current commit."]
+  },
+  {
+    "id":"git-stash",
+    "name":"git stash",
+    "title":"Pause a draft for an urgent fix",
+    "meaning":"Save local changes for later and return affected files to a clean state.",
+    "story":"Trivia: The newest stash entry is named stash@{0}.",
+    "source":"https://git-scm.com/docs/git-stash",
+    "intro":"You have an unstaged README edit and a new, untracked notes.txt that is not ignored. Save both, then return to a clean working tree on the same branch to reapply the draft.",
+    "examples":[
+      ["git stash push","Save tracked edits and leave untracked notes.txt in place."],
+      ["git stash push -u","Save tracked edits and untracked files, including notes.txt."],
+      ["git stash list","List saved entries, newest first."],
+      ["git stash apply","Reapply the newest entry and keep it in the stash list."],
+      ["git stash pop","Reapply the newest entry and drop it on success."]
+    ],
+    "mistake":"A default stash leaves untracked files in the working tree.",
+    "tip":"Use apply when you want to verify the restored files before dropping the entry.",
+    "labs":[
+      ["Save tracked edits and untracked files, excluding ignored files. Use git stash push then one short flag.","git stash push -u","Git saves the README edit and notes.txt. The working tree is clean.","Use the short option for including untracked files."],
+      ["Reapply the newest stash and keep its entry. Use git stash with one subcommand and no arguments after it.","git stash apply","The README edit and notes.txt return. The stash entry remains listed.","Choose the subcommand that restores without dropping."]
+    ],
+    "check":["Which git stash subcommand reapplies an entry and drops it on success?","pop","Unlike apply, pop removes the entry after a successful application."]
+  }
+]
