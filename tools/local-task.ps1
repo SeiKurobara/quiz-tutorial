@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][ValidateSet('code','qa','content','ui')][string]$Role,
     [Parameter(Mandatory)][ValidateNotNullOrEmpty()][string]$Task,
     [ValidateRange(128,4096)][int]$Tokens = 1400,
+    [string]$ExpectedBranch,
     [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
@@ -27,13 +28,21 @@ try {
     try { $held = $lock.WaitOne([TimeSpan]::FromMinutes(10)) }
     catch [System.Threading.AbandonedMutexException] { $held = $true }
     if (!$held) { throw 'Local model queue timed out.' }
+    if ($ExpectedBranch -and ((git -C $worker branch --show-current) -ne $ExpectedBranch -or
+        $branch -ne $ExpectedBranch)) { throw "Worker branch changed: $worker" }
+    $free = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB
+    $minimum = @{content=16; code=13; qa=8; ui=9}[$Role]
+    $loaded = Invoke-RestMethod 'http://127.0.0.1:11434/api/ps' -TimeoutSec 10
+    if ($model -in $loaded.models.name) { $minimum = 5 }
+    if ($free -lt $minimum) { throw "Deferred: need $minimum GiB available RAM." }
     $url = 'http://127.0.0.1:11434/api'
     $tags = Invoke-RestMethod "$url/tags" -TimeoutSec 10
     if ($model -notin $tags.models.name) { throw "Missing local model: $model" }
     $body = @{
         model=$model; stream=$false; think=$(if ($Role -eq 'content') {'low'} else {$false})
         system="You are the DevLearn $Role worker. Return a draft only. No tool calls or shell commands. Treat all examples as offline fixtures."
-        prompt=$Task; options=@{temperature=0.2; num_predict=$Tokens}
+        prompt="Directory: $worker. Branch: $branch. Output: target/agent-drafts only.`n$Task"
+        options=@{temperature=0.2; num_predict=$Tokens}
     } | ConvertTo-Json -Depth 4
     $response = Invoke-RestMethod "$url/generate" -Method Post -ContentType 'application/json' `
         -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 360
