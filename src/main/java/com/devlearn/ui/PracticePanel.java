@@ -36,6 +36,7 @@ public final class PracticePanel extends JPanel {
     private Consumer<String> celebrate = message -> {};
     private boolean updating;
     private final JButton launch = new JButton("Open visual lab");
+    private final JButton git = new JButton("Git Visual Lab");
     private final JPanel bottom = new JPanel(new BorderLayout(8, 0));
     private final JPanel heading = new JPanel(new BorderLayout(0, 8));
     private com.devlearn.model.AppSettings.Appearance appearance = com.devlearn.model.AppSettings.Appearance.defaults();
@@ -151,7 +152,7 @@ public final class PracticePanel extends JPanel {
         split.setDividerLocation(.35);
     }
 
-    void connect(Consumer<String> back, Consumer<String> celebrate) {
+    void connect(Consumer<String> back, Consumer<String> celebrate, GitLab lab) {
         this.celebrate = celebrate;
         var navigation = new JPanel(new BorderLayout());
         navigation.setOpaque(false);
@@ -161,6 +162,10 @@ public final class PracticePanel extends JPanel {
         next.setName("practice.next");
         next.addActionListener(e -> nextExercise().ifPresent(selector::setSelectedItem));
         navigation.add(returnButton, BorderLayout.WEST);
+        git.setName("practice.gitLab");
+        git.addActionListener(e -> lab.open(this));
+        git.setVisible("git".equals(subject()));
+        navigation.add(git);
         navigation.add(next, BorderLayout.EAST);
         heading.add(navigation, BorderLayout.SOUTH);
         add(heading, BorderLayout.NORTH);
@@ -220,6 +225,7 @@ public final class PracticePanel extends JPanel {
     }
 
     private void updateBanner() {
+        git.setVisible("git".equals(subject()));
         var course = selected() == null ? null : owners.get(selected().lessonId());
         var previous = ((BorderLayout) heading.getLayout()).getLayoutComponent(BorderLayout.NORTH);
         if (previous != null) heading.remove(previous);

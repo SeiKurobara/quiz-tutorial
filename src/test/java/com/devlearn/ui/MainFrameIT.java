@@ -274,6 +274,82 @@ class MainFrameIT {
         });
     }
 
+    @Test void gitVisualLabSharesTheSandboxButDoesNotChangeGradedPractice() throws Exception {
+        var images = new java.util.LinkedHashMap<String,BufferedImage>();
+        onEdt(() -> {
+            frame.setSize(960,640);
+            click("nav.SETTINGS");
+            component("fontSize",JComboBox.class).setSelectedItem(18);
+            click("nav.COURSES");
+            click("course.git");
+            gitDialog("course.gitLab", dialog -> {
+                var graph = (javax.swing.JList<?>)find(dialog,"git.graph");
+                assertThat(graph.getModel().getSize()).isEqualTo(3);
+                graph.setSelectedIndex(1);
+                assertThat(((javax.swing.JTextArea)find(dialog,"git.detail")).getText()).contains("Document setup","README.md");
+                images.put("fork",paintDialog(dialog));
+                var field = (JTextField)find(dialog,"git.input");
+                field.setText("git merge docs");
+                field.postActionEvent();
+                assertThat(graph.getModel().getSize()).isEqualTo(4);
+                assertThat(((javax.swing.JTextArea)find(dialog,"git.detail")).getText()).contains("C2, C1");
+                images.put("merge",paintDialog(dialog));
+                ((AbstractButton)find(dialog,"git.undo")).doClick(0);
+                assertThat(graph.getModel().getSize()).isEqualTo(3);
+                ((AbstractButton)find(dialog,"git.redo")).doClick(0);
+                ((JComboBox<?>)find(dialog,"git.mode")).setSelectedIndex(2);
+                for (String command : new String[]{"git switch -c feature","git add .","git commit -m \"Write docs\"","git switch main"}) {
+                    field.setText(command);
+                    field.postActionEvent();
+                }
+                assertThat(((javax.swing.JLabel)find(dialog,"git.result")).getText()).contains("complete");
+                images.put("challenge",paintDialog(dialog));
+            });
+            click("themeToggle");
+            click("lesson.git-1");
+            click("lesson.practice");
+            var input = component("practice.input",JTextField.class);
+            input.setText("git status");
+            var progress = context.progress().current();
+            gitDialog("practice.gitLab", dialog -> {
+                var modes = (JComboBox<?>)find(dialog,"git.mode");
+                assertThat(modes.getSelectedIndex()).isEqualTo(2);
+                modes.setSelectedIndex(0);
+                assertThat(((javax.swing.JList<?>)find(dialog,"git.graph")).getModel().getSize()).isEqualTo(4);
+                modes.setSelectedIndex(1);
+                images.put("files",paintDialog(dialog));
+                ((AbstractButton)find(dialog,"git.commands")).doClick(0);
+                images.put("commands",paintDialog(dialog));
+            });
+            assertThat(input.getText()).isEqualTo("git status");
+            assertThat(context.progress().current()).isEqualTo(progress);
+        });
+        var path = Files.createDirectories(Path.of("target/screenshots"));
+        for (var entry : images.entrySet()) ImageIO.write(entry.getValue(),"png",path.resolve("git-"+entry.getKey()+".png").toFile());
+    }
+
+    private BufferedImage paintDialog(javax.swing.JDialog dialog) {
+        dialog.validate();
+        var image = new BufferedImage(dialog.getWidth(),dialog.getHeight(),BufferedImage.TYPE_INT_RGB);
+        var g = image.createGraphics();
+        try { dialog.printAll(g); } finally { g.dispose(); }
+        return image;
+    }
+
+    private void gitDialog(String action, java.util.function.Consumer<javax.swing.JDialog> task) {
+        var failure = new java.util.concurrent.atomic.AtomicReference<Throwable>(new AssertionError("Missing Git lab"));
+        SwingUtilities.invokeLater(() -> {
+            for (var window : frame.getOwnedWindows()) {
+                if (!(window instanceof javax.swing.JDialog dialog) || !dialog.isShowing()) continue;
+                try { task.accept(dialog); failure.set(null); }
+                catch (Throwable ex) { failure.set(ex); }
+                finally { dialog.dispose(); }
+            }
+        });
+        click(action);
+        if (failure.get() != null) throw new AssertionError(failure.get());
+    }
+
     @Test
     void minimumSizeLearningJourney() throws Exception {
         onEdt(() -> {

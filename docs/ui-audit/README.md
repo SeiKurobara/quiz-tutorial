@@ -8,6 +8,12 @@ are test fixtures. The optional Ollama tab was opened without querying models.
 [Compare](rc10/lab-comparison.png) → [History](rc10/lab-history.png).
 These three additional screenshots use offline ranking and simulated model replies.
 
+**RC.11.1 Git Visual Lab:** [Practice entry](rc11-1/lesson.practice.png) ·
+[Fork](rc11-1/git-fork.png) · [Merge](rc11-1/git-merge.png) ·
+[Branch challenge](rc11-1/git-challenge.png) · [Files](rc11-1/git-files.png) ·
+[Command guide](rc11-1/git-commands.png). Captured at 18 pt from a 960 × 640
+application window. The compact graph fits the initial four-commit merge.
+
 ## Start here
 
 | Page | 1366 × 768, dark, 16 pt | Other states |

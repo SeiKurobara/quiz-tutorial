@@ -40,6 +40,9 @@ public final class CoursesPanel extends JPanel {
     private LearningPath path;
     private String notice;
     private Consumer<String> roadmap;
+    private GitLab gitLab;
+
+    void connectGit(GitLab lab) { gitLab = lab; }
 
     void connectRoadmap(Consumer<String> open) {
         roadmap = open;
@@ -198,6 +201,8 @@ public final class CoursesPanel extends JPanel {
             card.add(pair(primary("course.start", label, () -> openLesson(next.id())), quizButton()));
         }
         if (roadmap != null) card.add(button("course.map." + item.id(), "View roadmap", () -> roadmap.accept(item.id())));
+        if (!library && gitLab != null && item.id().equals("git"))
+            card.add(button("course.gitLab", "Open Git Visual Lab", () -> gitLab.open(this)));
         return card;
     }
 
@@ -235,6 +240,8 @@ public final class CoursesPanel extends JPanel {
         intro.add(body(lesson.objective()));
         intro.add(accent("How it works"));
         intro.add(body(lesson.explanation()));
+        if (gitLab != null && course.id().equals("git"))
+            intro.add(button("lesson.gitLab", "Open Git Visual Lab", () -> gitLab.open(this)));
         for (var scenario : com.devlearn.visual.TransformerTrace.values()) {
             if (!scenario.lessonId.equals(lesson.id())) continue;
             intro.add(primary("lesson.trace", "Explore " + scenario.title() + "  ›", () -> {

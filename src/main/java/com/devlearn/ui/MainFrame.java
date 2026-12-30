@@ -122,9 +122,11 @@ public final class MainFrame extends JFrame {
                         this::startQuiz, this::refreshSummary, fontSize, context.curriculum().reference(), labIds,
                          this::reviewTopic, path);
         if (courses != null && roadmap != null) courses.connectRoadmap(this::openRoadmap);
+        var gitLab = new GitLab();
+        if (courses != null) courses.connectGit(gitLab);
         if (practice != null) {
             practice.setCourses(context.courses());
-            practice.connect(this::returnToLesson, this::celebrate);
+            practice.connect(this::returnToLesson, this::celebrate, gitLab);
         }
         if (quizzes != null) quizzes.connect(id -> path.topicReady(id), id -> path.foundationReady(id),
                 id -> path.unlocked(id) && path.cleared(id), id -> path.foundationHelp(id), this::celebrate, this::returnToLesson);
@@ -528,7 +530,7 @@ public final class MainFrame extends JFrame {
         about.setBorder(new EmptyBorder(24, 24, 24, 24));
         about.add(label("DevLearn", 18, true));
         about.add(new JLabel("Offline desktop edition  ·  Java " + Runtime.version().feature()));
-        about.add(new JLabel("Alt+1 to Alt+8: switch pages   ·   Ctrl/Cmd+K: search"));
+        about.add(new JLabel("Alt+1 to Alt+9: switch pages   ·   Ctrl/Cmd+K: search"));
         content.add(about);
         var reset = new JButton("Reset learning progress…");
         reset.setName("resetProgress");

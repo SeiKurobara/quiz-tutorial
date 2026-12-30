@@ -1,4 +1,4 @@
-# DevLearn 1.0.0-rc.10 acceptance walkthrough
+# DevLearn 1.0.0-rc.11.1 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
@@ -14,6 +14,10 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| Open Git Essentials → Open Git Visual Lab. Select C1, then run `git merge docs`. | C1 shows the README change. C3 joins C2 and C1. HEAD moves with main; docs stays at C1. |
+| Undo, redo and switch to Stage and commit. Try `git add .` and commit, then reset and stage only README.md. | Committing the draft fails the goal. Committing only the README passes with any nonempty message. Sandbox still contains C3. |
+| Try Branch using the hint. Switch to Merge and type `git status; pwd`. | The branch goal requires returning to main. The unsupported command changes nothing. |
+| Open the lab from a Git exercise with a draft in its input. Close with Esc. | The lab shares the course session. The draft, score and checkpoint remain intact. |
 | Open the visual lab from the first LLM lesson. Compare Attention heads and KV cache. | Head outputs start at 7 and 5. With four prompt tokens and two decode steps the cache stores 96 bytes. Checking answers in these tabs never awards a checkpoint. |
 | In a trace, try Play, Pause, Back, Math and Reset. Repeat with Reduce motion. | Playback stops on leaving the tab. Reduce motion disables Play with an explanation and keeps manual controls available. |
 | Finish Attention by hand. Open the roadmap. | Transformer architecture and optional Inference engineering unlock together. Each new lesson includes an Explore action. |

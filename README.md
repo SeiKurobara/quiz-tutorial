@@ -51,6 +51,39 @@ Hover over or click a disabled action for its reason. Press **F1** or choose
 The lesson tracker shows remaining work and links to the next unfinished
 activity or topic quiz. These shortcuts follow the normal unlock rules.
 
+## Git Visual Lab
+
+Open **Courses → Git Essentials → Open Git Visual Lab**, or choose **Git
+Visual Lab** in a Git practice exercise. The graph shows all branches,
+newest commits first. The ring marks HEAD. Select a row with the mouse
+or arrow keys to inspect its full message, parents, branch labels and
+changes relative to its first parent.
+
+Start in **Sandbox**. Run `git merge docs` to join two independent edits.
+Select the new commit to see both parents. Undo the merge, then try:
+
+```text
+git switch -c feature/login
+edit login.txt "Require a password"
+git add login.txt
+git commit -m "Add login validation"
+git switch main
+git merge feature/login
+```
+
+The second merge moves `main` forward without creating another commit.
+**Files** compares the last commit, staging area and working tree.
+**Commands** lists supported syntax. `edit` is a lab shortcut that replaces
+the contents of a simulated single-line file. `git log` shows only ancestors
+of HEAD. Conflicting edits stop the merge without modifying the repository.
+Switching between different snapshots requires a clean working tree.
+
+Try **Stage and commit**, **Branch** and **Merge**. Each checks the repository
+state and offers a worked hint. Undo/redo track the last 100 changes; Reset
+restores only the selected scenario. Each has its own in-memory repository
+(up to eight branches and 100 commits) until the window closes. There is no
+host Git process, filesystem access, XP or checkpoint credit in this lab.
+
 ## Visual learning lab
 
 Open **Courses → Large language models → Start course → Visual learning lab**.
