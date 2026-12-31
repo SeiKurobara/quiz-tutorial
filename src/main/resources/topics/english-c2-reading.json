@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-ambiguity","name":"Structural ambiguity","title":"Resolve competing readings",
+    "meaning":"Identify two plausible interpretations and edit a sentence to preserve only the intended one.",
+    "story":"The editor interviewed the painter with a recorder. Who held it? The editor may have used it, or the painter may have been carrying it.",
+    "source":"https://dictionary.cambridge.org/dictionary/english/ambiguity",
+    "intro":"The phrase with a recorder can describe the method of interviewing or identify the painter. Both readings are grammatical. Compare Using a recorder, the editor interviewed the painter with The editor interviewed the painter who was carrying a recorder. Clarify the attachment rather than guessing the author’s intention.",
+    "examples":[["editor","Using a recorder, the editor interviewed the painter. The opening phrase identifies the user."],["painter","The editor interviewed the painter who was carrying a recorder. The relative clause identifies the carrier."],["ambiguous","The original permits two distinct attachments."],["instrument","The role of the recorder when it is used to conduct the interview."],["description","The role of the phrase when it identifies which painter was interviewed."]],
+    "mistake":"The nearest noun is not automatically the intended attachment. Context or a rewrite must settle the reading.",
+    "tip":"Test a using rewrite and a who was carrying rewrite.",
+    "labs":[["Using a recorder, the editor interviewed the painter. Give the role noun for the user of the recorder.","editor","The opening phrase relates to the subject.","Omit the article."],["The editor interviewed the painter who was carrying a recorder. Copy the role noun for the carrier.","painter","The relative clause identifies the painter.","Look immediately before who."]],
+    "check":["Choose ambiguous or explicit: Without context, The editor interviewed the painter with a recorder has two readings and is ___.","ambiguous","The phrase can attach to the action or to the person."]
+  },
+  {
+    "id":"english-tone","name":"Connotation","title":"Detect judgement in a word choice",
+    "meaning":"Separate a recorded action from the attitude conveyed by its description.",
+    "story":"The treasurer declined an extra purchase. One colleague called her frugal; another called her stingy. The receipt book records neither judgement.",
+    "source":"https://dictionary.cambridge.org/dictionary/english/connotation",
+    "intro":"Connotation is the association a word carries beyond its basic reference. Here frugal praises careful spending; stingy criticises a perceived lack of generosity. Both labels interpret the same action. A neutral account states the decision without assigning a motive.",
+    "examples":[["frugal","The approving description of careful spending in this exchange."],["stingy","The disapproving label implying insufficient generosity."],["connotation","The association a word evokes beyond its core meaning."],["neutral","The treasurer declined the purchase. This version reports the action without praise or blame."],["evaluative","A description that adds a judgement, whether favourable or unfavourable."]],
+    "mistake":"Removing a negative label but adding praise still changes the stance. Neutrality requires withholding both.",
+    "tip":"Ask what a record could establish independently of the commentator.",
+    "labs":[["Choose frugal or stingy for the colleague praising careful spending.","frugal","Frugal is approving in this exchange.","Look for the description of care."],["Choose frugal or stingy for the colleague criticising a lack of generosity.","stingy","Stingy conveys disapproval here.","Use the critical label."]],
+    "check":["Name the term beginning with c for an association beyond a word’s core meaning.","connotation","The speaker’s attitude can be carried by connotation."]
+  },
+  {
+    "id":"english-imply","name":"Implication and inference","title":"Distinguish a hint from a commitment",
+    "meaning":"Track a speaker’s indirect suggestion and a listener’s interpretation without overstating either.",
+    "story":"Asked whether the draft could go out today, Mira replied, “The figures still need checking.” Sam concluded that release should wait. Mira gave no revised date.",
+    "source":"https://dictionary.cambridge.org/dictionary/english/implication",
+    "intro":"An implication is suggested rather than directly stated. An inference is a conclusion drawn by a reader or listener. Sam’s reading is plausible, yet the checks could still finish today. An explicit commitment would require a clear promise.",
+    "examples":[["figures","The item Mira explicitly says needs checking."],["Sam","The person who concludes that release should wait."],["inference","The listener’s conclusion from the reply."],["implication","The speaker’s indirect suggestion that the draft may not be ready."],["commitment","An explicit promise such as I will send it by noon."]],
+    "mistake":"Do not report Mira promised to postpone publication. A concern is not a promise.",
+    "tip":"Separate the words spoken, the likely hint and the action actually promised.",
+    "labs":[["The figures still need checking. Copy the noun naming what remains to be checked.","figures","The check concerns the figures.","Omit the article."],["Mira mentioned unfinished checks. Sam concluded that release should wait. Who drew the conclusion?","Sam","Sam interpreted the reply.","Name the listener."]],
+    "check":["Choose implication or inference for the conclusion a listener draws from a remark.","inference","The listener infers what the speaker may imply."]
+  },
+  {
+    "id":"english-irony","name":"Verbal and situational irony","title":"Recognise a reversal of expectation",
+    "meaning":"Distinguish an ironic remark from an outcome that defeats its own purpose.",
+    "story":"A shortcut designed to save time added an hour. Looking at the delay, the driver said with deliberate mock praise, “What a time-saver.”",
+    "source":"https://dictionary.cambridge.org/dictionary/english/irony",
+    "intro":"In verbal irony the intended evaluation contrasts with the literal wording. Situational irony can arise when the outcome reverses the purpose. Here the remark and the failed shortcut illustrate different mechanisms. A delay alone need not be ironic.",
+    "examples":[["hour","The unit of extra time added by the shortcut."],["praise","The surface evaluation in What a time-saver."],["irony","The shared term for the remark and the reversal of purpose."],["verbal","The type involving the driver’s deliberate choice of words."],["situational","The type involving the shortcut producing the opposite of its intended result."]],
+    "mistake":"Do not infer mockery from positive wording alone. Look for a contextual conflict or an explicit tone cue.",
+    "tip":"Would the reversal still exist if nobody commented on it?",
+    "labs":[["The shortcut added an hour. Copy the time unit without the article.","hour","The detour added one hour.","Use the singular noun."],["At the literal level, is What a time-saver praise or criticism?","praise","The positive surface meaning contrasts with the intention.","Ignore tone for the literal reading."]],
+    "check":["Give the shared noun in verbal ___ and situational ___ for the two reversals. Type it once.","irony","Both involve a contrast with expectation."]
+  }
+]

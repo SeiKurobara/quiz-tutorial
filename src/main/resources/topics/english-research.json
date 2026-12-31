@@ -1,6 +1,11 @@
 {
   "reviewed":"2026-12-31",
   "workshops":{
+    "english-editor":{
+      "prompt":"Correct a public headline: All trains cancelled. The station log provisionally lists three of twelve trains delayed by 20 minutes. No cancellations are recorded. The next update is due at 16:00. Write for passengers.",
+      "checklist":["I identified the incorrect cancellation claim.","I attributed the provisional figures to the log.","I distinguished three delays from twelve cancellations.","I preserved the 20-minute duration.","I gave the next update time without promising a resolution."],
+      "model":"Correction: Our earlier headline incorrectly reported that all trains were cancelled. The provisional station log shows 20-minute delays to three of twelve trains and no recorded cancellations. The next update is due at 16:00."
+    },
     "english-brief":{
       "prompt":"Write a brief for a museum. The booking system lists 90 reservations. A steward recorded 62 arrivals but missed the first ten minutes. Compare the sources, qualify your inference and recommend a check.",
       "checklist":["I attributed both counts to the correct sources.","I distinguished reservations from arrivals.","I explained the gap in observation.","I avoided claiming exactly 28 people stayed away.","I proposed a way to verify attendance."],
@@ -38,6 +43,18 @@
     "english-be":{"prompt":"You and a friend arrive together. Which sentence includes both of you?","choices":["We are here","He is ready","I am ready"],"answer":"We are here"}
   },
   "lessons":{
+    "english-ambiguity":{"level":"C2","skill":"Reading","descriptor":"Resolve competing readings by testing alternative attachments.","refs":["cefr","ambiguity","relative","transfer-practice"]},
+    "english-tone":{"level":"C2","skill":"Vocabulary","descriptor":"Distinguish evaluation from reference in near-synonymous descriptions.","refs":["cefr","connotation","frugal","stingy","spacing"]},
+    "english-imply":{"level":"C2","skill":"Reading","descriptor":"Distinguish implied reservations from explicit commitments.","refs":["cefr","implication","inference","transfer-practice"]},
+    "english-irony":{"level":"C2","skill":"Reading","descriptor":"Locate a reversal in wording or in events.","refs":["cefr","irony","transfer-practice"]},
+    "english-metaphor":{"level":"C2","skill":"Vocabulary","descriptor":"Evaluate the framing and limits of a process metaphor.","refs":["cefr","metaphor","bottleneck","figurative-learning"]},
+    "english-idiom":{"level":"C2","skill":"Vocabulary","descriptor":"Preserve idiomatic stance when changing register.","refs":["cefr","fence","register","figurative-learning"]},
+    "english-scale":{"level":"C2","skill":"Reading","descriptor":"Compare deliberate rhetorical scaling with measured information.","refs":["cefr","understatement","hyperbole","transfer-practice"]},
+    "english-euphemism":{"level":"C2","skill":"Vocabulary","descriptor":"Evaluate whether indirect wording sacrifices essential detail.","refs":["cefr","euphemism","hedges","transfer-practice"]},
+    "english-caveat":{"level":"C2","skill":"Reading","descriptor":"Identify the restrictions that govern interpretation of a claim.","refs":["cefr","caveat","qualification","synthesis"]},
+    "english-rebuttal":{"level":"C2","skill":"Reading","descriptor":"Evaluate the exact scope of a counterexample and distinguish concession.","refs":["cefr","rebuttal","synthesis"]},
+    "english-paraphrase":{"level":"C2","skill":"Writing","descriptor":"Reconstruct numerical bounds without changing the strength of a forecast.","refs":["cefr","paraphrase","minimum","maximum","synthesis"]},
+    "english-editor":{"level":"C2","skill":"Writing","descriptor":"Check the components of a public correction and independently revise a headline.","refs":["cefr","provisional","attribution","synthesis","self-review"]},
     "english-invert":{"level":"C1","skill":"Grammar","descriptor":"Emphasise an exceptional event using inversion.","refs":["cefr","inversion","grammar","mix"]},
     "english-cleft":{"level":"C1","skill":"Grammar","descriptor":"Focus a correction within a complex statement.","refs":["cefr","cleft","grammar"]},
     "english-front":{"level":"C1","skill":"Grammar","descriptor":"Track grammatical roles after a change of emphasis.","refs":["cefr","fronting","grammar"]},
@@ -108,6 +125,27 @@
     "english-signs":{"level":"PRE_A1","skill":"Reading","descriptor":"Overall reading comprehension · recognize familiar labels supported by map symbols.","refs":["cefr","left","right","up","down","stop","spacing"]}
   },
   "sources":[
+    {"id":"figurative-learning","kind":"Research","citation":"Boers (2000). Metaphor awareness and vocabulary retention. Applied Linguistics.","url":"https://doi.org/10.1093/applin/21.4.553","finding":"Three EFL experiments suggested that organising unfamiliar figurative expressions by metaphorical themes can aid retention. This does not establish a proficiency level."},
+    {"id":"ambiguity","kind":"Language","citation":"Cambridge Dictionary. Ambiguity.","url":"https://dictionary.cambridge.org/dictionary/english/ambiguity","finding":"An expression can support more than one meaning."},
+    {"id":"connotation","kind":"Language","citation":"Cambridge Dictionary. Connotation.","url":"https://dictionary.cambridge.org/dictionary/english/connotation","finding":"A word can evoke associations beyond its explicit meaning."},
+    {"id":"frugal","kind":"Language","citation":"Cambridge Dictionary. Frugal.","url":"https://dictionary.cambridge.org/dictionary/english/frugal","finding":"Frugal can describe careful use of resources."},
+    {"id":"stingy","kind":"Language","citation":"Cambridge Dictionary. Stingy.","url":"https://dictionary.cambridge.org/dictionary/english/stingy","finding":"Stingy can criticise a reluctance to spend or give."},
+    {"id":"implication","kind":"Language","citation":"Cambridge Dictionary. Implication.","url":"https://dictionary.cambridge.org/dictionary/english/implication","finding":"A speaker can communicate a suggestion indirectly."},
+    {"id":"inference","kind":"Language","citation":"Cambridge Dictionary. Inference.","url":"https://dictionary.cambridge.org/dictionary/english/inference","finding":"An inference is a conclusion based on available information."},
+    {"id":"irony","kind":"Language","citation":"Cambridge Dictionary. Irony.","url":"https://dictionary.cambridge.org/dictionary/english/irony","finding":"Irony may involve a reversal of purpose or a contrast between wording and intended meaning."},
+    {"id":"metaphor","kind":"Language","citation":"Cambridge Dictionary. Metaphor.","url":"https://dictionary.cambridge.org/dictionary/english/metaphor","finding":"A metaphor describes one thing in terms of another."},
+    {"id":"bottleneck","kind":"Language","citation":"Cambridge Dictionary. Bottleneck.","url":"https://dictionary.cambridge.org/dictionary/english/bottleneck","finding":"A restriction can hold up progress through a process."},
+    {"id":"fence","kind":"Language","citation":"Cambridge Dictionary. On the fence.","url":"https://dictionary.cambridge.org/dictionary/english/on-the-fence","finding":"This idiom indicates an unresolved choice."},
+    {"id":"understatement","kind":"Language","citation":"Cambridge Dictionary. Understatement.","url":"https://dictionary.cambridge.org/dictionary/english/understatement","finding":"Understatement reduces the apparent magnitude of something."},
+    {"id":"hyperbole","kind":"Language","citation":"Cambridge Dictionary. Hyperbole.","url":"https://dictionary.cambridge.org/dictionary/english/hyperbole","finding":"Hyperbole amplifies a description beyond a literal measure."},
+    {"id":"euphemism","kind":"Language","citation":"Cambridge Dictionary. Euphemism.","url":"https://dictionary.cambridge.org/dictionary/english/euphemism","finding":"A milder expression can replace an uncomfortable term."},
+    {"id":"caveat","kind":"Language","citation":"Cambridge Dictionary. Caveat.","url":"https://dictionary.cambridge.org/dictionary/english/caveat","finding":"A caveat warns the reader of a limitation."},
+    {"id":"qualification","kind":"Language","citation":"Cambridge Dictionary. Qualification.","url":"https://dictionary.cambridge.org/dictionary/english/qualification","finding":"A qualification can narrow the effect of a statement."},
+    {"id":"rebuttal","kind":"Language","citation":"Cambridge Dictionary. Rebuttal.","url":"https://dictionary.cambridge.org/dictionary/english/rebuttal","finding":"A rebuttal challenges the truth of a claim."},
+    {"id":"paraphrase","kind":"Language","citation":"Cambridge Dictionary. Paraphrase.","url":"https://dictionary.cambridge.org/dictionary/english/paraphrase","finding":"A paraphrase restates meaning with different wording."},
+    {"id":"minimum","kind":"Language","citation":"Cambridge Dictionary. At least.","url":"https://dictionary.cambridge.org/dictionary/english/at-least","finding":"The specified amount is a lower bound."},
+    {"id":"maximum","kind":"Language","citation":"Cambridge Dictionary. At most.","url":"https://dictionary.cambridge.org/dictionary/english/at-most","finding":"The specified amount is an upper bound."},
+    {"id":"provisional","kind":"Language","citation":"Cambridge Dictionary. Provisional.","url":"https://dictionary.cambridge.org/dictionary/english/provisional","finding":"A provisional figure may change after further review."},
     {"id":"synthesis","kind":"Research","citation":"Cui Zhang (2012). Effect of Instruction on English as a Second Language Students’ Discourse Synthesis Writing. Dissertation, ERIC ED541320.","url":"https://eric.ed.gov/?id=ED541320","finding":"Students reported more strategic use of sources after instruction. Delayed interviews raised questions about transfer to new contexts."},
     {"id":"inversion","kind":"Language","citation":"Cambridge English Grammar Today. Inversion.","url":"https://dictionary.cambridge.org/grammar/british-grammar/inversion","finding":"Negative adverbs at the start of a formal statement can trigger auxiliary inversion."},
     {"id":"cleft","kind":"Language","citation":"Cambridge English Grammar Today. Cleft sentences.","url":"https://dictionary.cambridge.org/grammar/british-grammar/cleft-sentences-it-was-in-june-we-went","finding":"Splitting a sentence into two clauses can focus new or contrasting information."},

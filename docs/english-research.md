@@ -172,6 +172,31 @@ quality of a synthesis.
   [contrast](https://dictionary.cambridge.org/grammar/british-grammar/whereas)
   and [suggest](https://dictionary.cambridge.org/grammar/british-grammar/suggest).
 
+## RC.13.7: C2 interpretation and editing
+
+[Boers (2000)](https://doi.org/10.1093/applin/21.4.553) reported three
+EFL experiments suggesting that grouping figurative vocabulary by
+metaphorical theme can support retention. Here, learners compare literal
+and figurative uses of physical boundaries and restrictions. This is a
+local design choice, not evidence of C2 attainment.
+
+- Reading between the lines: Cambridge Dictionary entries on
+  [ambiguity](https://dictionary.cambridge.org/dictionary/english/ambiguity),
+  [connotation](https://dictionary.cambridge.org/dictionary/english/connotation),
+  [implication](https://dictionary.cambridge.org/dictionary/english/implication)
+  and [irony](https://dictionary.cambridge.org/dictionary/english/irony).
+- Figurative language: [bottleneck](https://dictionary.cambridge.org/dictionary/english/bottleneck),
+  [on the fence](https://dictionary.cambridge.org/dictionary/english/on-the-fence),
+  [understatement](https://dictionary.cambridge.org/dictionary/english/understatement),
+  [hyperbole](https://dictionary.cambridge.org/dictionary/english/hyperbole)
+  and [euphemism](https://dictionary.cambridge.org/dictionary/english/euphemism).
+- Editorial judgement: [caveat](https://dictionary.cambridge.org/dictionary/english/caveat),
+  [rebuttal](https://dictionary.cambridge.org/dictionary/english/rebuttal),
+  [paraphrase](https://dictionary.cambridge.org/dictionary/english/paraphrase)
+  and [provisional](https://dictionary.cambridge.org/dictionary/english/provisional).
+  The station log and headline are fictional. The independent correction
+  is reviewed by the learner, not scored by string matching.
+
 ## Evidence for teaching decisions
 
 | Publication | Finding and scope |

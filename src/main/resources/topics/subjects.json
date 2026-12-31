@@ -35,7 +35,7 @@
   },
   {
     "id":"english","title":"English",
-    "description":"From Pre-A1 signs and sounds to C1 analysis, professional communication and writing from sources.",
+    "description":"From Pre-A1 signs and sounds to C2 interpretation, argument and editing for different audiences.",
     "modules":[
       {"level":"Pre-A1","title":"Words and symbols","file":"english-start"},
       {"level":"Pre-A1","title":"Letters and sounds","file":"english-letters"},
@@ -54,7 +54,10 @@
       {"level":"B2","title":"Making a case","file":"english-b2-case"},
       {"level":"C1","title":"Managing emphasis","file":"english-c1-focus"},
       {"level":"C1","title":"Coherent prose","file":"english-c1-prose"},
-      {"level":"C1","title":"Writing from sources","file":"english-c1-sources"}
+      {"level":"C1","title":"Writing from sources","file":"english-c1-sources"},
+      {"level":"C2","title":"Reading between the lines","file":"english-c2-reading"},
+      {"level":"C2","title":"Figurative language","file":"english-c2-figures"},
+      {"level":"C2","title":"Editorial judgement","file":"english-c2-editing"}
     ],
     "activities":[]
   }

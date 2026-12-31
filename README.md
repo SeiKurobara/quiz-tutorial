@@ -14,13 +14,13 @@ Choose **Next challenge**, solve the physical-path exercise, then use
 Next, experiment with `ls -a`
 and `ls -A`: which one hides the current and parent directory entries?
 
-- Five subjects with 50 modules, 217 lessons and 1,085 examples.
-  Search 217 entries in Reference, including command meanings,
+- Five subjects with 53 modules, 229 lessons and 1,145 examples.
+  Search 229 entries in Reference, including command meanings,
   trivia, history and clearly labeled memory aids.
 - Guided examples, common mistakes, tips, self-checks and resettable simulations.
-- 12 stateful labs, 422 short-answer challenges, 20 three-step projects and one visual checkpoint.
+- 12 stateful labs, 446 short-answer challenges, 20 three-step projects and one visual checkpoint.
   Recall and project inputs match scripted syntax; they are never executed.
-- Five foundation quizzes and 217 topic quizzes with 913 distinct prompts.
+- Five foundation quizzes and 229 topic quizzes with 973 distinct prompts.
   After submission choose **Review answers** for the relevant lesson text,
   worked example or lab evidence. **Review lesson** opens the source.
   Unanswered questions count as incorrect. Retry starts a fresh attempt.
@@ -129,8 +129,16 @@ into a recommendation**, compare museum reservations with a partial
 arrival count. Explain why the records differ in scope and propose a
 check. Use the five-point checklist to review your own brief.
 
-The 50-question English exam samples all 18 modules after all 68
-checkpoints are complete.
+### C2 · Interpretation and editing
+
+Resolve ambiguous readings, interpret irony and figurative language,
+and preserve qualifications when editing a public correction. In the
+final workshop, rewrite a headline that confuses delays with cancellations.
+
+The 50-question English exam samples all 21 modules after all 80
+checkpoints are complete. The seven level labels organise the curriculum.
+Quiz results do not certify proficiency. Listening, speaking and
+pronunciation remain unassessed by these written tasks.
 
 ## Adaptive study plan
 

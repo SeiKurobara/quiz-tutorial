@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-caveat","name":"Qualifications and caveats","title":"Preserve a restriction in a headline",
+    "meaning":"Identify which restriction changes the scope of a claim and preserve it when compressing prose.",
+    "story":"The service is free for residents on weekdays only. A draft headline reads Free service for everyone. The editor restores both restrictions.",
+    "source":"https://dictionary.cambridge.org/dictionary/english/caveat",
+    "intro":"A caveat is a warning or limitation. A qualification narrows a broader claim. Residents limits eligibility; weekdays limits time. A headline that drops either changes the offer. Free weekday service for residents retains both in this context.",
+    "examples":[["residents","The eligible group named in the offer."],["weekdays","The period when the offer applies."],["caveat","A limiting warning attached to a general statement."],["eligibility","The dimension restricted by for residents."],["timing","The dimension restricted by on weekdays only."]],
+    "mistake":"Shortening a claim by removing an exception can make the remaining words misleading.",
+    "tip":"List who qualifies and when before shortening the sentence.",
+    "labs":[["Free for residents on weekdays only. Copy the group noun.","residents","The offer is limited to residents.","Look after for."],["Free for residents on weekdays only. Copy the plural time word.","weekdays","The offer is time-limited.","Look after on."]],
+    "check":["Give the noun beginning with c for a limiting warning attached to a claim.","caveat","The caveat keeps readers from overgeneralising."]
+  },
+  {
+    "id":"english-rebuttal","name":"Targeted rebuttal","title":"Challenge a claim without overstating the case",
+    "meaning":"Recognise what one counterexample establishes and what it leaves unresolved.",
+    "story":"Claim: Every delivery was late. Record: Delivery 17 arrived at noon, exactly on time. Reply: At least one delivery was punctual. The record does not establish the typical delay.",
+    "source":"https://dictionary.cambridge.org/dictionary/english/rebuttal",
+    "intro":"A rebuttal challenges a claim. A single counterexample defeats a universal claim such as every delivery was late. It cannot establish that most were on time. A concession accepts a point rather than disputing it. The two moves can coexist in one response.",
+    "examples":[["every","The word making the claim universal."],["17","The delivery number that contradicts the claim."],["rebuttal","A response that disputes a claim with contrary evidence."],["counterexample","An individual case incompatible with a universal statement."],["concession","Acknowledging a valid point made by the other side."]],
+    "mistake":"The negation of every delivery was late is not every delivery was punctual. One punctual case is enough to defeat the original claim.",
+    "tip":"Check the original quantity word before deciding how much evidence is needed.",
+    "labs":[["Every delivery was late. Copy the word extending the claim to all deliveries.","every","Every leaves no exception.","Use the opening word."],["Delivery 17 was on time. Type the delivery number that refutes the universal claim.","17","This is the documented exception.","Use digits."]],
+    "check":["Choose rebuttal or concession for a reply disputing a claim with contrary evidence.","rebuttal","The response challenges rather than accepts the claim."]
+  },
+  {
+    "id":"english-paraphrase","name":"Faithful paraphrase","title":"Keep uncertainty and numerical bounds intact",
+    "meaning":"Assess whether a rewrite preserves a forecast’s strength and range.",
+    "story":"The change may save at least ten hours. Faithful rewrite: A saving of ten hours or more is possible. Distortion: The change will save exactly ten hours.",
+    "source":"https://dictionary.cambridge.org/dictionary/english/paraphrase",
+    "intro":"A paraphrase changes wording while retaining meaning. May signals possibility here. At least sets a lower bound; at most sets an upper bound. Exactly fixes one value. Preserve both the force of the forecast and the direction of the bound.",
+    "examples":[["at least","Ten or more: the lower bound includes ten."],["exactly","Ten and no other value."],["may","The modal indicating a possible rather than certain saving."],["will","The stronger forecast in the distorted version."],["at most","Ten or fewer: the upper bound includes ten."]],
+    "mistake":"Replacing may with will strengthens the prediction even if every number stays the same.",
+    "tip":"Check possibility separately from quantity.",
+    "labs":[["Use the two-word lower-bound expression: ten or more hours → ___ ten hours.","at least","The minimum is ten.","Start with at."],["Choose exactly or approximately for ten and no other value.","exactly","Only one value is allowed.","Use the word from the distorted forecast."]],
+    "check":["Choose may or will to preserve the meaning of a possible saving: The change ___ save ten hours.","may","May preserves uncertainty."]
+  },
+  {
+    "id":"english-editor","name":"Editorial synthesis","title":"Revise a public correction",
+    "meaning":"Correct a misleading headline while retaining uncertainty, scope and source attribution.",
+    "story":"Headline: All sites closed. Operations note: Two of eight sites paused admissions for an hour. The count is provisional. An audit is due tomorrow.",
+    "source":"https://dictionary.cambridge.org/dictionary/english/provisional",
+    "intro":"Provisional means subject to revision. Final signals that the count is settled. A correction should identify the error, attribute the replacement information and distinguish a temporary pause in admissions from closure. State what is still being checked without predicting the outcome.",
+    "examples":[["two","The provisional number of affected sites, in words."],["eight","The total number of sites, in words."],["provisional","The term marking a count as subject to revision."],["tomorrow","When the audit is due, not a guarantee of its result."],["final","The contrasting label for a settled count after verification."]],
+    "mistake":"Replacing all sites closed with two sites closed fixes the count but still misstates what happened.",
+    "tip":"Check the action, number, duration and certainty separately. Apply the same checks in the workshop.",
+    "labs":[["Two of eight sites paused admissions. Copy the affected count in words.","two","Only two paused admissions.","Use the first number."],["Two of eight sites paused admissions. Copy the total count in words.","eight","Eight sites form the full group.","Look after of."]],
+    "check":["Choose provisional or final for a count still subject to revision.","provisional","The audit may change the count."]
+  }
+]

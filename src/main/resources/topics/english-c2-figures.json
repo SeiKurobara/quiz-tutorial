@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-metaphor","name":"Metaphorical framing","title":"Trace the image behind a diagnosis",
+    "meaning":"Explain what a metaphor highlights and which conclusions it does not justify.",
+    "story":"Orders flowed through packing but stalled at inspection. The manager called inspection a bottleneck and proposed a second inspection desk.",
+    "source":"https://dictionary.cambridge.org/dictionary/english/metaphor",
+    "intro":"A metaphor describes one domain through another. A narrow neck restricts flow from a bottle. The report maps that restriction onto a stage slowing an otherwise moving process. The image identifies a constraint; it does not establish whether staff, equipment or procedure caused it.",
+    "examples":[["packing","The stage where orders moved freely."],["inspection","The stage where orders stalled."],["bottleneck","A narrow passage used as an image for a delay in a process."],["literal","A narrow bottle neck restricts liquid. This describes the physical object."],["figurative","A single approval desk restricts progress. Calling it a bottleneck transfers the image."]],
+    "mistake":"A useful image is not proof of a remedy. A second desk only helps if desk capacity is the constraint.",
+    "tip":"Map the narrow point, the flow and the delay before proposing an intervention.",
+    "labs":[["Orders flowed through packing but stalled at inspection. Copy the unimpeded stage.","packing","Flow continued through packing.","Look after through."],["Orders flowed through packing but stalled at inspection. Copy the stage delaying progress.","inspection","The stall occurs at inspection.","Look after at."]],
+    "check":["Give the single word beginning with b that maps a narrow passage onto a process delay.","bottleneck","The image highlights restricted flow."]
+  },
+  {
+    "id":"english-idiom","name":"Idiomatic stance","title":"Read a position that remains open",
+    "meaning":"Interpret an idiom in context and retain its degree of commitment in a formal rewrite.",
+    "story":"The panel is on the fence about extending the trial. Two members want more evidence before voting. Outside, a bird is on the fence.",
+    "source":"https://dictionary.cambridge.org/dictionary/english/on-the-fence",
+    "intro":"Picture a boundary between two sides. On the fence can mean undecided between positions. It does not necessarily mean opposed or indifferent. A person can care deeply and still be undecided. In a formal minute, record that the panel has not reached a decision.",
+    "examples":[["panel","The collective body whose position is unresolved."],["bird","The creature physically perched on a boundary."],["undecided","The meaning of on the fence in the panel report."],["opposed","A position against the proposal, stronger than indecision."],["indifferent","Having no particular interest in the outcome, distinct from uncertainty."]],
+    "mistake":"Replacing undecided with opposed invents a negative decision.",
+    "tip":"Test whether the context concerns a physical location or a choice between positions.",
+    "labs":[["The panel is on the fence about the trial. Copy the noun naming the decision-making body.","panel","The panel has yet to decide.","Omit The."],["A bird is on the fence outside. Copy the noun naming the creature.","bird","This is a physical location.","Look after A."]],
+    "check":["Choose undecided or opposed for a panel still on the fence about a proposal.","undecided","The idiom does not settle which side the panel will take."]
+  },
+  {
+    "id":"english-scale","name":"Rhetorical scale","title":"Recover the force of a restrained remark",
+    "meaning":"Distinguish deliberate minimisation from exaggeration and precise reporting.",
+    "story":"The archive closed for six months. The director deliberately called it a slight interruption. A visitor complained that it had been closed forever.",
+    "source":"https://dictionary.cambridge.org/dictionary/english/understatement",
+    "intro":"Understatement presents something as less serious than it is. Hyperbole deliberately magnifies it. The measured duration gives us a baseline for interpreting both. A restrained comment may be critical, humorous or reassuring; the form alone does not settle the motive.",
+    "examples":[["six","The measured number of months, in words."],["slight","The adjective downplaying the disruption."],["understatement","Calling a six-month closure a slight interruption deliberately minimises it."],["literal","Closed for six months reports the duration directly."],["hyperbole","Closed forever exaggerates a finite closure."]],
+    "mistake":"Do not convert forever into a factual claim that the archive never reopened.",
+    "tip":"Compare the implied scale with the documented baseline.",
+    "labs":[["The closure lasted six months. Copy the number in words.","six","The factual duration is six months.","Omit the unit."],["Copy the adjective that minimises the closure in a slight interruption.","slight","Slight suggests a small effect.","Look before interruption."]],
+    "check":["Choose understatement or hyperbole for deliberately describing a six-month closure as a slight interruption.","understatement","The description reduces the apparent scale."]
+  },
+  {
+    "id":"english-euphemism","name":"Euphemism and precision","title":"Balance tact with clarity",
+    "meaning":"Evaluate a softer expression against the reader’s need for specific information.",
+    "story":"A notice called the closure of three branches a network adjustment. Staff asked which branches would close. The revised notice named all three.",
+    "source":"https://dictionary.cambridge.org/dictionary/english/euphemism",
+    "intro":"A euphemism substitutes a milder expression for an uncomfortable one. The notice uses network adjustment to soften closure. The phrase obscures the action and its scope. Tact can be appropriate, but readers making plans need to know what changes and whom it affects.",
+    "examples":[["adjustment","The noun softening the closure in network adjustment."],["three","The number of affected branches, in words."],["euphemism","The device of deliberately substituting a milder expression."],["explicit","Three branches will close. This names the action and count directly."],["vague","There will be changes. This leaves the action and scope unspecified."]],
+    "mistake":"Vague wording alone does not prove a deliberate attempt to soften bad news. Look for evidence of intent.",
+    "tip":"Recover the concrete action before deciding how much tact the audience needs.",
+    "labs":[["Copy the second noun in network adjustment, the softer label for closure.","adjustment","Adjustment avoids naming the closure.","Use one word."],["The closure affects three branches. Copy the number in words.","three","Three branches are affected.","Omit branches."]],
+    "check":["Name the device beginning with e that replaces uncomfortable wording with a milder expression.","euphemism","The substitution softens the news."]
+  }
+]

@@ -9,6 +9,30 @@ import static com.devlearn.curriculum.EnglishResearch.*;
 import static org.assertj.core.api.Assertions.*;
 
 class EnglishResearchTest {
+    @Test void aCompletedPathDoesNotRestartTheStarterCheckOrCreditSpokenSkills() throws Exception {
+        var curriculum = Curriculum.load(new JsonCourseRepository().load());
+        var registry = curriculum.english().orElseThrow();
+        var course = curriculum.courses().stream().filter(c -> c.id().equals("english")).findFirst().orElseThrow();
+        var ids = registry.lessons().keySet();
+        var attempts = ids.stream().map(id -> {
+            int size = curriculum.reviews().get(id).questions().size();
+            return new QuizAttempt(id, "topic:" + id, size, size, 1);
+        }).toList();
+        var exercises = new HashMap<String, List<String>>();
+        var done = new HashSet<String>();
+        curriculum.exercises().stream().filter(e -> ids.contains(e.lessonId())).forEach(e -> {
+            exercises.computeIfAbsent(e.lessonId(), k -> new ArrayList<>()).add(e.id());
+            done.add(e.id());
+        });
+        var progress = new UserProgress(ids, done, attempts, List.of());
+        var path = new com.devlearn.mastery.LearningPath(List.of(course), progress, exercises, ids);
+        var results = new HashMap<String, UserProgress.DiagnosticResult>();
+        registry.diagnostic().forEach((id, probe) -> results.put(id, UserProgress.DiagnosticResult.MATCHED));
+        assertThat(path.cleared("english-editor")).isTrue();
+        assertThat(com.devlearn.mastery.EnglishDiagnostic.recommend(course, results, path)).isEmpty();
+        assertThat(registry.scores(progress)).containsOnlyKeys(Skill.Grammar, Skill.Reading, Skill.Vocabulary, Skill.Writing);
+    }
+
     @Test void cappedEnglishExamSamplesEveryModuleAndRequiresTheWholeCourse() throws Exception {
         var curriculum = Curriculum.load(new JsonCourseRepository().load());
         var course = curriculum.courses().stream().filter(c -> c.id().equals("english")).findFirst().orElseThrow();
@@ -29,7 +53,7 @@ class EnglishResearchTest {
         var registry = curriculum.english().orElseThrow();
         var topics = registry.lessons().keySet().stream()
                 .filter(id -> registry.lessons().get(id).level().compareTo(Level.B1) >= 0).toList();
-        assertThat(topics).hasSize(36);
+        assertThat(topics).hasSize(48);
         for (String id : topics) {
             var questions = curriculum.reviews().get(id).questions();
             assertThat(questions).extracting(q -> q.answers().getFirst())

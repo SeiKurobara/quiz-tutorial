@@ -1,4 +1,10 @@
 {
+  "english-ambiguity":["ambiguous","3"], "english-tone":["connotation","3"],
+  "english-imply":["inference","3"], "english-irony":["irony","3"],
+  "english-metaphor":["bottleneck","3"], "english-idiom":["undecided","3"],
+  "english-scale":["understatement","3"], "english-euphemism":["euphemism","3"],
+  "english-caveat":["caveat","3"], "english-rebuttal":["rebuttal","3"],
+  "english-paraphrase":["may","3"], "english-editor":["provisional","3"],
   "english-invert":["did","3"], "english-cleft":["that","3"],
   "english-front":["object","3"], "english-anticipate":["it","3"],
   "english-omit":["ordered","3"], "english-substitute":["do so","3"],
