@@ -153,13 +153,19 @@ public final class PracticePanel extends JPanel {
     }
 
     private void updateLab() {
-        boolean linux="linux".equals(subject());
-        visualLab.setName(linux ? "practice.linuxLab" : "practice.gitLab");
-        visualLab.setText(linux ? "Linux Visual Lab" : "Git Visual Lab");
-        visualLab.setVisible(linux || "git".equals(subject()));
+        String id=subject();
+        String title=switch (id) {
+            case "linux" -> "Linux";
+            case "git" -> "Git";
+            case "docker" -> "Docker";
+            case null, default -> "";
+        };
+        visualLab.setName("practice."+id+"Lab");
+        visualLab.setText(title+" Visual Lab");
+        visualLab.setVisible(!title.isEmpty());
     }
 
-    void connect(Consumer<String> back, Consumer<String> celebrate, GitLab lab, LinuxLab linux) {
+    void connect(Consumer<String> back, Consumer<String> celebrate, GitLab lab, LinuxLab linux, DockerLab docker) {
         this.celebrate = celebrate;
         var navigation = new JPanel(new BorderLayout());
         navigation.setOpaque(false);
@@ -171,6 +177,7 @@ public final class PracticePanel extends JPanel {
         navigation.add(returnButton, BorderLayout.WEST);
         visualLab.addActionListener(e -> {
             if ("linux".equals(subject())) linux.open(this);
+            else if ("docker".equals(subject())) docker.open(this);
             else lab.open(this);
         });
         updateLab();

@@ -483,6 +483,57 @@ class MainFrameIT {
         return image;
     }
 
+    @Test void dockerLabSharesEngineAndSavesOnlyVerifiedSkills() throws Exception {
+        onEdt(() -> {
+            frame.setSize(960,640);
+            click("nav.COURSES");
+            click("course.docker");
+            labDialog("course.dockerLab",dialog -> {
+                var input=(JTextField)find(dialog,"docker.input");
+                input.setText("docker run --name web -p 8080:80 nginx:alpine");
+                input.postActionEvent();
+                assertThat(((javax.swing.JTextArea)find(dialog,"docker.detail")).getText()).contains("running","8080");
+                ((AbstractButton)find(dialog,"docker.stop")).doClick(0);
+                assertThat(((AbstractButton)find(dialog,"docker.start")).isEnabled()).isTrue();
+            });
+            click("lesson.docker-1");
+            click("lesson.practice");
+            var graded=component("practice.input",JTextField.class);
+            graded.setText("unfinished");
+            var before=context.progress().current();
+            labDialog("practice.dockerLab",dialog -> {
+                assertThat(((javax.swing.JTextArea)find(dialog,"docker.detail")).getText()).contains("web","exited");
+                var modes=(JComboBox<?>)find(dialog,"docker.mode");
+                modes.setSelectedItem(com.devlearn.practice.DockerSandbox.Mode.STACK);
+                var save=(AbstractButton)find(dialog,"docker.save skill");
+                assertThat(save.isEnabled()).isFalse();
+                ((AbstractButton)find(dialog,"docker.guide")).doClick(0);
+                var input=(JTextField)find(dialog,"docker.input");
+                for (int i=0;i<2;i++) {
+                    ((AbstractButton)find(dialog,"docker.load step")).doClick(0);
+                    input.postActionEvent();
+                }
+                assertThat(((javax.swing.JTextArea)find(dialog,"docker.compose")).getText()).contains("demo-web-1","demo-cache-1");
+                assertThat(((javax.swing.JTree)find(dialog,"docker.topology")).getRowCount()).isGreaterThan(5);
+                assertThat(save.isEnabled()).isTrue();
+                ((AbstractButton)find(dialog,"docker.undo")).doClick(0);
+                assertThat(save.isEnabled()).isFalse();
+                input.setText("docker compose up -d");
+                input.postActionEvent();
+                assertThat(context.progress().current()).isEqualTo(before);
+                save.doClick(0);
+                assertThat(save.isEnabled()).isFalse();
+            });
+            assertThat(graded.getText()).isEqualTo("unfinished");
+            assertThat(context.progress().current()).usingRecursiveComparison().ignoringFields("dockerSkills").isEqualTo(before);
+            assertThat(context.progress().current().dockerSkills()).containsExactly("STACK");
+            click("nav.MASTERY");
+            var tabs=component("mastery.tabs",javax.swing.JTabbedPane.class);
+            tabs.setSelectedIndex(tabs.indexOfTab("Docker skills"));
+            assertThat(component("mastery.dockerCount",javax.swing.JTextArea.class).getText()).contains("1/8");
+        });
+    }
+
     @Test void linuxLabSharesItsVirtualProjectWithoutChangingGradedPractice() throws Exception {
         onEdt(() -> {
             frame.setSize(960,640);

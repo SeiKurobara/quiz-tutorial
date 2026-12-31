@@ -40,6 +40,7 @@ public final class MainFrame extends JFrame {
     private Mastery achievements;
     private final GitLab gitLab;
     private final LinuxLab linuxLab;
+    private final DockerLab dockerLab;
     private final JLabel levelLabel = new JLabel("", SwingConstants.CENTER);
     private final JProgressBar levelProgress = new JProgressBar(0, Mastery.LEVEL_XP);
     private final Celebration celebration = new Celebration();
@@ -126,11 +127,13 @@ public final class MainFrame extends JFrame {
         if (courses != null && roadmap != null) courses.connectRoadmap(this::openRoadmap);
         gitLab = new GitLab(context.progress(),this::refreshGitSkills);
         linuxLab = new LinuxLab(context.progress(),this::refreshLinuxSkills);
+        dockerLab = new DockerLab(context.progress(),this::refreshDockerSkills);
+        if (courses != null) courses.connectDocker(dockerLab);
         if (courses != null) courses.connectLinux(linuxLab);
         if (courses != null) courses.connectGit(gitLab);
         if (practice != null) {
             practice.setCourses(context.courses());
-            practice.connect(this::returnToLesson, this::celebrate, gitLab, linuxLab);
+            practice.connect(this::returnToLesson, this::celebrate, gitLab, linuxLab, dockerLab);
         }
         if (quizzes != null) quizzes.connect(id -> path.topicReady(id), id -> path.foundationReady(id),
                 id -> path.unlocked(id) && path.cleared(id), id -> path.foundationHelp(id), this::celebrate, this::returnToLesson);
@@ -292,12 +295,18 @@ public final class MainFrame extends JFrame {
         mastery.add(masteryPanel);
         if (context.courses().stream().anyMatch(c -> c.id().equals("git"))) refreshGitSkills();
         if (context.courses().stream().anyMatch(c -> c.id().equals("linux"))) refreshLinuxSkills();
+        if (context.courses().stream().anyMatch(c -> c.id().equals("docker"))) refreshDockerSkills();
         dashboard.removeAll();
         dashboard.add(new DashboardPanel(controller, fontSize, summary, this::openLesson, this::openCourse, appearance(), this::openRoadmap));
         progressView.removeAll();
         progressView.add(new ProgressPanel(summary, fontSize));
         pages.revalidate();
         pages.repaint();
+    }
+
+    private void refreshDockerSkills() {
+        var panel = (MasteryPanel)mastery.getComponent(0);
+        panel.dockerSkills(context.progress().current().dockerSkills(),mode -> dockerLab.openSkill(panel,mode));
     }
 
     private void refreshLinuxSkills() {
@@ -559,6 +568,7 @@ public final class MainFrame extends JFrame {
             context.progress().reset();
             gitLab.resetProgress();
             linuxLab.resetProgress();
+            dockerLab.resetProgress();
             if (courses != null) courses.library();
             if (practice != null) practice.reset();
             if (quizzes != null) quizzes.reset();

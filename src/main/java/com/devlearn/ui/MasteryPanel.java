@@ -6,6 +6,7 @@ import com.devlearn.model.Course;
 import com.devlearn.model.UserProgress;
 import com.devlearn.practice.GitGuide;
 import com.devlearn.practice.LinuxSandbox;
+import com.devlearn.practice.DockerSandbox;
 import com.devlearn.practice.GitSandbox.Mode;
 import com.devlearn.ui.components.CardPanel;
 import com.formdev.flatlaf.FlatLaf;
@@ -58,6 +59,11 @@ public final class MasteryPanel extends JPanel {
 
     void gitSkills(java.util.Set<String> saved, Consumer<Mode> open) {
         skills("git","Git",GitGuide.SKILLS,saved,open,m -> m.goal,"Predict HEAD in Guide, solve the challenge and select Save skill.");
+    }
+
+    void dockerSkills(java.util.Set<String> saved, Consumer<DockerSandbox.Mode> open) {
+        var modes = java.util.Arrays.stream(DockerSandbox.Mode.values()).filter(m -> m!=DockerSandbox.Mode.FREE).toList();
+        skills("docker","Docker",modes,saved,open,m -> m.goal,"Complete a simulated deployment and select Save skill.");
     }
 
     void linuxSkills(java.util.Set<String> saved, Consumer<LinuxSandbox.Mode> open) {

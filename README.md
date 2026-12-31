@@ -51,6 +51,40 @@ Hover over or click a disabled action for its reason. Press **F1** or choose
 The lesson tracker shows remaining work and links to the next unfinished
 activity or topic quiz. These shortcuts follow the normal unlock rules.
 
+## Docker Visual Lab
+
+Open **Courses → Docker Basics → Open Docker Visual Lab**, or launch the
+lab from Docker Practice. **Mastery → Docker skills** offers eight optional
+challenges. Use **Guide** to load one example at a time, then press Enter.
+Save skill records a verified result separately from graded checkpoints.
+The simulated repositories and resources stay in memory for this window.
+
+In Sandbox, try:
+
+```text
+docker compose config
+docker compose up -d
+probe demo-web-1 cache:6379
+write demo-cache-1 "Keep this note"
+docker compose down
+docker compose up -d
+read demo-cache-1
+```
+
+**Containers** shows lifecycle actions, logs, start counts, port mappings
+and configured limits. **Connections** shows network membership and mounted
+volumes. The note survives `down` because the demo uses a named volume;
+`docker compose down -v` removes it. **Images** shows the fixed Dockerfile,
+build context and selected image layers. Try `edit index.html Hello` and
+`docker build -t site:v1 .`. Existing containers retain their original image.
+
+The simulator uses a fixed local image catalog and a two-service Compose
+example. It does not read real files, contact registries, bind ports or use
+the Docker daemon. `edit`, `probe`, `write` and `read` are lab shortcuts.
+Resource limits are illustrative; no workloads run. F1 lists supported
+syntax. Failed changes roll back. Undo restores up to 50 changes; Reset
+restarts only the selected scenario.
+
 ## Linux Visual Lab
 
 Open **Courses → Linux CLI → Open Linux Visual Lab**, or use **Linux Visual

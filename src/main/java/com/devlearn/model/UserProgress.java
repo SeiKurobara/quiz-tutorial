@@ -5,7 +5,11 @@ import java.util.Set;
 
 public record UserProgress(Set<String> lessons, Set<String> exercises,
                            List<QuizAttempt> attempts, List<String> recent, Set<String> unassisted,
-                           Set<String> gitSkills, Set<String> linuxSkills) {
+                           Set<String> gitSkills, Set<String> linuxSkills, Set<String> dockerSkills) {
+    public UserProgress(Set<String> lessons, Set<String> exercises, List<QuizAttempt> attempts, List<String> recent,
+                        Set<String> unassisted, Set<String> gitSkills, Set<String> linuxSkills) {
+        this(lessons,exercises,attempts,recent,unassisted,gitSkills,linuxSkills,Set.of());
+    }
     public UserProgress(Set<String> lessons, Set<String> exercises, List<QuizAttempt> attempts, List<String> recent,
                         Set<String> unassisted, Set<String> gitSkills) {
         this(lessons,exercises,attempts,recent,unassisted,gitSkills,Set.of());
@@ -23,6 +27,8 @@ public record UserProgress(Set<String> lessons, Set<String> exercises,
         unassisted = Set.copyOf(unassisted);
         gitSkills = Set.copyOf(gitSkills);
         linuxSkills = Set.copyOf(linuxSkills);
+        dockerSkills = Set.copyOf(dockerSkills);
+        if (dockerSkills.stream().anyMatch(String::isBlank)) throw new IllegalArgumentException("Invalid Docker skill");
         if (linuxSkills.stream().anyMatch(String::isBlank)) throw new IllegalArgumentException("Invalid Linux skill");
         if (gitSkills.stream().anyMatch(String::isBlank)) throw new IllegalArgumentException("Invalid Git skill");
         if (!exercises.containsAll(unassisted)) throw new IllegalArgumentException("Unknown unassisted exercise");

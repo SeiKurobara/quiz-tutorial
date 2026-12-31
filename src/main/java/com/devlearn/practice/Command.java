@@ -19,6 +19,13 @@ record Command(String name, List<String> args) {
         return parse(input, GIT_WORD);
     }
 
+    private static final Pattern DOCKER_WORD = Pattern.compile(
+            "(?:[\\w./=:-]+|\"[\\w ./=:-]+\"|'[\\w ./=:-]+')(?=[ \\t]|\\z)[ \\t]*");
+
+    static Command parseDocker(String input) {
+        return parse(input,DOCKER_WORD);
+    }
+
     private static Command parse(String input, Pattern pattern) {
         var matcher = pattern.matcher(input.replaceFirst("^[ \\t]+", ""));
         var words = new ArrayList<String>();

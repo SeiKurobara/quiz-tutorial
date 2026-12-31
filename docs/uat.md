@@ -1,4 +1,4 @@
-# DevLearn 1.0.0-rc.11.5 acceptance walkthrough
+# DevLearn 1.0.0-rc.11.6 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
@@ -14,6 +14,11 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| Open Docker Visual Lab → Port conflict. Try to launch web on 8080:80, stop old and retry. | The first launch fails without creating a container. The retry succeeds. |
+| In Image layers, build site:v1 and run site. Edit the page and rebuild the tag. | Images reflects the new page, but the original container retains its earlier snapshot. |
+| In Networking, try `probe web cache:6379` before and after connecting both to a custom network. | Only the connected pair succeeds. Connections lists both endpoints. |
+| In Sandbox, bring up Compose, `write demo-cache-1 orders`, bring it down, then up again. | `read demo-cache-1` returns orders. Repeating with `down -v` clears the note. |
+| In Recovery, restore both services and Save skill. Reopen Mastery → Docker skills. | Recovery is verified once. Existing graded progress and other lab skills remain intact. |
 | Open Linux Visual Lab from Linux CLI. Run `echo welcome > hello.txt`, then `chmod 000 hello.txt`. | The selected file shows no access. `cat hello.txt` fails. Undo restores read access. |
 | Reopen from Linux Practice with a draft answer. Run `cat hello.txt`. | The sandbox retains the file and the graded draft survives closing the lab. |
 | In Filter logs, run `grep ERROR < app.log > errors.txt`. Inspect Streams and Files. | Two matching lines remain in order. Save skill records one optional Linux skill, without graded credit. |
