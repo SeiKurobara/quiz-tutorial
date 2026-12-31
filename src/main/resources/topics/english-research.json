@@ -1,6 +1,11 @@
 {
   "reviewed":"2026-12-31",
   "workshops":{
+    "english-brief":{
+      "prompt":"Write a brief for a museum. The booking system lists 90 reservations. A steward recorded 62 arrivals but missed the first ten minutes. Compare the sources, qualify your inference and recommend a check.",
+      "checklist":["I attributed both counts to the correct sources.","I distinguished reservations from arrivals.","I explained the gap in observation.","I avoided claiming exactly 28 people stayed away.","I proposed a way to verify attendance."],
+      "model":"The booking system lists 90 reservations, whereas the steward recorded 62 arrivals. Attendance may have fallen short of bookings, but the steward missed the first ten minutes. I recommend comparing the count with ticket scans for that period."
+    },
     "english-proposal":{
       "prompt":"Write a proposal for a library. Seven of ten readers asked for Sunday opening. Recommend a four-week trial, explain a possible benefit and suggest counting Sunday visits.",
       "checklist":["I reported seven of ten responses accurately.","I explained a benefit without promising it.","I acknowledged the small sample.","I proposed a four-week Sunday trial.","I named a measure of use."],
@@ -33,6 +38,18 @@
     "english-be":{"prompt":"You and a friend arrive together. Which sentence includes both of you?","choices":["We are here","He is ready","I am ready"],"answer":"We are here"}
   },
   "lessons":{
+    "english-invert":{"level":"C1","skill":"Grammar","descriptor":"Emphasise an exceptional event using inversion.","refs":["cefr","inversion","grammar","mix"]},
+    "english-cleft":{"level":"C1","skill":"Grammar","descriptor":"Focus a correction within a complex statement.","refs":["cefr","cleft","grammar"]},
+    "english-front":{"level":"C1","skill":"Grammar","descriptor":"Track grammatical roles after a change of emphasis.","refs":["cefr","fronting","grammar"]},
+    "english-anticipate":{"level":"C1","skill":"Grammar","descriptor":"Recognise a delayed subject and distinguish reference from anticipation.","refs":["cefr","dummy","grammar"]},
+    "english-omit":{"level":"C1","skill":"Reading","descriptor":"Recover an unstated action from parallel structures.","refs":["cefr","ellipsis","transfer-practice"]},
+    "english-substitute":{"level":"C1","skill":"Grammar","descriptor":"Choose substitutes for actions and noun phrases.","refs":["cefr","substitution","ellipsis","grammar"]},
+    "english-markers":{"level":"C1","skill":"Vocabulary","descriptor":"Interpret the relationship signalled between statements.","refs":["cefr","markers","join","spacing"]},
+    "english-register":{"level":"C1","skill":"Vocabulary","descriptor":"Select a request frame appropriate to audience and purpose.","refs":["cefr","register","requests","work"]},
+    "english-attribute":{"level":"C1","skill":"Reading","descriptor":"Distinguish a source’s report from the writer’s interpretation.","refs":["cefr","attribution","opinions","synthesis"]},
+    "english-scope":{"level":"C1","skill":"Reading","descriptor":"Preserve the scope of a claim when paraphrasing evidence.","refs":["cefr","some","synthesis"]},
+    "english-reconcile":{"level":"C1","skill":"Reading","descriptor":"Compare sources with different operational definitions.","refs":["cefr","whereas","synthesis"]},
+    "english-brief":{"level":"C1","skill":"Writing","descriptor":"Identify the parts of a synthesis and self-review a short independent brief.","refs":["cefr","suggest","hedges","synthesis","self-review"]},
     "english-earlier":{"level":"B2","skill":"Grammar","descriptor":"Clarify the order of past events in a narrative.","refs":["cefr","past-complete","irregular","mix","grammar"]},
     "english-duration":{"level":"B2","skill":"Grammar","descriptor":"Explain the duration of an earlier activity.","refs":["cefr","past-duration","past-complete","mix","grammar"]},
     "english-progress":{"level":"B2","skill":"Grammar","descriptor":"Describe overlapping activities in a future schedule.","refs":["cefr","future-progress","will","mix","grammar"]},
@@ -91,6 +108,18 @@
     "english-signs":{"level":"PRE_A1","skill":"Reading","descriptor":"Overall reading comprehension · recognize familiar labels supported by map symbols.","refs":["cefr","left","right","up","down","stop","spacing"]}
   },
   "sources":[
+    {"id":"synthesis","kind":"Research","citation":"Cui Zhang (2012). Effect of Instruction on English as a Second Language Students’ Discourse Synthesis Writing. Dissertation, ERIC ED541320.","url":"https://eric.ed.gov/?id=ED541320","finding":"Students reported more strategic use of sources after instruction. Delayed interviews raised questions about transfer to new contexts."},
+    {"id":"inversion","kind":"Language","citation":"Cambridge English Grammar Today. Inversion.","url":"https://dictionary.cambridge.org/grammar/british-grammar/inversion","finding":"Negative adverbs at the start of a formal statement can trigger auxiliary inversion."},
+    {"id":"cleft","kind":"Language","citation":"Cambridge English Grammar Today. Cleft sentences.","url":"https://dictionary.cambridge.org/grammar/british-grammar/cleft-sentences-it-was-in-june-we-went","finding":"Splitting a sentence into two clauses can focus new or contrasting information."},
+    {"id":"fronting","kind":"Language","citation":"Cambridge English Grammar Today. Fronting.","url":"https://dictionary.cambridge.org/grammar/british-grammar/fronting","finding":"Moving an element to the start can give it prominence."},
+    {"id":"dummy","kind":"Language","citation":"Cambridge English Grammar Today. It as a dummy subject and object.","url":"https://dictionary.cambridge.org/grammar/british-grammar/it-as-a-dummy-subject-and-object","finding":"It can fill the subject position while a clause appears later."},
+    {"id":"ellipsis","kind":"Language","citation":"Cambridge English Grammar Today. Ellipsis.","url":"https://dictionary.cambridge.org/grammar/british-grammar/ellipsis","finding":"Recoverable information can be omitted when the surrounding text supplies it."},
+    {"id":"substitution","kind":"Language","citation":"Cambridge English Grammar Today. Substitution.","url":"https://dictionary.cambridge.org/grammar/british-grammar/substitution","finding":"One, ones and do so can replace previously mentioned material."},
+    {"id":"markers","kind":"Language","citation":"Cambridge English Grammar Today. Adverbs as discourse markers.","url":"https://dictionary.cambridge.org/grammar/british-grammar/adverbs-as-discourse-markers","finding":"Discourse markers organise longer stretches of speech or text."},
+    {"id":"register","kind":"Language","citation":"Cambridge English Grammar Today. Formal and informal language.","url":"https://dictionary.cambridge.org/grammar/british-grammar/formal-and-informal-language","finding":"The situation and relationship influence formality in both speech and writing."},
+    {"id":"attribution","kind":"Language","citation":"Cambridge English Grammar Today. According to.","url":"https://dictionary.cambridge.org/grammar/british-grammar/according-to","finding":"According to can identify an external source for information or opinion."},
+    {"id":"some","kind":"Language","citation":"Cambridge English Grammar Today. Some.","url":"https://dictionary.cambridge.org/grammar/british-grammar/some","finding":"Some can refer to an indefinite quantity."},
+    {"id":"suggest","kind":"Language","citation":"Cambridge English Grammar Today. Suggest.","url":"https://dictionary.cambridge.org/grammar/british-grammar/suggest","finding":"Suggest can be followed by a noun phrase or a clause."},
     {"id":"mix","kind":"Research","citation":"Nakata & Suzuki (2019). Mixing grammar exercises facilitates long-term retention.","url":"https://doi.org/10.1111/modl.12581","finding":"In a study of 115 Japanese learners, mixed English grammar practice outperformed blocked practice after a week despite more errors during practice. Prior knowledge mattered."},
     {"id":"past-complete","kind":"Language","citation":"Cambridge English Grammar Today. Past perfect simple.","url":"https://dictionary.cambridge.org/grammar/british-grammar/past-perfect-simple-i-had-worked","finding":"Had and a past participle can locate an event before a past reference point."},
     {"id":"past-duration","kind":"Language","citation":"Cambridge English Grammar Today. Past perfect continuous.","url":"https://dictionary.cambridge.org/grammar/british-grammar/past-perfect-continuous-i-had-been-working","finding":"Had been and an ing form can emphasise activity leading up to a past time."},

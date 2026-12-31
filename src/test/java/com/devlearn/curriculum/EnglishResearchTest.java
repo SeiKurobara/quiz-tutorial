@@ -24,12 +24,12 @@ class EnglishResearchTest {
         assertThat(questions.getLast()).isIn(curriculum.reviews().get(course.lessons().getLast().id()).questions());
     }
 
-    @Test void intermediateTopicsUseAllFiveExamplesAndRejectUntaughtAlternatives() throws Exception {
+    @Test void applicationTopicsUseAllFiveExamplesAndRejectUntaughtAlternatives() throws Exception {
         var curriculum = Curriculum.load(new JsonCourseRepository().load());
         var registry = curriculum.english().orElseThrow();
         var topics = registry.lessons().keySet().stream()
-                .filter(id -> Set.of(Level.B1, Level.B2).contains(registry.lessons().get(id).level())).toList();
-        assertThat(topics).hasSize(24);
+                .filter(id -> registry.lessons().get(id).level().compareTo(Level.B1) >= 0).toList();
+        assertThat(topics).hasSize(36);
         for (String id : topics) {
             var questions = curriculum.reviews().get(id).questions();
             assertThat(questions).extracting(q -> q.answers().getFirst())

@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-omit","name":"Textual ellipsis","title":"Recover an omitted action",
+    "meaning":"Use parallel structure to restore omitted material without inventing facts.",
+    "story":"Lin ordered paper and Jo ordered pens. In a compressed account: Lin ordered paper and Jo, pens.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/ellipsis",
+    "intro":"Ellipsis leaves out material that readers can recover. In this pattern the second clause has its own subject and object but shares the first verb. The comma marks the gap in these examples. Restore the verb with its original tense. If the actions differ, name both.",
+    "examples":[["Lin","The first buyer in Lin ordered paper and Jo, pens."],["Jo","The second buyer, whose verb is omitted."],["ordered","The missing action in Jo, pens."],["pens","The object that remains after Jo."],["reviewed","Kim reviewed costs and Ari, risks. Ari reviewed risks."]],
+    "mistake":"A missing verb does not allow a new action. If Jo received pens rather than ordering them, write received.",
+    "tip":"Line up the subjects, verbs and objects in the two clauses.",
+    "labs":[["Lin ordered paper and Jo, pens. Name the buyer of paper.","Lin","The first pair is Lin and paper.","Read the first subject."],["Lin ordered paper and Jo, pens. Name the buyer of pens.","Jo","The second subject supplies the buyer.","Look before the comma."]],
+    "check":["Restore one omitted verb: Lin ordered paper and Jo, pens → Jo ___ pens.","ordered","The parallel clause supplies the past verb."]
+  },
+  {
+    "id":"english-substitute","name":"Substitution","title":"Avoid repetition without losing meaning",
+    "meaning":"Determine whether a substitute replaces an action or a countable noun.",
+    "story":"We need a folder. A blue one will do. Replace damaged labels with fresh ones. Please file the report today; if you cannot do so, tell me.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/substitution",
+    "intro":"One can stand for a singular count noun and ones for a plural count noun. Do so can stand for a previously mentioned action. Ellipsis leaves a gap; substitution supplies a replacement. Check what the reader needs to recover.",
+    "examples":[["one","A blue one replaces a blue folder."],["ones","Fresh ones replaces fresh labels."],["do so","The two-word substitute for file the report today."],["ellipsis","The pattern with recoverable words left out and no replacement."],["substitution","The pattern with an explicit replacement such as one or do so."]],
+    "mistake":"Avoid ones for an uncountable amount such as information. Repeat the noun or rephrase.",
+    "tip":"Ask whether the missing content is an item, several items or an action.",
+    "labs":[["Choose one or ones: We need a folder. A blue ___ will do.","one","Folder is singular.","Match the article a."],["Choose one or ones: Replace damaged labels with fresh ___.","ones","Labels is plural.","Keep the plural ending."]],
+    "check":["Use the two-word action substitute beginning with do: File the report; if you cannot ___, tell me.","do so","Do so stands for filing the report."]
+  },
+  {
+    "id":"english-markers","name":"Discourse markers","title":"Signal a turn in an argument",
+    "meaning":"Distinguish contrast, consequence and illustration across sentences.",
+    "story":"The trial was brief. However, it revealed a recurring fault. For example, three labels faded. Therefore, we changed the ink.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/adverbs-as-discourse-markers",
+    "intro":"A marker tells readers how to relate ideas. However introduces a contrast, for example introduces an illustration and therefore introduces a conclusion or consequence. Use a full stop between independent statements here. A comma after the opening marker separates it from the statement.",
+    "examples":[["for example","The two-word introduction to a specific illustration."],["therefore","The marker before the resulting decision about ink."],["however","A marker that contrasts brevity with the useful finding."],["contrast","The relationship signalled by however."],["consequence","The relationship when the second event results from the first."]],
+    "mistake":"A marker does not create evidence. Therefore needs a reason in the preceding material.",
+    "tip":"Name the relationship before selecting the marker.",
+    "labs":[["Copy the two-word illustration marker without punctuation: For example, three labels faded.","for example","The faded labels illustrate the fault.","Start with For."],["Choose therefore or however for a result: The ink faded. ___, we replaced it.","therefore","The replacement follows from the fault.","Use the consequence marker."]],
+    "check":["Choose however or therefore for an unexpected contrast: The trial was brief. ___, it revealed a recurring fault.","however","A short trial still gave a useful finding."]
+  },
+  {
+    "id":"english-register","name":"Register and audience","title":"Adapt a request for its reader",
+    "meaning":"Change formality without changing the action or deadline.",
+    "story":"Team chat: Can you send the figures by noon? Formal note: I would like to request the figures by noon.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/formal-and-informal-language",
+    "intro":"Register depends on audience, purpose and relationship. The chat uses a direct question. The note uses a more formal request frame. Both give the same deadline. A longer sentence is not automatically more polite, and written messages can be informal.",
+    "examples":[["figures","The requested item in both versions."],["noon","The unchanged deadline."],["request","The verb after I would like to in the formal note."],["informal","The register of a casual exchange between close colleagues."],["formal","The register modelled for an official request to an unfamiliar recipient."]],
+    "mistake":"Replacing by noon with soon changes the commitment, not just the tone.",
+    "tip":"Compare the item, action and deadline after revising the style.",
+    "labs":[["Can you send the figures by noon? Copy the noun naming the requested material.","figures","The figures are requested.","Look after the."],["I would like to request the figures by noon. Copy the deadline without by.","noon","The time is unchanged.","Use the final word."]],
+    "check":["Copy the formal note’s verb meaning ask for: I would like to ___ the figures by noon.","request","Request is the verb used in the formal model."]
+  }
+]

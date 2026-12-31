@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-attribute","name":"Attribution","title":"Separate testimony from interpretation",
+    "meaning":"Track whose claim is being presented in a short briefing.",
+    "story":"According to the caretaker, the hall was empty at six. In my view, the event started too late.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/according-to",
+    "intro":"According to identifies an external source. In my view marks the writer’s judgement. Attribution answers who said something; it does not prove accuracy. A report can support an interpretation without containing it.",
+    "examples":[["caretaker","The person reporting an empty hall."],["six","The reported time, in words."],["according to","The two-word external source marker."],["observation","A directly witnessed detail, such as the empty hall."],["interpretation","A judgement drawn from information rather than the information itself."]],
+    "mistake":"Avoid according to me for your own judgement in this style. Use in my view.",
+    "tip":"Draw a boundary between the report and your inference.",
+    "labs":[["According to the caretaker, the hall was empty at six. Name the source without the article.","caretaker","The source follows according to the.","Copy the job title."],["The hall was empty at six. Copy the reported time in words.","six","The report gives one time.","Look after at."]],
+    "check":["Use the two-word source marker starting with According: ___ the caretaker, the hall was empty.","according to","According to attributes the report."]
+  },
+  {
+    "id":"english-scope","name":"Scope of claims","title":"Preserve a source’s limits",
+    "meaning":"Avoid strengthening a claim when paraphrasing a small survey.",
+    "story":"Of ten respondents, four requested weekend access. Some respondents requested weekend access. The survey did not cover every resident.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/some",
+    "intro":"Some indicates an unspecified number here. Most means more than half and all means every member of the named group. Preserve the population as well as the proportion. Four of ten supports some respondents, not most respondents or all residents.",
+    "examples":[["four","The number requesting weekend access, in words."],["respondents","The surveyed group, distinct from residents generally."],["some","A defensible indefinite quantity for four out of ten."],["all","The word claiming every member of the group."],["most","The word claiming more than half without claiming every member."]],
+    "mistake":"Do not replace respondents with residents. People who did not answer may have different views.",
+    "tip":"Check both the quantity word and the noun it modifies.",
+    "labs":[["Of ten respondents, four requested access. Copy the number requesting access in words.","four","Four made the request.","Use the second number."],["Some respondents requested weekend access. Copy the plural noun naming the group.","respondents","Only respondents were surveyed.","Look after Some."]],
+    "check":["Four of ten asked for access. Choose some or most: ___ respondents asked for access.","some","Four is fewer than half of ten."]
+  },
+  {
+    "id":"english-reconcile","name":"Comparing sources","title":"Resolve an apparent contradiction",
+    "meaning":"Explain why two credible records can support different statements.",
+    "story":"The booking log lists 40 reservations, whereas the door count records 28 arrivals. One measures intention; the other measures attendance.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/whereas",
+    "intro":"Compare definitions before comparing numbers. A reservation is a planned visit. An arrival is an observed visit. Whereas contrasts the measures without blaming either source. Neither record explains why the counts differ.",
+    "examples":[["40","The number of reservations in the log."],["28","The count of arrivals at the door."],["whereas","The connector contrasting the sources without asserting a cause."],["intention","What a reservation indicates about a planned visit."],["attendance","What an observed arrival directly supports."]],
+    "mistake":"The difference alone does not prove that twelve people forgot. The records give no reason.",
+    "tip":"Name the action counted by each source before interpreting the gap.",
+    "labs":[["Log: 40 reservations. Door: 28 arrivals. Type the reservation count in digits.","40","The booking log counts reservations.","Read the first figure."],["Log: 40 reservations. Door: 28 arrivals. Type the observed arrival count in digits.","28","The door count records arrivals.","Read the second figure."]],
+    "check":["Choose whereas or because to contrast without giving a cause: The log lists 40 reservations, ___ the door count records 28 arrivals.","whereas","The figures describe different measures."]
+  },
+  {
+    "id":"english-brief","name":"Synthesis brief","title":"Combine records into a recommendation",
+    "meaning":"Integrate two records, qualify an inference and propose a check.",
+    "story":"The timetable lists six sessions. The register shows visits at only two. This suggests uneven attendance, but the register may be incomplete. I recommend checking the missing entries.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/suggest",
+    "intro":"Organise the brief around one problem. Attribute each observation, then connect them. Suggests introduces a cautious inference here. Proves would claim conclusive evidence. State a limitation before recommending a way to check it. Keep facts distinct from your proposal.",
+    "examples":[["timetable","The source for planned sessions."],["register","The source for recorded visits."],["suggests","The cautious reporting verb before uneven attendance."],["limitation","A reason the evidence may not support a firm conclusion."],["recommendation","An action proposed in response to the evidence."]],
+    "mistake":"Missing entries are not proof of empty sessions. Check whether the records are complete.",
+    "tip":"Use the workshop to combine two new records in your own words.",
+    "labs":[["The timetable lists six sessions. Copy the noun naming the source of the plan.","timetable","The timetable records the plan.","Look before lists."],["The register shows visits at two sessions. Copy the noun naming the source of recorded visits.","register","The register records visits.","Look before shows."]],
+    "check":["Choose suggests or proves for a cautious inference from an incomplete register: This ___ uneven attendance.","suggests","Suggests leaves room for missing data."]
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-invert","name":"Negative inversion","title":"Emphasise an exceptional event",
+    "meaning":"Recast a statement with an initial restrictive or negative expression.",
+    "story":"We rarely see such agreement. Rarely do we see such agreement. Never have we reached a decision so quickly.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/inversion",
+    "intro":"After initial rarely or never for emphasis, place the auxiliary before the subject. Keep an existing auxiliary. Otherwise introduce do, does or did and use a base verb. Compare She rarely objects with Rarely does she object. The word order resembles a question but the sentence is a statement.",
+    "examples":[["do","Rarely do we see such agreement. Present tense with we."],["does","Rarely does she object. Present tense with she."],["did","Rarely did they disagree last year. Past tense with a base verb."],["have","Never have we reached agreement so quickly. Keep the present perfect helper."],["had","Never had we seen such a crowd before that day. Keep the past perfect helper."]],
+    "mistake":"Rarely did they disagreed marks the past twice. Keep disagree in its base form.",
+    "tip":"Recover the ordinary statement before moving its helper.",
+    "labs":[["Invert We rarely see delays: Rarely ___ we see delays.","do","Use do with we in the present.","There is no existing helper."],["Invert She rarely objects: Rarely ___ she object.","does","The helper carries third-person agreement.","Use the present form for she."]],
+    "check":["Invert They rarely disagreed last year: Rarely ___ they disagree last year.","did","Did marks past time."]
+  },
+  {
+    "id":"english-cleft","name":"Cleft sentences","title":"Correct a misunderstanding",
+    "meaning":"Place contrasting information in the focus of a two-part sentence.",
+    "story":"Did Jo approve the budget on Friday? It was Lee who approved it. It was on Thursday that Lee approved it. What Lee approved was the budget, not the timetable.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/cleft-sentences-it-was-in-june-we-went",
+    "intro":"An it-cleft puts the correction after it + be. Who or that can introduce the rest when a person is highlighted. Use that after a focused time phrase here. In a what-cleft, a clause beginning with what can lead to the focus after be.",
+    "examples":[["Lee","It was Lee who approved it. The focus corrects the person."],["Thursday","It was on Thursday that Lee approved it. The focus corrects the day."],["that","The linking word after on Thursday in the model."],["budget","The corrected item after was in the final sentence."],["what","What we need is a decision. This opening word means the thing that."]],
+    "mistake":"It was Lee who he approved it repeats the subject. Who already fills that role.",
+    "tip":"Ask which part of the original claim is being corrected.",
+    "labs":[["It was Lee who approved it. Copy the name in focus.","Lee","The focus follows was.","Use the name before who."],["It was on Thursday that Lee approved it. Copy just the weekday.","Thursday","The focus is a time phrase.","Omit on."]],
+    "check":["Choose that or who: It was on Thursday ___ Lee approved it.","that","The focus is a time phrase rather than a person."]
+  },
+  {
+    "id":"english-front","name":"Object fronting","title":"Track a shift of emphasis",
+    "meaning":"Identify what moves to the front and what stays the grammatical subject.",
+    "story":"I accept the estimate. The estimate I accept; the deadline I dispute.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/fronting",
+    "intro":"In this emphatic contrast the objects move before the subject. The person doing the accepting or disputing remains I. Fronting a positive object here does not trigger the inversion used after initial never. A neutral report would normally put the subject first.",
+    "examples":[["estimate","The noun in the first fronted object."],["deadline","The noun in the second fronted object."],["object","The role of the estimate in The estimate I accept."],["verb","The role of dispute in The deadline I dispute."],["subject","The role of I in both clauses, even after the object moves."]],
+    "mistake":"The first noun is not necessarily the subject. Rebuild the neutral order to check.",
+    "tip":"Find who performs the action, then identify what the action affects.",
+    "labs":[["The estimate I accept; the deadline I dispute. Copy the first fronted noun.","estimate","The estimate is accepted.","Omit the article."],["The estimate I accept; the deadline I dispute. Copy the second fronted noun.","deadline","The deadline is disputed.","Omit the article."]],
+    "check":["In The estimate I accept, is the estimate the subject or object?","object","I accept the estimate reveals the neutral order."]
+  },
+  {
+    "id":"english-anticipate","name":"Anticipatory it","title":"Move a long clause to the end",
+    "meaning":"Distinguish a placeholder from a pronoun that names something already mentioned.",
+    "story":"That the figures changed is clear. It is clear that the figures changed. We checked the chart and corrected it.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/it-as-a-dummy-subject-and-object",
+    "intro":"A long subject clause can move to the end with it filling the subject position. This anticipatory it points ahead to a clause. Referential it instead stands for a particular thing. Weather expressions such as It is raining use a dummy subject without a following content clause.",
+    "examples":[["clear","The adjective in It is clear that the figures changed."],["chart","The noun referred to by it in We checked the chart and corrected it."],["it","The placeholder in It is clear that costs rose."],["referential","The label for it when it stands for a previously named object."],["anticipatory","The label for it when a delayed subject clause gives the content."]],
+    "mistake":"Do not search for a previously mentioned object every time you see it. Look for a delayed clause.",
+    "tip":"Try putting the that-clause first. Does it work as the subject?",
+    "labs":[["Copy the adjective in It is clear that the figures changed.","clear","The adjective evaluates the whole clause.","Look after is."],["We checked the chart and corrected it. Copy the noun that it replaces.","chart","The chart is corrected.","Omit the article."]],
+    "check":["Move the long subject to the end: That costs rose is clear → ___ is clear that costs rose.","it","It fills the empty subject position."]
+  }
+]

@@ -1,11 +1,11 @@
-# DevLearn 1.0.0-rc.13.5 acceptance walkthrough
+# DevLearn 1.0.0-rc.13.6 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
 
 ```powershell
 $profileDir = Join-Path $env:TEMP ("devlearn-uat-" + [guid]::NewGuid())
-java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.5.jar
+java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.6.jar
 ```
 
 Reuse the same `$profileDir` for the restart check. The first launch should
@@ -15,7 +15,8 @@ after downloading the artifact if testing offline.
 | Step | Expected result |
 | --- | --- |
 | Finish B1 and open Reconstruct a missed connection. Compare the order of arrival and departure. | The coach left first. The five questions include a new context using `had gone`. |
-| Write a library proposal in Recommend a limited trial. Complete all B2 checkpoints. | The draft has five self-checks. The B2 review offers 25 questions. The 50-question English exam includes early and late modules. |
+| Write a library proposal in Recommend a limited trial. Complete all B2 checkpoints. | The draft has five self-checks. The B2 review offers 25 questions. Emphasise an exceptional event unlocks. |
+| In Combine records into a recommendation, draft a museum brief. Compare it with the model and check the sources. | The model acknowledges the missed ten minutes. The checklist has five items. After all 68 checkpoints the English exam samples early and late modules. |
 | After A2, complete Give a project update and its exercises. Select `have finished` for the repairs question. Pass with four of five correct. | The new context uses the unfinished week rule. Make a backup plan unlocks at 80%. |
 | Open Confirm a task by email. Compare a draft with the model, then change the deadline. | The model says `by Wednesday`. All five checks reset on edit. The draft earns no credit. |
 | Finish A1 and open Tell a weekend story. Complete the exercises and answer `did not`, `walked`, `went`, `go`. | The topic passes, with links to past forms. The optional A1 review is not a prerequisite. |

@@ -14,13 +14,13 @@ Choose **Next challenge**, solve the physical-path exercise, then use
 Next, experiment with `ls -a`
 and `ls -A`: which one hides the current and parent directory entries?
 
-- Five subjects with 47 modules, 205 lessons and 1,025 examples.
-  Search 205 entries in Reference, including command meanings,
+- Five subjects with 50 modules, 217 lessons and 1,085 examples.
+  Search 217 entries in Reference, including command meanings,
   trivia, history and clearly labeled memory aids.
 - Guided examples, common mistakes, tips, self-checks and resettable simulations.
-- 12 stateful labs, 398 short-answer challenges, 20 three-step projects and one visual checkpoint.
+- 12 stateful labs, 422 short-answer challenges, 20 three-step projects and one visual checkpoint.
   Recall and project inputs match scripted syntax; they are never executed.
-- Five foundation quizzes and 205 topic quizzes with 853 distinct prompts.
+- Five foundation quizzes and 217 topic quizzes with 913 distinct prompts.
   After submission choose **Review answers** for the relevant lesson text,
   worked example or lab evidence. **Review lesson** opens the source.
   Unanswered questions count as incorrect. Retry starts a fresh attempt.
@@ -120,8 +120,17 @@ Start with **Reconstruct a missed connection**. Compare timelines, read
 exceptions in a booking policy and weigh the evidence behind a claim.
 In **Recommend a limited trial**, write a proposal for Sunday library
 hours and check it against five criteria. The optional 25-question B2
-review mixes topics. The 50-question English exam samples all 15 modules
-after all 56 checkpoints are complete.
+review mixes topics.
+
+### C1 · Advanced English
+
+Explore emphasis, cohesion and source attribution. In **Combine records
+into a recommendation**, compare museum reservations with a partial
+arrival count. Explain why the records differ in scope and propose a
+check. Use the five-point checklist to review your own brief.
+
+The 50-question English exam samples all 18 modules after all 68
+checkpoints are complete.
 
 ## Adaptive study plan
 

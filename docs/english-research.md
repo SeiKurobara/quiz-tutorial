@@ -149,6 +149,29 @@ reviews; these are not a replication of the study.
   and [uncertainty](https://dictionary.cambridge.org/grammar/british-grammar/hedges-just).
   The survey data are fictional. Learners review their own proposals.
 
+## RC.13.6: C1 writing from sources
+
+[Zhang (2012), ERIC ED541320](https://eric.ed.gov/?id=ED541320)
+examined instruction in problem–solution synthesis writing. Interviews
+indicated more strategic source use, with uncertainty about transfer to
+other contexts. Learners here practise attribution and scope separately
+before writing a museum brief from two fictional records. The independent
+brief is self-reviewed; selecting a reporting verb does not measure the
+quality of a synthesis.
+
+- Managing emphasis: [inversion](https://dictionary.cambridge.org/grammar/british-grammar/inversion),
+  [clefts](https://dictionary.cambridge.org/grammar/british-grammar/cleft-sentences-it-was-in-june-we-went),
+  [fronting](https://dictionary.cambridge.org/grammar/british-grammar/fronting)
+  and [anticipatory it](https://dictionary.cambridge.org/grammar/british-grammar/it-as-a-dummy-subject-and-object).
+- Coherent prose: [ellipsis](https://dictionary.cambridge.org/grammar/british-grammar/ellipsis),
+  [substitution](https://dictionary.cambridge.org/grammar/british-grammar/substitution),
+  [markers](https://dictionary.cambridge.org/grammar/british-grammar/adverbs-as-discourse-markers)
+  and [register](https://dictionary.cambridge.org/grammar/british-grammar/formal-and-informal-language).
+- Writing from sources: [attribution](https://dictionary.cambridge.org/grammar/british-grammar/according-to),
+  [quantity](https://dictionary.cambridge.org/grammar/british-grammar/some),
+  [contrast](https://dictionary.cambridge.org/grammar/british-grammar/whereas)
+  and [suggest](https://dictionary.cambridge.org/grammar/british-grammar/suggest).
+
 ## Evidence for teaching decisions
 
 | Publication | Finding and scope |

@@ -35,7 +35,7 @@
   },
   {
     "id":"english","title":"English",
-    "description":"From Pre-A1 signs and sounds to B2 reports, reasoned recommendations and workplace communication.",
+    "description":"From Pre-A1 signs and sounds to C1 analysis, professional communication and writing from sources.",
     "modules":[
       {"level":"Pre-A1","title":"Words and symbols","file":"english-start"},
       {"level":"Pre-A1","title":"Letters and sounds","file":"english-letters"},
@@ -51,7 +51,10 @@
       {"level":"B1","title":"Working together","file":"english-b1-work"},
       {"level":"B2","title":"Time and perspective","file":"english-b2-time"},
       {"level":"B2","title":"Conditions and conclusions","file":"english-b2-logic"},
-      {"level":"B2","title":"Making a case","file":"english-b2-case"}
+      {"level":"B2","title":"Making a case","file":"english-b2-case"},
+      {"level":"C1","title":"Managing emphasis","file":"english-c1-focus"},
+      {"level":"C1","title":"Coherent prose","file":"english-c1-prose"},
+      {"level":"C1","title":"Writing from sources","file":"english-c1-sources"}
     ],
     "activities":[]
   }

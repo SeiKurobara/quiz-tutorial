@@ -19,7 +19,8 @@ starter check, Letters and sounds, and A first day in class. RC.13.2 adds
 12 A1 lessons and a self-reviewed message workshop. RC.13.3 adds 12 A2
 lessons and independent writing drafts. RC.13.4 adds 12 B1 lessons,
 application questions and workplace writing. RC.13.5 adds 12 B2 lessons,
-proposal writing and full-path exam sampling. RC.13.6–7 target C1 and C2;
+proposal writing and full-path exam sampling. RC.13.6 adds 12 C1 lessons
+and a source synthesis workshop. RC.13.7 targets C2;
 RC.13.8–12 target skill labs, specializations and assessment validation.
 The following are release targets, not claims of completion.
 
