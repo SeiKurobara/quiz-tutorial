@@ -45,6 +45,10 @@ public final class CoursesPanel extends JPanel {
     private LinuxLab linuxLab;
     private DockerLab dockerLab;
     private com.devlearn.curriculum.EnglishResearch english;
+    private MessageWorkshop workshop;
+    void resetDraft() {
+        if (workshop != null) workshop.clearDraft();
+    }
     void connectEnglish(com.devlearn.curriculum.EnglishResearch registry) { english = registry; }
     void connectDocker(DockerLab lab) { dockerLab=lab; }
 
@@ -345,6 +349,14 @@ public final class CoursesPanel extends JPanel {
             notes.add(sources);
         }
         page.add(notes);
+        if (lesson.id().equals("english-message")) {
+            if (workshop == null) workshop = new MessageWorkshop();
+            workshop.resizeText(fontSize);
+            var writing = card();
+            writing.add(accent("Writing workshop · Optional"));
+            writing.add(workshop);
+            page.add(writing);
+        }
 
         JPanel exercise = card();
         exercise.add(accent("Try it yourself"));

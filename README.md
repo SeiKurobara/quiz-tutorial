@@ -14,13 +14,13 @@ Choose **Next challenge**, solve the physical-path exercise, then use
 Next, experiment with `ls -a`
 and `ls -A`: which one hides the current and parent directory entries?
 
-- Five subjects with 35 modules, 157 lessons and 785 examples.
-  Search 157 entries in Reference, including command meanings,
+- Five subjects with 38 modules, 169 lessons and 845 examples.
+  Search 169 entries in Reference, including command meanings,
   trivia, history and clearly labeled memory aids.
 - Guided examples, common mistakes, tips, self-checks and resettable simulations.
-- 12 stateful labs, 302 short-answer challenges, 20 three-step projects and one visual checkpoint.
+- 12 stateful labs, 326 short-answer challenges, 20 three-step projects and one visual checkpoint.
   Recall and project inputs match scripted syntax; they are never executed.
-- Five foundation quizzes and 157 topic quizzes with 637 distinct prompts.
+- Five foundation quizzes and 169 topic quizzes with 685 distinct prompts.
   After submission choose **Review answers** for the relevant lesson text,
   worked example or lab evidence. **Review lesson** opens the source.
   Unanswered questions count as incorrect. Retry starts a fresh attempt.
@@ -73,7 +73,25 @@ offline. Links are selectable text and no network connection is required.
 The Pre-A1 lessons cover vocabulary, supported reading and grammar.
 Sound blending checks written words, not pronunciation. The original
 English foundation quiz and bonus still belong to Words and symbols.
-Use the optional level review for all three modules.
+Each level has its own optional review covering its three modules.
+
+### A1 · Beginner English
+
+Finish the eight Pre-A1 checkpoints to unlock **What does each word do?**.
+The starter check remains optional. Work through 12 A1 lessons:
+
+- **Building sentences:** word classes, word order, articles and plural nouns.
+- **Daily life and questions:** personal pronouns, routines, actions in
+  progress and asking for information.
+- **Out and about:** meeting points, a written shop conversation, an
+  airport departures board and a message to a friend.
+
+In **Tell a friend you are late**, draft a message in your own words,
+compare it with a model and check three details. Editing restarts the
+checklist. The draft survives navigation within this window and is cleared
+on exit or confirmed progress reset. Only the separate guided exercises
+and quiz count towards the checkpoint. The writing score measures
+controlled tasks, not the quality of the free draft.
 See the [research bibliography and curriculum policy](docs/english-research.md).
 
 ## Adaptive study plan

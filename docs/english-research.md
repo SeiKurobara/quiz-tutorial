@@ -54,6 +54,29 @@ independent performance at the references’ levels. See the lesson packs
 for [letters](../src/main/resources/topics/english-letters.json) and
 [classroom language](../src/main/resources/topics/english-class.json).
 
+## RC.13.2: A1 beginner tasks
+
+The [CEFR Companion Volume](https://rm.coe.int/cefr-companion-volume/16809ea0d4)
+informs the goals of asking simple questions, exchanging basic information,
+reading for orientation and writing a short personal message. The order of
+grammar lessons and the examples are local decisions. The level review is
+an internal progress check.
+
+| Module | Source material used to check original examples |
+| --- | --- |
+| [Building sentences](../src/main/resources/topics/english-a1-words.json) | Cambridge English Grammar Today: [word classes](https://dictionary.cambridge.org/grammar/british-grammar/word-classes-and-phrase-classes), [clauses](https://dictionary.cambridge.org/grammar/british-grammar/clauses), [articles](https://dictionary.cambridge.org/grammar/british-grammar/a-an-and-the), [plural forms](https://dictionary.cambridge.org/grammar/british-grammar/nouns-forming-the-plural). |
+| [Daily life and questions](../src/main/resources/topics/english-a1-daily.json) | Cambridge: [pronouns](https://dictionary.cambridge.org/grammar/british-grammar/pronouns-personal-i-me-you-him-it-they-etc), [present simple](https://dictionary.cambridge.org/grammar/british-grammar/present-simple-i-work), [present continuous](https://dictionary.cambridge.org/grammar/british-grammar/present-continuous-i-am-working), [yes/no questions](https://dictionary.cambridge.org/grammar/british-grammar/questions-yes-no-questions), [information questions](https://dictionary.cambridge.org/grammar/british-grammar/questions-wh-questions). |
+| [Out and about](../src/main/resources/topics/english-a1-town.json) | Cambridge: [place](https://dictionary.cambridge.org/grammar/british-grammar/at-on-and-in-place), [requests](https://dictionary.cambridge.org/grammar/british-grammar/requests). British Council A1: [shopping](https://learnenglish.britishcouncil.org/free-resources/listening/a1/shopping-clothes), [departure boards](https://learnenglish.britishcouncil.org/free-resources/reading/a1/airport-departures-board), [late messages](https://learnenglish.britishcouncil.org/free-resources/writing/a1/message-say-youre-late). |
+
+The shop exchange is a reading task. The departure data are fictional.
+The writing quiz measures constrained reconstruction and recognition.
+For free writing, learners check their own message against the intended
+recipient, delay and place, then revise it. [Fathi, Mohebiniya & Nourzadeh
+(2019)](https://doi.org/10.7575/aiac.ijalel.v.8n.3p.110) compared two classes
+of 46 Iranian university English majors in total. Both self- and peer-assessment
+groups improved on a writing self-regulation measure; the peer group did
+better. That study did not test this checklist, A1 users or automated grading.
+
 ## Evidence for teaching decisions
 
 | Publication | Finding and scope |

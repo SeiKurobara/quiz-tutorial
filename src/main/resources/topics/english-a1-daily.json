@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-pronouns","name":"Personal pronouns","title":"Introduce a friend",
+    "meaning":"Replace repeated names with short words like she, they and them.",
+    "story":"Mia and Ben are at the door. They wave. I know them. We go inside together.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/pronouns-personal-i-me-you-him-it-they-etc",
+    "intro":"A pronoun can take the place of a name. In this story Mia uses she and Ben uses he. At the start of a statement, use she for Mia, he for Ben and they for both. After know, use the object form them for both. If you join the group, use we as the subject.",
+    "examples":[["she","Mia smiles. She smiles."],["he","Ben waves. He waves."],["they","Mia and Ben wave. They wave."],["them","I know Mia and Ben. The short form goes after know."],["we","The speaker and the two friends go inside together."]],
+    "mistake":"They wave, but I know them. Choose the form by its job in the sentence.",
+    "tip":"Who does the action? Who receives it? For this exercise, use the pronouns given in the story.",
+    "labs":[["Replace Mia with her subject pronoun: ___ smiles.","she","Mia uses she in this story.","Use the subject form, not her."],["Replace Ben with his subject pronoun: ___ waves.","he","Ben uses he in this story.","Use the subject form, not him."]],
+    "check":["Replace Mia and Ben with one subject pronoun: ___ wave.","they","They replaces both names before wave."]
+  },
+  {
+    "id":"english-routines","name":"Present simple","title":"Describe a usual morning",
+    "meaning":"Say what happens regularly and what does not happen.",
+    "story":"I walk to work every day. Mia walks too. She does not drive. We do not take a bus.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/present-simple-i-work",
+    "intro":"Use the present simple for a routine. With I, you, we or they use walk. With he, she or it use walks. Some verbs add es: she watches. For a negative, use do not or does not followed by the base verb: she does not drive.",
+    "examples":[["walk","I walk every morning. Use the base verb after I."],["walks","Mia walks every morning. Add s for one person named Mia."],["does not","She does not drive. This two-word negative goes before drive."],["do not","The two-word negative in We ___ take a bus."],["watches","The verb watch takes es in Ben watches the road."]],
+    "mistake":"Write she does not drive, not she does not drives. Does already matches she.",
+    "tip":"Look at the subject before choosing a form. Use full words for the negative.",
+    "labs":[["Choose walk or walks: I ___ every morning.","walk","Use the base form with I.","No s after I."],["Choose walk or walks: Mia ___ every morning.","walks","Mia takes the same form as she.","Add s to the base verb."]],
+    "check":["Use do not or does not: She ___ drive to work.","does not","She takes does not and the main verb stays drive."]
+  },
+  {
+    "id":"english-now","name":"Present continuous","title":"What is happening now?",
+    "meaning":"Describe an action in progress and contrast it with a routine.",
+    "story":"We walk to work most days. Today it is raining. We are waiting for a bus.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/present-continuous-i-am-working",
+    "intro":"For these actions happening now, use am, is or are plus a verb ending in ing. Match I with am, she or it with is, and we or they with are. Compare We walk every day with We are waiting now. The first is a habit; the second describes this moment.",
+    "examples":[["am reading","I am reading the timetable now."],["is raining","It is raining outside now."],["are waiting","We are waiting at the bus stop right now."],["walk","The usual action in We ___ to work most days."],["is looking","Mia is looking at the sky at this moment."]],
+    "mistake":"We waiting is missing are. The ing form needs a form of be here.",
+    "tip":"Use two words for the action now. Use the full form, without shortening am, is or are.",
+    "labs":[["Use read in the present continuous: I ___ the timetable now. Type two words.","am reading","I takes am before reading.","Start with am."],["Use rain in the present continuous: It ___ outside now. Type two words.","is raining","It takes is before raining.","Keep the letters of rain."]],
+    "check":["Use wait in the present continuous: We ___ for a bus now. Type two words.","are waiting","We takes are before waiting."]
+  },
+  {
+    "id":"english-questions","name":"Simple questions","title":"Ask about a journey",
+    "meaning":"Start a question with do, does or a word that asks for information.",
+    "story":"Do you take the bus? Yes, I do. Does Mia walk? Yes, she does. Where do you meet? At the station.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/questions-yes-no-questions",
+    "intro":"For a present simple question with take or walk, put Do or Does before the subject and use the base verb. Use Does with Mia, he or she. Use Do with you or they. For details, add Where for a place or When for a time before do or does. With be, move the verb instead: You are ready → Are you ready?",
+    "examples":[["Do","Do you take the bus? The subject is you."],["Does","Does Mia walk? The subject is one person, Mia."],["Where","Where do you meet? At the station is a place."],["When","The question word for a time such as at eight."],["Are","The first word in the question formed from You are ready."]],
+    "mistake":"Use Does Mia walk? The s is already on does. Do not add it to walk.",
+    "tip":"Read the reply first. A place and a time need different question words.",
+    "labs":[["Choose Do or Does: ___ you take the bus?","Do","You takes do here.","Look at the subject you."],["Choose Do or Does: ___ Mia walk to work?","Does","Mia takes does in this question.","Use the form for she."]],
+    "check":["Choose Where or When: ___ do you meet? At the station.","Where","The reply gives a place."]
+  }
+]

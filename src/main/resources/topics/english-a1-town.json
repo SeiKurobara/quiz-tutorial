@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-place","name":"Prepositions of place","title":"Find the meeting point",
+    "meaning":"Say where to meet and where to find an object.",
+    "story":"Meet me at the entrance. My ticket is in my bag. Your map is on the table.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/at-on-and-in-place",
+    "intro":"Use in for something inside a container. Use on for contact with a surface. Use at for a meeting point. Compare at the café, the place to meet, with in the café, inside the building. The intended meaning matters.",
+    "examples":[["in","The ticket is in my bag, inside it."],["on","The map is on the table, touching the top."],["at","Meet me at the entrance. It is our meeting point."],["in the café","This phrase tells us someone is inside the building."],["on the wall","A poster touches this vertical surface."]],
+    "mistake":"At the café does not always tell you whether someone is inside. Say in the café to make that clear.",
+    "tip":"Choose from in, on and at. Think: inside, surface or meeting point?",
+    "labs":[["The ticket is inside my bag. Choose in, on or at: It is ___ my bag.","in","The bag is a container.","Choose the word for inside."],["The map touches the top of the table. Choose in, on or at: It is ___ the table.","on","The table top is a surface.","Think about contact."]],
+    "check":["Choose in, on or at for the meeting point in the note: Meet me ___ the entrance.","at","At marks the agreed meeting point."]
+  },
+  {
+    "id":"english-shop","name":"Shopping phrases","title":"Buy a shirt",
+    "meaning":"Ask for a size, check the price and choose how to pay.",
+    "story":"Customer: Can I try this shirt on, please?\nAssistant: What size?\nCustomer: Small, please. How much is it?\nAssistant: Fifteen pounds.\nCustomer: Can I pay by card?",
+    "source":"https://learnenglish.britishcouncil.org/free-resources/listening/a1/shopping-clothes",
+    "intro":"Can I …? asks permission. Try a shirt on means put it on to check the fit. Small is a size. How much is it? asks the price of one item. By card tells us how the customer wants to pay.",
+    "examples":[["Small","The size the customer asks for."],["card","Can I pay by card? This is the requested payment method."],["much","How much is it? Use much to ask the price."],["Fifteen pounds","The price the assistant gives in words."],["please","The word after Small makes the reply polite."]],
+    "mistake":"How many shirts? asks for a number of shirts. How much is it? asks for a price.",
+    "tip":"For the shop dialogue, use the details in the story. Each gap takes one word.",
+    "labs":[["In the shirt dialogue, what size does the customer ask for? Type one word.","Small","The customer says Small, please.","Read the reply to What size?"],["Complete the customer’s payment question: Can I pay by ___?","card","By card is the payment method in the dialogue.","The word starts with c."]],
+    "check":["Complete the price question: How ___ is it? Choose many or much.","much","How much asks about the price."]
+  },
+  {
+    "id":"english-flight","name":"Departure boards","title":"Find your flight",
+    "meaning":"Match a flight number to a destination, time, gate and status.",
+    "story":"DEPARTURES · Time / Flight / To / Gate / Status\n08:15 · DL41 · Cebu · 12 · Boarding\n08:40 · DL14 · Davao · 7 · Delayed",
+    "source":"https://learnenglish.britishcouncil.org/free-resources/reading/a1/airport-departures-board",
+    "intro":"Find your flight code first. Read across that same line. To gives the destination. Gate tells you where to go. Boarding means passengers can get on now. Delayed means the flight is running late. The practice board is fictional.",
+    "examples":[["Cebu","DL41 goes to Cebu at 08:15."],["08:40","The time listed for DL14 to Davao."],["12","DL41 boards at gate 12."],["Delayed","The status that means DL14 is running late."],["Boarding","The status that tells passengers they can get on now."]],
+    "mistake":"DL41 and DL14 use the same digits in a different order. Check the whole code.",
+    "tip":"Keep your finger on one line. In the quiz each row is repeated as time / flight / destination / gate / status.",
+    "labs":[["08:15 / DL41 / Cebu / 12 / Boarding. Which city is the destination?","Cebu","The destination follows the flight code.","Read the third field."],["08:40 / DL14 / Davao / 7 / Delayed. Type the listed time as HH:MM.","08:40","The time is first. No revised time is given.","Keep the leading zero and colon."]],
+    "check":["08:15 / DL41 / Cebu / 12 / Boarding. Type the gate number only.","12","The number just before Boarding is the gate."]
+  },
+  {
+    "id":"english-message","name":"Short messages","title":"Tell a friend you are late",
+    "meaning":"Write a short update with an apology, a delay and a meeting point.",
+    "story":"Hi Sam! Sorry, I am ten minutes late. Meet me at the park. See you soon!",
+    "source":"https://learnenglish.britishcouncil.org/free-resources/writing/a1/message-say-youre-late",
+    "intro":"Start by naming the reader. Sorry is a short apology. Give a useful time: I am ten minutes late. Add a clear place: Meet me at the park. A friendly closing is optional. Practise the model in the exercises, then try your own message in the writing workshop.",
+    "examples":[["I am ten minutes late","The delay tells Sam how long to wait."],["Meet me at the park","The meeting point tells Sam where to wait."],["Sorry","The apology comes before the delay."],["Hi Sam","The opening names the friend who will read the message."],["See you soon","A friendly closing after the practical details."]],
+    "mistake":"I am late gives no waiting time. Add the number of minutes if you know it.",
+    "tip":"For the graded lines, put the supplied words in order without punctuation.",
+    "labs":[["Write the delay starting with I: minutes / late / I / ten / am. Omit punctuation.","I am ten minutes late","Give the number before minutes.","Start with I am."],["Write the meeting instruction starting with Meet: park / the / at / me / Meet. Omit punctuation.","Meet me at the park","At introduces the meeting point.","Put me after Meet."]],
+    "check":["In the model message to Sam, which single word apologises for the delay?","Sorry","Sorry introduces the apology."]
+  }
+]

@@ -9,6 +9,33 @@ import static com.devlearn.curriculum.EnglishResearch.*;
 import static org.assertj.core.api.Assertions.*;
 
 class EnglishResearchTest {
+    @Test void starterCheckCannotSkipPreA1AndHandsOffToFirstA1Checkpoint() throws Exception {
+        var curriculum = Curriculum.load(new JsonCourseRepository().load());
+        var registry = curriculum.english().orElseThrow();
+        var course = curriculum.courses().stream().filter(c -> c.id().equals("english")).findFirst().orElseThrow();
+        var results = new HashMap<String, UserProgress.DiagnosticResult>();
+        var attempts = new ArrayList<QuizAttempt>();
+        registry.diagnostic().forEach((id,probe) -> {
+            assertThat(registry.lessons().get(id).level()).isEqualTo(Level.PRE_A1);
+            results.put(id,UserProgress.DiagnosticResult.MATCHED);
+            attempts.add(new QuizAttempt(id,"topic:"+id,4,4,1));
+        });
+        var progress = new UserProgress(results.keySet(),Set.of(),attempts,List.of());
+        var labs = Map.of("english-be",List.of("english-be-lab-2"));
+        var blocked = new com.devlearn.mastery.LearningPath(List.of(course),progress,labs,registry.lessons().keySet());
+        assertThat(blocked.unlocked("english-roles")).isFalse();
+        assertThat(com.devlearn.mastery.EnglishDiagnostic.recommend(course,results,blocked)
+                .orElseThrow().next().id()).isEqualTo("english-be");
+        var ready = new UserProgress(results.keySet(),Set.of("english-be-lab-2"),attempts,List.of());
+        var path = new com.devlearn.mastery.LearningPath(List.of(course),ready,labs,registry.lessons().keySet());
+        assertThat(com.devlearn.mastery.EnglishDiagnostic.recommend(course,results,path)
+                .orElseThrow().next().id()).isEqualTo("english-roles");
+        assertThat(path.unlocked("english-order")).isFalse();
+        var review = Assessment.build(curriculum).stream().filter(a -> a.id().equals("level:english-roles"))
+                .findFirst().orElseThrow();
+        assertThat(review.required()).hasSize(12).allMatch(id -> registry.lessons().get(id).level() == Level.A1);
+    }
+
     @Test void starterChecksRequireTaughtAlternativesAndAnActionableResult() throws Exception {
         var curriculum = Curriculum.load(new JsonCourseRepository().load());
         var registry = curriculum.english().orElseThrow();

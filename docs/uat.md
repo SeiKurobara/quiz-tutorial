@@ -1,11 +1,11 @@
-# DevLearn 1.0.0-rc.13.1 acceptance walkthrough
+# DevLearn 1.0.0-rc.13.2 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
 
 ```powershell
 $profileDir = Join-Path $env:TEMP ("devlearn-uat-" + [guid]::NewGuid())
-java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.1.jar
+java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.2.jar
 ```
 
 Reuse the same `$profileDir` for the restart check. The first launch should
@@ -17,7 +17,10 @@ after downloading the artifact if testing offline.
 | Open Courses → English → Try the optional starter check. Answer `four`, `down`, then Not sure for the rest. | Submission requires all eight responses. The report gives evidence for uncertain topics. The suggested next action opens How many tickets? before the locked alphabet lesson. No grade or XP is awarded. |
 | Cancel a retake and restart. Open English → Show starter results. | The previous eight outcomes remain available. Reset learning progress on the disposable profile clears them. |
 | Complete Words and symbols and inspect Letters and sounds. | The foundation quiz is available. Read a name badge unlocks; Join three sounds still requires its predecessor. |
-| Complete the remaining lessons and open Mastery → English skills. | Reading, vocabulary and grammar reflect graded topic attempts. Pronunciation, speaking, writing and listening remain unassessed. |
+| Complete the remaining Pre-A1 checkpoints and open Mastery → English skills. | Reading, vocabulary and grammar reflect graded topic attempts. The first A1 lesson opens. The eight-sample starter check never bypasses prerequisites. |
+| In A1, open What does each word do? → Show sources. Complete its exercises and answer `red`, `bag`, `carries`, `carefully` in the graded topic quiz. | Cambridge and the grammar study appear offline. Who does what? unlocks after the full checkpoint. |
+| At Tell a friend you are late, type a draft, compare with the model, check details and edit the text. Switch pages and return. | Editing resets checks. Navigation preserves the draft. No XP, quiz score or completion is granted for self-review. |
+| Complete all 12 A1 checkpoints and open the optional A1 assessment. | A1 review draws from all three A1 modules. The guided message quiz contributes to Writing. Pronunciation, speaking and listening remain unassessed. |
 | Open Courses → English → How many tickets? → Show sources offline. | CEFR, Cambridge and the spacing study appear with their links. The second topic is locked. |
 | Mark complete, practise `one` and `two`, then answer `three`, `one`, `two`, `four` on the topic quiz. | Follow the arrows unlocks. Mastery → English skills shows Vocabulary 4/4 and Reading not assessed. |
 | Restart, then complete adaptive practice for Number words. | The vocabulary result persists. Practice appears in Study plan without replacing graded skill results. |

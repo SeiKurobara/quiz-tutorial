@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-roles","name":"Parts of speech","title":"What does each word do?",
+    "meaning":"Pick out a thing, an action and a description in a short sentence.",
+    "story":"At the market, Mia sees a red bag. The seller asks which bag. Mia points to the red one.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/word-classes-and-phrase-classes",
+    "intro":"Read: Mia carries a red bag carefully. A noun names a person or thing: Mia, bag. A verb can tell us the action: carries. An adjective describes a noun: red tells us about the bag. An adverb can describe how an action happens: carefully tells us how Mia carries it.",
+    "examples":[["bag","The noun that names the thing Mia carries."],["carries","The verb tells us what Mia does."],["red","This adjective gives the colour of the bag."],["carefully","This adverb tells us how the action happens."],["Mia","The name of the person is also a noun."]],
+    "mistake":"A noun need not be a thing. Mia is a noun too. Use the question to decide which noun to give.",
+    "tip":"Ask what, what action, what colour and how. Answer with one word from the sentence.",
+    "labs":[["Mia carries a red bag carefully. Which noun names the thing she carries?","bag","The bag is the thing being carried.","Look after red."],["Mia carries a red bag carefully. Type the action verb as written.","carries","Carries tells us the action.","Look immediately after Mia."]],
+    "check":["Mia carries a red bag carefully. Which adjective describes the bag?","red","Red gives the colour."]
+  },
+  {
+    "id":"english-order","name":"Subject, verb and object","title":"Who does what?",
+    "meaning":"Put three groups of words in order to describe an action.",
+    "story":"Ben helps Mia. Mia helps Ben. The words are the same but the helper changes.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/clauses",
+    "intro":"For these statements, start with who does the action (subject), add the action (verb), then say who or what receives it (object). In Mia reads books, Mia is the reader and books are what she reads. Some verbs need no object: Ben sleeps.",
+    "examples":[["Ben helps Mia","Ben is the helper. Mia gets help."],["Mia helps Ben","Mia is the helper. Ben gets help."],["Mia reads books","Mia is the subject, reads the verb and books the object."],["Ben sleeps","A complete statement with a subject and verb but no object."],["We buy fruit","We do the buying. Fruit is the object."]],
+    "mistake":"Do not switch the names unless you want to change who helps whom.",
+    "tip":"Use all the supplied words once. Omit the final full stop in these answers.",
+    "labs":[["Ben gives help. Order Mia / helps / Ben without punctuation.","Ben helps Mia","Put the helper first.","Start with Ben."],["Mia gives help. Order Ben / Mia / helps without punctuation.","Mia helps Ben","Ben receives the help.","Put helps between the names."]],
+    "check":["Order books / Mia / reads as a statement starting with Mia. Omit punctuation.","Mia reads books","The reader comes first, then the action and the object."]
+  },
+  {
+    "id":"english-articles","name":"A, an and the","title":"Ask for a snack",
+    "meaning":"Introduce one item and refer to the same item again.",
+    "story":"I buy a banana and an apple. The apple is for Ben. He knows which apple I mean.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/a-an-and-the",
+    "intro":"Use a or an to introduce one countable thing without saying which particular one. Use a before a consonant sound and an before a vowel sound. Listen to the next word, even if it describes the food: a green apple, an old banana. Use the when both people can identify the item.",
+    "examples":[["a","I want a banana. Banana begins with a b sound."],["an","I want an apple. Apple begins with a vowel sound."],["the","I have an apple. Here is the apple. It is the same one."],["a green apple","The next sound is the g in green, not the start of apple."],["an old banana","The next sound is the vowel in old."]],
+    "mistake":"Do not choose an just because apple appears later. Say a green apple.",
+    "tip":"First ask: do we both know which one? If not, check the next sound.",
+    "labs":[["Choose a or an for one banana: I want ___ banana.","a","Banana begins with a consonant sound.","Think of the b sound."],["Choose a or an for one apple: I want ___ apple.","an","Apple begins with a vowel sound.","No adjective comes before apple."]],
+    "check":["I have an apple. Here is ___ apple. Choose a, an or the for that same apple.","the","The listener can identify the apple already mentioned."]
+  },
+  {
+    "id":"english-plurals","name":"One and more than one","title":"Pack for a trip",
+    "meaning":"Change a singular count noun to a plural after a number.",
+    "story":"We pack two bags and three boxes. We visit two cities with two children.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/nouns-forming-the-plural",
+    "intro":"One bag is singular. Two bags is a plural phrase. Most count nouns add s. After x, add es: box → boxes. After a consonant and y, change y to ies: city → cities. After a vowel and y, keep y: key → keys. Some plurals are different: child → children.",
+    "examples":[["bags","One bag becomes two bags. Add s."],["boxes","One box becomes three boxes. Add es after x."],["cities","One city becomes two cities. The t before y is a consonant."],["keys","The vowel before y stays, and so does the y."],["children","The plural of child has a special form."]],
+    "mistake":"The plural of child is children, not childrens. It already means more than one.",
+    "tip":"Look at the last two letters before changing a word. Type only the plural noun.",
+    "labs":[["We pack two ___. Write the plural of bag.","bags","Add s to bag.","Most count nouns use s."],["We pack three ___. Write the plural of box.","boxes","Add es after x.","Keep the x."]],
+    "check":["We visit two ___. Write the plural of city.","cities","Change the final y to ies after t."]
+  }
+]

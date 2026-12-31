@@ -18,10 +18,10 @@ public final class EnglishDiagnostic {
         var needsWork = topics.stream().filter(l -> results.get(l.id()) != DiagnosticResult.MATCHED).toList();
         var target = needsWork.stream().filter(l -> !path.cleared(l.id())).findFirst()
                 .or(() -> needsWork.stream().findFirst())
-                .or(() -> topics.stream().filter(l -> !path.cleared(l.id())).findFirst());
+                .or(() -> course.lessons().stream().filter(l -> !path.cleared(l.id())).findFirst());
         return target.map(lesson -> {
             var next = path.unlocked(lesson.id()) ? lesson : path.blocker(lesson.id());
-            String reason = switch (results.get(lesson.id())) {
+            String reason = switch (results.getOrDefault(lesson.id(), DiagnosticResult.MATCHED)) {
                 case MATCHED -> "You matched every sample. Continue with the next checkpoint.";
                 case REVIEW -> "Review the example in “" + lesson.title() + "”.";
                 case UNSURE -> "You marked “" + lesson.title() + "” as unsure.";
@@ -32,7 +32,7 @@ public final class EnglishDiagnostic {
     }
 
     public static String report(Course course, EnglishResearch registry, Map<String, DiagnosticResult> results) {
-        var text = new StringBuilder("Starter check · One sample per topic, not a CEFR level.\n");
+        var text = new StringBuilder("Starter check · One sample per Pre-A1 topic, not a CEFR level.\n");
         for (var lesson : course.lessons()) {
             var result = results.get(lesson.id());
             var probe = registry.diagnostic().get(lesson.id());

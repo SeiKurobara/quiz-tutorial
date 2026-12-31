@@ -483,6 +483,43 @@ class MainFrameIT {
         return image;
     }
 
+    @Test void a1DraftSurvivesNavigationAndOnlyConfirmedResetErasesIt() throws Exception {
+        var english = context.courses().stream().filter(c -> c.id().equals("english")).findFirst().orElseThrow();
+        for (var lesson : english.lessons()) {
+            if (lesson.id().equals("english-message")) break;
+            completeCheckpoint(lesson.id());
+        }
+        disposeFrame();
+        showFrame();
+        onEdt(() -> {
+            click("nav.COURSES");
+            click("course.english");
+            click("lesson.english-message");
+            var before = context.progress().current();
+            var draft = component("writing.draft", javax.swing.JTextArea.class);
+            assertThat(component("writing.compare",AbstractButton.class).isEnabled()).isFalse();
+            draft.setText("Hi Jo, sorry! I need 15 more minutes.");
+            click("writing.compare");
+            assertThat(component("writing.model",javax.swing.JTextArea.class).getText()).contains("bus stop");
+            click("writing.check.0");
+            draft.append(" Please wait at the bus stop.");
+            assertThat(component("writing.check.0",AbstractButton.class).isSelected()).isFalse();
+            for (int i=0; i<3; i++) click("writing.check." + i);
+            assertThat(component("writing.status",javax.swing.JTextArea.class).getText()).contains("3/3");
+            click("nav.MASTERY");
+            assertThat(component("mastery.english",javax.swing.JTextArea.class).getText())
+                    .contains("Writing · Not assessed", "A1 · 12 lessons installed");
+            click("nav.COURSES");
+            assertThat(component("writing.draft",javax.swing.JTextArea.class).getText()).endsWith("bus stop.");
+            assertThat(context.progress().current()).isEqualTo(before);
+            click("openSettings");
+            confirmReset(javax.swing.JOptionPane.NO_OPTION);
+            assertThat(draft.getText()).isNotEmpty();
+            confirmReset(javax.swing.JOptionPane.YES_OPTION);
+            assertThat(draft.getText()).isEmpty();
+        });
+    }
+
     @Test void englishDiagnosticRecommendsPrerequisitesWithoutAwardingCredit() throws Exception {
         onEdt(() -> {
             click("nav.COURSES");

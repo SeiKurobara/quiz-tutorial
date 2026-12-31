@@ -27,7 +27,7 @@ final class EnglishCheck extends JDialog {
         getRootPane().registerKeyboardAction(e -> dispose(), KeyStroke.getKeyStroke("ESCAPE"),
                 JComponent.WHEN_IN_FOCUSED_WINDOW);
         var page = new ReadingPage();
-        page.add(text("Try one example per topic. Choose Not sure if you need help. This optional check "
+        page.add(text("Try one example per Pre-A1 topic. Choose Not sure if you need help. This optional check "
                 + "suggests lessons only. It gives no grade, XP or level. Submit to replace your previous results."));
         var submit = new JButton("Show recommendations");
         submit.setName("english.submit");

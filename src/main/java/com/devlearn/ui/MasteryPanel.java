@@ -67,7 +67,8 @@ public final class MasteryPanel extends JPanel {
             text.append(skill).append(" · ").append(score == null ? "Not assessed"
                     : score.correct() + "/" + score.total() + " correct").append("\n");
         }
-        text.append("\nCEFR curriculum path · Quiz scores do not certify a level.\n");
+        text.append("\nWriting covers guided message exercises. Free drafts are self-reviewed only.\n")
+                .append("\nCEFR curriculum path · Quiz scores do not certify a level.\n");
         for (var level : EnglishResearch.Level.values()) {
             long count = registry.lessons().values().stream().filter(a -> a.level() == level).count();
             text.append(level).append(" · ").append(count == 0 ? "Planned" : count + " lessons installed").append("\n");

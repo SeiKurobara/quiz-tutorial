@@ -35,11 +35,14 @@
   },
   {
     "id":"english","title":"English",
-    "description":"Try a short diagnostic, then read labels, blend sounds, introduce yourself and build sentences.",
+    "description":"Start with Pre-A1 signs and sounds. Build A1 sentences, shop, read a departure board and write a message.",
     "modules":[
       {"level":"Pre-A1","title":"Words and symbols","file":"english-start"},
       {"level":"Pre-A1","title":"Letters and sounds","file":"english-letters"},
-      {"level":"Pre-A1","title":"A first day in class","file":"english-class"}
+      {"level":"Pre-A1","title":"A first day in class","file":"english-class"},
+      {"level":"A1","title":"Building sentences","file":"english-a1-words"},
+      {"level":"A1","title":"Daily life and questions","file":"english-a1-daily"},
+      {"level":"A1","title":"Out and about","file":"english-a1-town"}
     ],
     "activities":[]
   }

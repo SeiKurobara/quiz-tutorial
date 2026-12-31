@@ -1,4 +1,10 @@
 {
+  "english-roles":["red","3"], "english-order":["Mia reads books","3"],
+  "english-articles":["the","3"], "english-plurals":["cities","3"],
+  "english-pronouns":["they","3"], "english-routines":["does not","3"],
+  "english-now":["are waiting","3"], "english-questions":["Where","3"],
+  "english-place":["at","3"], "english-shop":["much","3"],
+  "english-flight":["12","3"], "english-message":["Sorry","3"],
   "english-count":["three","3"], "english-signs":["up","3"],
   "english-alphabet":["m","3"], "english-blend":["tap","3"],
   "english-hello":["name","3"], "english-things":["wallet","3"],
