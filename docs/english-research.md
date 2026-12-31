@@ -124,6 +124,31 @@ limited transfer, not independent workplace performance.
   and deadlines with [by](https://dictionary.cambridge.org/grammar/british-grammar/by)
   and [before](https://dictionary.cambridge.org/grammar/british-grammar/before).
 
+## RC.13.5: B2 evidence and recommendations
+
+[Nakata & Suzuki (2019)](https://doi.org/10.1111/modl.12581) compared
+practice schedules for 115 Japanese learners of English. Mixed practice
+produced more errors during training but better results than blocked
+practice on a grammaticality judgement test one week later. Prior knowledge
+moderated the effect. DevLearn provides focused lessons and optional mixed
+reviews; these are not a replication of the study.
+
+- [Time and perspective](../src/main/resources/topics/english-b2-time.json):
+  compare [completed past events](https://dictionary.cambridge.org/grammar/british-grammar/past-perfect-simple-i-had-worked)
+  and [past activity](https://dictionary.cambridge.org/grammar/british-grammar/past-perfect-continuous-i-had-been-working),
+  then [future activity](https://dictionary.cambridge.org/grammar/british-grammar/future-continuous-i-will-be-working)
+  and [forecast completion](https://dictionary.cambridge.org/grammar/british-grammar/future-perfect-simple-i-will-have-worked).
+- [Conditions and conclusions](../src/main/resources/topics/english-b2-logic.json):
+  interpret [exceptions](https://dictionary.cambridge.org/grammar/british-grammar/conditionals-other-expressions-unless-should-as-long-as),
+  [hypothetical events](https://dictionary.cambridge.org/grammar/british-grammar/conditionals-if),
+  [deductions](https://dictionary.cambridge.org/grammar/british-grammar/must)
+  and [retrospective advice](https://dictionary.cambridge.org/grammar/british-grammar/should).
+- [Making a case](../src/main/resources/topics/english-b2-case.json):
+  express [contrast](https://dictionary.cambridge.org/grammar/british-grammar/whereas),
+  [concession](https://dictionary.cambridge.org/grammar/british-grammar/in-spite-of-and-despite)
+  and [uncertainty](https://dictionary.cambridge.org/grammar/british-grammar/hedges-just).
+  The survey data are fictional. Learners review their own proposals.
+
 ## Evidence for teaching decisions
 
 | Publication | Finding and scope |

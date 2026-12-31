@@ -1,4 +1,10 @@
 {
+  "english-earlier":["had left","3"], "english-duration":["been","3"],
+  "english-progress":["be","3"], "english-finish":["have","3"],
+  "english-unless":["unless","3"], "english-alternative":["would have","3"],
+  "english-deduce":["must","3"], "english-regret":["should have","3"],
+  "english-contrast":["whereas","3"], "english-concede":["despite","3"],
+  "english-hedge":["seems","3"], "english-proposal":["might","3"],
   "english-update":["has","3"], "english-if":["would","3"],
   "english-passive":["was sent","3"], "english-report":["was","3"],
   "english-relative":["whose","3"], "english-particle":["look after","3"],

@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-unless","name":"Conditions and exceptions","title":"Interpret a booking policy",
+    "meaning":"Distinguish a default outcome from an exception.",
+    "story":"Your booking stays active unless you cancel. You can change seats as long as a seat is available. If you cancel, we will email you.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/conditionals-other-expressions-unless-should-as-long-as",
+    "intro":"Unless means except if. The booking stays active if you do not cancel. As long as sets a condition for permission. In these future conditions use a present verb after if or unless, then will for the predicted result.",
+    "examples":[["cancel","The action that ends the booking."],["as long as","The three-word condition on changing seats."],["unless","The word introducing the exception to keeping the booking active."],["will email","The promised action after cancellation."],["if","A positive condition: If you cancel, we will email you."]],
+    "mistake":"Unless you do not cancel reverses the policy. Unless already carries the negative idea here.",
+    "tip":"Rewrite the condition with if and check whether it needs not.",
+    "labs":[["Your booking stays active unless you cancel. Which verb names the action that ends it?","cancel","Cancellation ends the booking.","Look after unless."],["Copy the three-word condition marker: You can change seats as long as a seat is available.","as long as","This makes availability a condition.","Start and end with as."]],
+    "check":["Choose if or unless to keep the booking active by default: It stays active ___ you cancel.","unless","Cancellation is the exception."]
+  },
+  {
+    "id":"english-alternative","name":"Third conditional","title":"Review a missed deadline",
+    "meaning":"Imagine how a different past decision could have changed a result.",
+    "story":"We left late and missed the train. If we had left earlier, we would have caught it.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/conditionals-if",
+    "intro":"The third conditional imagines a different past. Use if + had + participle for the unreal condition. Use would have + participle for the imagined result. Catch becomes caught. Contrast a real future possibility: If we leave early tomorrow, we will catch it.",
+    "examples":[["had left","The imagined earlier departure after if."],["caught","The participle of catch after would have."],["would have","The two helpers before caught in the imagined result."],["will catch","A prediction for tomorrow, still possible."],["would have caught","An imagined result for a journey that is already over."]],
+    "mistake":"In this pattern write if we had left, not if we would have left.",
+    "tip":"First decide whether the journey can still change.",
+    "labs":[["Use leave in the past perfect: If we ___ earlier, we would have caught it.","had left","The unreal past condition uses had.","Leave becomes left."],["Give the participle of catch: We would have ___ it.","caught","Catch is irregular.","Begin with c and end with t."]],
+    "check":["Supply two helpers for the imagined result: If we had left earlier, we ___ caught it.","would have","Would have precedes the participle."]
+  },
+  {
+    "id":"english-deduce","name":"Degrees of certainty","title":"Weigh the evidence",
+    "meaning":"Separate a strong deduction from a tentative explanation.",
+    "story":"The room is locked. Someone might be inside. A live camera now shows Lee at the desk. Lee must be inside.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/must",
+    "intro":"Must can express a strong conclusion based on evidence. Might signals a possibility. Cannot can rule something out. Here the lock alone tells us little; the live image gives stronger evidence. For past events use must have or might have plus a participle.",
+    "examples":[["might","A possible explanation, without strong evidence."],["cannot","The full negative modal for something ruled out."],["must","A strong present deduction based on the live image."],["must have","A strong deduction about a past event: Lee must have entered earlier."],["might have","A tentative past explanation: Lee might have used a spare key."]],
+    "mistake":"Must not often expresses prohibition. For a deduction that something is impossible, use cannot here.",
+    "tip":"Decide how confident the speaker is and whether the event is past.",
+    "labs":[["Choose must or might for a weak possibility: Someone ___ be inside.","might","The locked door alone is weak evidence.","Avoid a strong conclusion."],["Use the full one-word negative of can: Lee ___ be in two places at once.","cannot","This rules out the possibility.","Join can and not."]],
+    "check":["Choose must or might for a strong deduction from a live image: Lee ___ be inside.","must","The image strongly supports the conclusion."]
+  },
+  {
+    "id":"english-regret","name":"Looking back with should","title":"Write a constructive review",
+    "meaning":"Recommend a better past action without presenting a guess as a fact.",
+    "story":"We sent an outdated list. We should have checked the date. We should not have shared the old copy. Next time we should check first.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/should",
+    "intro":"Should + base verb gives advice for now or later. Should have + participle looks back at what would have been better. Should not have + participle criticises an action that happened. Keep a suggestion separate from a deduction about what actually happened.",
+    "examples":[["checked","The participle in We should have checked the date."],["should not have","Three words before shared that express regret about sharing."],["should have","The helpers that introduce a missed action."],["should check","Advice for a future review."],["should have checked","A better action that was missed in the past."]],
+    "mistake":"Write should have, not should of. The second word is a verb.",
+    "tip":"Use the time of the action, not the time of the review.",
+    "labs":[["Give the participle of check: We should have ___ the date.","checked","Check is regular.","Add ed."],["Use three words without contractions to criticise sharing: We ___ shared the old copy. Start with should.","should not have","Not comes between should and have.","End with have."]],
+    "check":["Start with should and supply two helpers for a missed past action: We ___ checked the date.","should have","The review looks back at a missed check."]
+  }
+]

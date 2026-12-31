@@ -49,6 +49,15 @@ public record Assessment(String id, Quiz quiz, List<String> required, int pass) 
         var ids = lessons.stream().map(Lesson::id).toList();
         var pool = ids.stream().map(curriculum.reviews()::get).filter(Objects::nonNull).map(Quiz::questions).toList();
         if (pool.size() != ids.size()) return;
+        // When a course outgrows the exam, sample across the full path, including both ends.
+        if (pool.size() > limit) {
+            var sample = new ArrayList<List<Question>>();
+            for (int i = 0; i < limit; i++) {
+                int index = (int) Math.round(i * (pool.size() - 1.0) / (limit - 1));
+                sample.add(pool.get(index));
+            }
+            pool = sample;
+        }
         // Take one item per lesson before revisiting a topic. Vary the skill across lessons.
         var questions = new ArrayList<Question>();
         var prompts = new HashSet<String>();

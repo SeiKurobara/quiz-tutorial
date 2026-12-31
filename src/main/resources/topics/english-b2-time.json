@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-earlier","name":"Past perfect simple","title":"Reconstruct a missed connection",
+    "meaning":"Show which of two past events happened first.",
+    "story":"The coach left at 08:10. We reached the stop at 08:15. When we reached the stop, the coach had already left.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/past-perfect-simple-i-had-worked",
+    "intro":"Set a past reference point with the simple past. To look further back, use had plus a past participle. Leave becomes left and go becomes gone. Already can go between had and the participle. A simple sequence with explicit times can also use two simple past verbs.",
+    "examples":[["reached","We reached the stop at 08:15. This is the later event."],["had","The helper in We had missed the coach."],["had left","The coach had left before we arrived. Its departure came first."],["already","The word between had and left that stresses prior departure."],["had gone","By the time I called, the driver had gone. Go takes the participle gone."]],
+    "mistake":"Had went is incorrect. Went is the simple past; use gone after had.",
+    "tip":"Mark the reference point, then trace back to the earlier event.",
+    "labs":[["Use reach in the simple past: We ___ the stop at 08:15.","reached","The arrival is the reference point.","Add ed."],["Supply the past perfect helper: We ___ missed the coach.","had","Had comes before the participle.","Use the past of have."]],
+    "check":["Use leave in the past perfect: The coach ___ before we arrived. Type two words.","had left","Use had plus left."]
+  },
+  {
+    "id":"english-duration","name":"Past perfect continuous","title":"Explain a delay",
+    "meaning":"Emphasise the duration of an activity leading up to a past event.",
+    "story":"At noon the mechanic arrived. We had been waiting for two hours, since ten. We had made three calls.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/past-perfect-continuous-i-had-been-working",
+    "intro":"Use had been + ing to focus on activity leading up to a past point. For introduces a length of time; since names a starting point. Compare the ongoing wait with a completed count: we had made three calls.",
+    "examples":[["for","For two hours gives the length of the wait."],["since","Since ten gives its starting point."],["been","The middle word of had been waiting."],["had made","A completed count: we had made three calls."],["had been waiting","A continuing activity before the mechanic arrived."]],
+    "mistake":"Do not use since two hours to name a duration. Use for two hours.",
+    "tip":"Look for a duration, a starting point or a completed count.",
+    "labs":[["Choose for or since: We had been waiting ___ two hours.","for","Two hours is a duration.","Ask how long."],["Choose for or since: We had been waiting ___ ten o’clock.","since","Ten is a starting point.","Ask when the wait began."]],
+    "check":["Complete the past perfect continuous: We had ___ waiting until noon.","been","Use had been plus the ing form."]
+  },
+  {
+    "id":"english-progress","name":"Future continuous","title":"Coordinate two schedules",
+    "meaning":"Describe work in progress at a particular future moment.",
+    "story":"Tomorrow I will be travelling from nine to eleven. At ten, Jo will be presenting. We will meet at noon.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/future-continuous-i-will-be-working",
+    "intro":"Use will be + ing to look inside a future activity. At ten the journey and the presentation will both be in progress. For a simple future statement use will plus a base verb instead. Use the spelling travelling in this schedule.",
+    "examples":[["presenting","Jo will be presenting at ten. Add ing to present."],["will meet","We will meet at noon. This is simple future."],["be","The helper between will and travelling."],["will be travelling","The full continuous phrase for my journey at ten."],["will be presenting","The full continuous phrase for Jo’s talk at ten."]],
+    "mistake":"Will presenting lacks be. Will be present means being there, not giving a talk.",
+    "tip":"Imagine taking a photograph at ten. What will each person be doing?",
+    "labs":[["Use present in the ing form: Jo will be ___ at ten.","presenting","Jo is giving a talk.","Add ing to present."],["Use will and meet in the simple future: We ___ at noon.","will meet","Will takes a base verb.","Use two words."]],
+    "check":["Supply the missing helper: I will ___ travelling at ten tomorrow.","be","Will be takes an ing form."]
+  },
+  {
+    "id":"english-finish","name":"Future perfect simple","title":"Check a delivery forecast",
+    "meaning":"Distinguish a completed result by a future time from work still in progress.",
+    "story":"At four the team will be packing orders. By six they will have packed every order. The van will have left by seven.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/future-perfect-simple-i-will-have-worked",
+    "intro":"Look back from a future point with will have + past participle. By six sets the latest expected completion time. At four describes a moment inside the packing process here. Choose the form from the intended meaning rather than the time word alone.",
+    "examples":[["packed","The participle of pack in will have packed."],["by","By six means no later than six."],["have","The helper after will in will have left."],["will be packing","The work will be in progress at four."],["will have packed","The work will be complete by six."]],
+    "mistake":"Will have packing misses the participle. For a completed result use will have packed.",
+    "tip":"Ask whether the forecast measures activity or completion.",
+    "labs":[["Give the participle of pack: They will have ___ every order.","packed","Pack is regular.","Add ed."],["Choose at or by to mean no later than: The van will have left ___ seven.","by","By sets the deadline.","Use the deadline word."]],
+    "check":["Complete the future perfect: The van will ___ left by seven.","have","Will have precedes the participle."]
+  }
+]

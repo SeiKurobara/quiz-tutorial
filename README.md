@@ -14,13 +14,13 @@ Choose **Next challenge**, solve the physical-path exercise, then use
 Next, experiment with `ls -a`
 and `ls -A`: which one hides the current and parent directory entries?
 
-- Five subjects with 44 modules, 193 lessons and 965 examples.
-  Search 193 entries in Reference, including command meanings,
+- Five subjects with 47 modules, 205 lessons and 1,025 examples.
+  Search 205 entries in Reference, including command meanings,
   trivia, history and clearly labeled memory aids.
 - Guided examples, common mistakes, tips, self-checks and resettable simulations.
-- 12 stateful labs, 374 short-answer challenges, 20 three-step projects and one visual checkpoint.
+- 12 stateful labs, 398 short-answer challenges, 20 three-step projects and one visual checkpoint.
   Recall and project inputs match scripted syntax; they are never executed.
-- Five foundation quizzes and 193 topic quizzes with 793 distinct prompts.
+- Five foundation quizzes and 205 topic quizzes with 853 distinct prompts.
   After submission choose **Review answers** for the relevant lesson text,
   worked example or lab evidence. **Review lesson** opens the source.
   Unanswered questions count as incorrect. Retry starts a fresh attempt.
@@ -113,6 +113,15 @@ the lesson and both exercises to clear the checkpoint.
 In **Confirm a task by email**, draft a reply about training slides.
 Check the deadline, request and closing against the model. The draft
 is for self-review and stays separate from your A1 and A2 work.
+
+### B2 · Upper-intermediate English
+
+Start with **Reconstruct a missed connection**. Compare timelines, read
+exceptions in a booking policy and weigh the evidence behind a claim.
+In **Recommend a limited trial**, write a proposal for Sunday library
+hours and check it against five criteria. The optional 25-question B2
+review mixes topics. The 50-question English exam samples all 15 modules
+after all 56 checkpoints are complete.
 
 ## Adaptive study plan
 

@@ -9,12 +9,27 @@ import static com.devlearn.curriculum.EnglishResearch.*;
 import static org.assertj.core.api.Assertions.*;
 
 class EnglishResearchTest {
-    @Test void b1UsesAllFiveExamplesAndRejectsUntaughtAlternatives() throws Exception {
+    @Test void cappedEnglishExamSamplesEveryModuleAndRequiresTheWholeCourse() throws Exception {
+        var curriculum = Curriculum.load(new JsonCourseRepository().load());
+        var course = curriculum.courses().stream().filter(c -> c.id().equals("english")).findFirst().orElseThrow();
+        var exam = Assessment.build(curriculum).stream().filter(a -> a.id().startsWith("exam:english-"))
+                .findFirst().orElseThrow();
+        assertThat(exam.required()).containsExactlyElementsOf(course.lessons().stream().map(l -> l.id()).toList());
+        var questions = exam.quiz().questions();
+        assertThat(questions).hasSize(50).doesNotHaveDuplicates();
+        for (var module : course.modules()) {
+            assertThat(module.lessons()).anyMatch(l -> curriculum.reviews().get(l.id()).questions()
+                    .stream().anyMatch(questions::contains));
+        }
+        assertThat(questions.getLast()).isIn(curriculum.reviews().get(course.lessons().getLast().id()).questions());
+    }
+
+    @Test void intermediateTopicsUseAllFiveExamplesAndRejectUntaughtAlternatives() throws Exception {
         var curriculum = Curriculum.load(new JsonCourseRepository().load());
         var registry = curriculum.english().orElseThrow();
         var topics = registry.lessons().keySet().stream()
-                .filter(id -> registry.lessons().get(id).level() == Level.B1).toList();
-        assertThat(topics).hasSize(12);
+                .filter(id -> Set.of(Level.B1, Level.B2).contains(registry.lessons().get(id).level())).toList();
+        assertThat(topics).hasSize(24);
         for (String id : topics) {
             var questions = curriculum.reviews().get(id).questions();
             assertThat(questions).extracting(q -> q.answers().getFirst())

@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-contrast","name":"Contrasting evidence","title":"Compare two service plans",
+    "meaning":"Identify what a comparison supports and what it leaves open.",
+    "story":"Plan A costs £20 a month and offers weekday support. Plan B costs £30 a month and offers daily support. A costs less, whereas B covers weekends.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/whereas",
+    "intro":"Whereas links contrasting clauses. Because introduces a reason and so introduces a result. Compare the same measure on each side: A costs £20, whereas B costs £30. The prices and hours alone cannot tell us which team replies faster.",
+    "examples":[["20","The monthly price of Plan A in pounds."],["30","The monthly price of Plan B in pounds."],["whereas","The connector contrasting the two prices."],["because","A reason: We chose B because we needed weekend support."],["so","A result: We needed weekend support, so we chose B."]],
+    "mistake":"Daily availability does not prove a faster response. Compare only the details provided.",
+    "tip":"Ask whether the second clause gives a difference, a reason or a result.",
+    "labs":[["Plan A costs £20 and Plan B costs £30 monthly. Type A’s price in digits.","20","A is the lower price.","Omit the currency sign."],["Plan A costs £20 and Plan B costs £30 monthly. Type B’s price in digits.","30","B is the higher price.","Omit the currency sign."]],
+    "check":["Choose whereas or because to contrast costs: A costs £20, ___ B costs £30.","whereas","The second price contrasts with the first."]
+  },
+  {
+    "id":"english-concede","name":"Concession","title":"Acknowledge a drawback",
+    "meaning":"Recognise an obstacle while explaining why a proposal still makes sense.",
+    "story":"Despite the cost, we chose daily support. Although it costs more, it covers weekends. In spite of paying more, we stayed within budget.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/in-spite-of-and-despite",
+    "intro":"Despite and in spite of can introduce a noun phrase or an ing form. Although introduces a clause with its own subject and verb. Despite the fact that can also lead into a full clause. Each construction acknowledges a possible objection.",
+    "examples":[["in spite of","The three-word alternative to despite."],["paying","The ing form in In spite of paying more."],["despite","The single preposition before the cost."],["despite the fact that","A four-word expression introducing a clause."],["although","A one-word conjunction before it costs more."]],
+    "mistake":"Avoid despite of. Use despite the cost or in spite of the cost.",
+    "tip":"Identify the words after the gap before choosing a connector.",
+    "labs":[["Replace despite with the three-word expression beginning with in: ___ the cost, we chose B.","in spite of","Keep of after spite.","Use three words."],["Use the ing form of pay: In spite of ___ more, we stayed within budget.","paying","A verb after this preposition takes the ing form.","Keep the y."]],
+    "check":["Choose despite or although: ___ the cost, we chose daily support.","despite","The cost is a noun phrase."]
+  },
+  {
+    "id":"english-hedge","name":"Cautious interpretation","title":"Read a small survey",
+    "meaning":"Distinguish recorded responses from a tentative interpretation.",
+    "story":"Six of eight respondents preferred live chat. Chat seems popular in this group. The result may differ in a larger survey.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/seem",
+    "intro":"A count describes the sample. Seem signals an impression rather than certainty. Use seems with one subject such as chat and seem with a plural subject such as users. May marks possibility. Limit conclusions to the group surveyed.",
+    "examples":[["6","The number who preferred chat, in digits."],["8","The total number of respondents, in digits."],["seems","Chat seems popular. Chat takes the singular form."],["may","A modal marking a possible difference in a new survey."],["seem","The users seem satisfied. Users takes the plural form."]],
+    "mistake":"Six of eight responses do not establish that all customers prefer chat.",
+    "tip":"Find the group, the count and the word that softens the conclusion.",
+    "labs":[["Six of eight respondents preferred chat. Type the number who preferred it in digits.","6","Six preferred it.","Use the first number."],["Six of eight respondents preferred chat. Type the sample size in digits.","8","The sample includes everyone who responded.","Use the number after of."]],
+    "check":["Choose seem or seems: Live chat ___ popular in this group.","seems","Live chat is singular."]
+  },
+  {
+    "id":"english-proposal","name":"Evidence-based proposals","title":"Recommend a limited trial",
+    "meaning":"Use evidence, uncertainty and a next step in a short proposal.",
+    "story":"Four of five customers asked for later hours. A late shift might help, but the sample is small. I recommend a two-week trial. We can count evening visits.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/hedges-just",
+    "intro":"Separate the observation from the prediction. Might marks a possible benefit; will makes a firmer prediction. State the limitation, recommend a specific action and name a measure. Here the measure is evening visits, not customer requests.",
+    "examples":[["I recommend","The two words introducing the writer’s proposed action."],["evening visits","The measure to count during the trial."],["might","The modal showing that the benefit is uncertain."],["will","The modal making a firmer prediction in This will help."],["customer requests","The initial evidence of interest, distinct from visits during the trial."]],
+    "mistake":"A small sample suggests a reason to test a change. It does not guarantee the result.",
+    "tip":"Check whether you have stated what happened, what might happen and what to measure.",
+    "labs":[["Order recommend / I to introduce your proposal. Omit punctuation.","I recommend","The writer names the proposed action next.","Start with I."],["In We can count evening visits, copy the two words naming the measure.","evening visits","Count actual visits during the trial.","Copy the words after count."]],
+    "check":["Choose might or will for a tentative prediction: A late shift ___ help.","might","Might leaves the outcome open."]
+  }
+]

@@ -35,7 +35,7 @@
   },
   {
     "id":"english","title":"English",
-    "description":"Start with Pre-A1 signs and sounds. Progress to practical conversations, stories and B1 workplace communication.",
+    "description":"From Pre-A1 signs and sounds to B2 reports, reasoned recommendations and workplace communication.",
     "modules":[
       {"level":"Pre-A1","title":"Words and symbols","file":"english-start"},
       {"level":"Pre-A1","title":"Letters and sounds","file":"english-letters"},
@@ -48,7 +48,10 @@
       {"level":"A2","title":"Making arrangements","file":"english-a2-plans"},
       {"level":"B1","title":"Reporting events","file":"english-b1-events"},
       {"level":"B1","title":"Connecting ideas","file":"english-b1-links"},
-      {"level":"B1","title":"Working together","file":"english-b1-work"}
+      {"level":"B1","title":"Working together","file":"english-b1-work"},
+      {"level":"B2","title":"Time and perspective","file":"english-b2-time"},
+      {"level":"B2","title":"Conditions and conclusions","file":"english-b2-logic"},
+      {"level":"B2","title":"Making a case","file":"english-b2-case"}
     ],
     "activities":[]
   }

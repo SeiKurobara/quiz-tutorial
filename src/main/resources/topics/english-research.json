@@ -1,6 +1,11 @@
 {
   "reviewed":"2026-12-31",
   "workshops":{
+    "english-proposal":{
+      "prompt":"Write a proposal for a library. Seven of ten readers asked for Sunday opening. Recommend a four-week trial, explain a possible benefit and suggest counting Sunday visits.",
+      "checklist":["I reported seven of ten responses accurately.","I explained a benefit without promising it.","I acknowledged the small sample.","I proposed a four-week Sunday trial.","I named a measure of use."],
+      "model":"Seven of ten readers asked for Sunday opening. It might help people who work on weekdays, but we asked only ten readers. I recommend opening on Sundays for four weeks and counting visits each Sunday."
+    },
     "english-reply":{
       "prompt":"Reply to Pat about a training session. Promise to send the slides no later than Wednesday. Ask how many people will attend.",
       "checklist":["I used a clear subject and greeting.","I named the slides and promised to send them.","I said by Wednesday, not before Wednesday.","I asked for the number of attendees.","I used a suitable closing and signed the email."],
@@ -28,6 +33,18 @@
     "english-be":{"prompt":"You and a friend arrive together. Which sentence includes both of you?","choices":["We are here","He is ready","I am ready"],"answer":"We are here"}
   },
   "lessons":{
+    "english-earlier":{"level":"B2","skill":"Grammar","descriptor":"Clarify the order of past events in a narrative.","refs":["cefr","past-complete","irregular","mix","grammar"]},
+    "english-duration":{"level":"B2","skill":"Grammar","descriptor":"Explain the duration of an earlier activity.","refs":["cefr","past-duration","past-complete","mix","grammar"]},
+    "english-progress":{"level":"B2","skill":"Grammar","descriptor":"Describe overlapping activities in a future schedule.","refs":["cefr","future-progress","will","mix","grammar"]},
+    "english-finish":{"level":"B2","skill":"Grammar","descriptor":"Contrast a forecast result with work in progress.","refs":["cefr","future-complete","future-progress","deadline","mix","grammar"]},
+    "english-unless":{"level":"B2","skill":"Reading","descriptor":"Interpret conditions and exceptions in a policy.","refs":["cefr","exceptions","conditions","transfer-practice"]},
+    "english-alternative":{"level":"B2","skill":"Grammar","descriptor":"Consider a different outcome for an event that has already happened.","refs":["cefr","conditions","irregular","mix","grammar"]},
+    "english-deduce":{"level":"B2","skill":"Grammar","descriptor":"Distinguish strong deductions from possible explanations.","refs":["cefr","must","might","can","mix","grammar"]},
+    "english-regret":{"level":"B2","skill":"Grammar","descriptor":"Evaluate a past action and suggest a better alternative.","refs":["cefr","should","mix","grammar"]},
+    "english-contrast":{"level":"B2","skill":"Reading","descriptor":"Separate contrasts, reasons and results in a comparison.","refs":["cefr","whereas","join","transfer-practice"]},
+    "english-concede":{"level":"B2","skill":"Grammar","descriptor":"Acknowledge an objection within an argument.","refs":["cefr","concession","contrast","grammar"]},
+    "english-hedge":{"level":"B2","skill":"Reading","descriptor":"Recognise the scope of a survey claim and its degree of certainty.","refs":["cefr","seem","hedges","transfer-practice"]},
+    "english-proposal":{"level":"B2","skill":"Writing","descriptor":"Reconstruct a recommendation and self-review an independent proposal.","refs":["cefr","hedges","might","join","self-review","writing"]},
     "english-update":{"level":"B1","skill":"Grammar","descriptor":"Report progress and locate events in finished time.","refs":["cefr","past-perfect-choice","perfect","grammar","transfer-practice"]},
     "english-if":{"level":"B1","skill":"Grammar","descriptor":"Discuss possible and imagined changes to plans.","refs":["cefr","conditions","grammar","transfer-practice"]},
     "english-passive":{"level":"B1","skill":"Grammar","descriptor":"Describe a process with the affected item as subject.","refs":["cefr","passive","grammar","transfer-practice"]},
@@ -74,6 +91,17 @@
     "english-signs":{"level":"PRE_A1","skill":"Reading","descriptor":"Overall reading comprehension · recognize familiar labels supported by map symbols.","refs":["cefr","left","right","up","down","stop","spacing"]}
   },
   "sources":[
+    {"id":"mix","kind":"Research","citation":"Nakata & Suzuki (2019). Mixing grammar exercises facilitates long-term retention.","url":"https://doi.org/10.1111/modl.12581","finding":"In a study of 115 Japanese learners, mixed English grammar practice outperformed blocked practice after a week despite more errors during practice. Prior knowledge mattered."},
+    {"id":"past-complete","kind":"Language","citation":"Cambridge English Grammar Today. Past perfect simple.","url":"https://dictionary.cambridge.org/grammar/british-grammar/past-perfect-simple-i-had-worked","finding":"Had and a past participle can locate an event before a past reference point."},
+    {"id":"past-duration","kind":"Language","citation":"Cambridge English Grammar Today. Past perfect continuous.","url":"https://dictionary.cambridge.org/grammar/british-grammar/past-perfect-continuous-i-had-been-working","finding":"Had been and an ing form can emphasise activity leading up to a past time."},
+    {"id":"future-progress","kind":"Language","citation":"Cambridge English Grammar Today. Future continuous.","url":"https://dictionary.cambridge.org/grammar/british-grammar/future-continuous-i-will-be-working","finding":"Will be and an ing form can show work in progress at a future time."},
+    {"id":"future-complete","kind":"Language","citation":"Cambridge English Grammar Today. Future perfect simple.","url":"https://dictionary.cambridge.org/grammar/british-grammar/future-perfect-simple-i-will-have-worked","finding":"Will have and a participle can look back from a future point."},
+    {"id":"exceptions","kind":"Language","citation":"Cambridge English Grammar Today. Conditionals: other expressions.","url":"https://dictionary.cambridge.org/grammar/british-grammar/conditionals-other-expressions-unless-should-as-long-as","finding":"Unless can mean except if. As long as can introduce a condition."},
+    {"id":"might","kind":"Language","citation":"Cambridge English Grammar Today. Might.","url":"https://dictionary.cambridge.org/grammar/british-grammar/might","finding":"Might can express uncertainty about a possibility."},
+    {"id":"whereas","kind":"Language","citation":"Cambridge English Grammar Today. Whereas.","url":"https://dictionary.cambridge.org/grammar/british-grammar/whereas","finding":"Whereas signals contrast between two facts or ideas."},
+    {"id":"concession","kind":"Language","citation":"Cambridge English Grammar Today. In spite of and despite.","url":"https://dictionary.cambridge.org/grammar/british-grammar/in-spite-of-and-despite","finding":"These expressions can precede a noun phrase or ing form."},
+    {"id":"seem","kind":"Language","citation":"Cambridge English Grammar Today. Seem.","url":"https://dictionary.cambridge.org/grammar/british-grammar/seem","finding":"Seem can link a subject to an apparent quality."},
+    {"id":"hedges","kind":"Language","citation":"Cambridge English Grammar Today. Hedges.","url":"https://dictionary.cambridge.org/grammar/british-grammar/hedges-just","finding":"Hedges can soften statements in spoken and written language."},
     {"id":"transfer-practice","kind":"Research","citation":"Pan & Rickard (2018). Transfer of test-enhanced learning: Meta-analytic review and synthesis.","url":"https://doi.org/10.1037/bul0000151","finding":"Across 122 experiments, retrieval practice could support transfer to new contexts. This general learning research does not validate a language level."},
     {"id":"past-perfect-choice","kind":"Language","citation":"Cambridge English Grammar Today. Past simple or present perfect?","url":"https://dictionary.cambridge.org/grammar/british-grammar/present-perfect-simple-or-past-simple","finding":"A definite finished time and time extending to now call for different choices."},
     {"id":"conditions","kind":"Language","citation":"Cambridge English Grammar Today. Conditionals: if.","url":"https://dictionary.cambridge.org/grammar/british-grammar/conditionals-if","finding":"The choice of verb form can reflect whether a condition is considered real or imagined."},
