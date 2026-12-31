@@ -1,4 +1,4 @@
-# DevLearn 1.0.0-rc.11.4 acceptance walkthrough
+# DevLearn 1.0.0-rc.11.5 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
@@ -14,6 +14,11 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| Open Linux Visual Lab from Linux CLI. Run `echo welcome > hello.txt`, then `chmod 000 hello.txt`. | The selected file shows no access. `cat hello.txt` fails. Undo restores read access. |
+| Reopen from Linux Practice with a draft answer. Run `cat hello.txt`. | The sandbox retains the file and the graded draft survives closing the lab. |
+| In Filter logs, run `grep ERROR < app.log > errors.txt`. Inspect Streams and Files. | Two matching lines remain in order. Save skill records one optional Linux skill, without graded credit. |
+| In Restore service, inspect Processes, run `systemctl start web`, then `systemctl status web > status.txt`. | A child of init appears, the journal records startup and the goal completes. |
+| In Incident report use Guide to load each step and run it. Reset this scenario. | The count is 2, the service is active and the worker is gone. Reset restores the initial state only for this project. |
 | In Mastery → Git skills open Merge → Guide. Step once, predict C2, then C3. | C2 gives feedback without advancing. C3 shows the merge. The learner's own fork still has three commits. |
 | Return to the lab, run `git merge docs` and Save skill. Reopen Mastery after restarting. | One verified skill persists; no lesson, exercise or quiz credit changes. |
 | In Pull request, publish feature and use `pr open feature`. Try `pr merge` before approval. | The diff is shown. Early merge fails. After `pr approve` and `pr merge`, local main still needs syncing. |

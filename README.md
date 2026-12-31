@@ -51,6 +51,42 @@ Hover over or click a disabled action for its reason. Press **F1** or choose
 The lesson tracker shows remaining work and links to the next unfinished
 activity or topic quiz. These shortcuts follow the normal unlock rules.
 
+## Linux Visual Lab
+
+Open **Courses → Linux CLI → Open Linux Visual Lab**, or use **Linux Visual
+Lab** in Linux Practice. **Mastery → Linux skills** links to seven optional
+challenges. **Guide** loads a worked command into the input field; press
+Enter to run it. The lab checks the resulting state and accepts alternative
+solutions. **Save skill** records only the verified skill, independently of
+graded exercises, quizzes and lesson checkpoints.
+
+Start in Sandbox:
+
+```text
+ls -la
+mkdir reports
+cat app.log | grep ERROR | sort > reports/errors.txt
+wc -l < reports/errors.txt
+ps
+systemctl restart web
+journalctl -u web
+```
+
+Inspect each pipeline stage in **Streams**. Select a path under **Files**
+to see permissions, owner and contents. **Processes** shows a process tree,
+simulated resource usage and the web service journal. **Environment** shows
+session variables. Use F1 for syntax, examples and limits. Undo restores the
+last change and Reset restarts only the selected scenario. Courses and
+Practice share the same virtual project until the application closes.
+
+This is a teaching subset, with a virtual root at `/home/student/project`.
+No host shell, filesystem, services or processes are accessed. Only the
+simulated `student` and `root` users exist, each in their own group. `sudo`
+is limited to `chown`. The lab uses literal grep, read-only pipeline stages,
+buffered redirection and rollback on errors. It does not execute scripts,
+command substitutions or external programs. Limits are 100 filesystem
+entries, 8,192 characters per file, eight pipeline stages and 50 undo steps.
+
 ## Git Visual Lab
 
 Open **Courses → Git Essentials → Open Git Visual Lab**, or choose **Git

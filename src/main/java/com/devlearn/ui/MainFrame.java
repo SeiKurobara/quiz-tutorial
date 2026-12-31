@@ -39,6 +39,7 @@ public final class MainFrame extends JFrame {
     private LearningPath path;
     private Mastery achievements;
     private final GitLab gitLab;
+    private final LinuxLab linuxLab;
     private final JLabel levelLabel = new JLabel("", SwingConstants.CENTER);
     private final JProgressBar levelProgress = new JProgressBar(0, Mastery.LEVEL_XP);
     private final Celebration celebration = new Celebration();
@@ -124,10 +125,12 @@ public final class MainFrame extends JFrame {
                          this::reviewTopic, path);
         if (courses != null && roadmap != null) courses.connectRoadmap(this::openRoadmap);
         gitLab = new GitLab(context.progress(),this::refreshGitSkills);
+        linuxLab = new LinuxLab(context.progress(),this::refreshLinuxSkills);
+        if (courses != null) courses.connectLinux(linuxLab);
         if (courses != null) courses.connectGit(gitLab);
         if (practice != null) {
             practice.setCourses(context.courses());
-            practice.connect(this::returnToLesson, this::celebrate, gitLab);
+            practice.connect(this::returnToLesson, this::celebrate, gitLab, linuxLab);
         }
         if (quizzes != null) quizzes.connect(id -> path.topicReady(id), id -> path.foundationReady(id),
                 id -> path.unlocked(id) && path.cleared(id), id -> path.foundationHelp(id), this::celebrate, this::returnToLesson);
@@ -288,12 +291,18 @@ public final class MainFrame extends JFrame {
         var masteryPanel = new MasteryPanel(achievements, this::openLesson, fontSize);
         mastery.add(masteryPanel);
         if (context.courses().stream().anyMatch(c -> c.id().equals("git"))) refreshGitSkills();
+        if (context.courses().stream().anyMatch(c -> c.id().equals("linux"))) refreshLinuxSkills();
         dashboard.removeAll();
         dashboard.add(new DashboardPanel(controller, fontSize, summary, this::openLesson, this::openCourse, appearance(), this::openRoadmap));
         progressView.removeAll();
         progressView.add(new ProgressPanel(summary, fontSize));
         pages.revalidate();
         pages.repaint();
+    }
+
+    private void refreshLinuxSkills() {
+        var panel = (MasteryPanel)mastery.getComponent(0);
+        panel.linuxSkills(context.progress().current().linuxSkills(),mode -> linuxLab.openSkill(panel,mode));
     }
 
     private void refreshGitSkills() {
@@ -544,11 +553,12 @@ public final class MainFrame extends JFrame {
         reset.setName("resetProgress");
         reset.addActionListener(e -> {
             int result = JOptionPane.showConfirmDialog(this,
-                    "Clear all lesson and exercise completions, Git skills, recent lessons and quiz attempts?",
+                    "Clear all lesson and exercise completions, lab skills, recent lessons and quiz attempts?",
                     "Reset learning progress", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
             if (result != JOptionPane.YES_OPTION) return;
             context.progress().reset();
             gitLab.resetProgress();
+            linuxLab.resetProgress();
             if (courses != null) courses.library();
             if (practice != null) practice.reset();
             if (quizzes != null) quizzes.reset();

@@ -23,6 +23,7 @@ class JsonProgressRepositoryTest {
         var saved = new JsonProgressRepository(file).load();
         assertThat(saved.unassisted()).isEmpty();
         assertThat(saved.gitSkills()).isEmpty();
+        assertThat(saved.linuxSkills()).isEmpty();
         assertThat(saved.exercises()).containsExactly("linux-1");
         assertThat(saved.lessons()).containsExactly("linux-1");
     }
@@ -35,6 +36,7 @@ class JsonProgressRepositoryTest {
         var service = new com.devlearn.service.ProgressService(repo);
         try (service) {
             service.recordGitSkill("REVIEW");
+            service.recordLinuxSkill("REPORT");
             service.recordGitSkill("REVIEW");
             service.visit("git-2");
             service.completeLesson("git-2");
@@ -44,6 +46,7 @@ class JsonProgressRepositoryTest {
         assertThat(service.awaitShutdown(5,java.util.concurrent.TimeUnit.SECONDS)).isTrue();
         var saved = repo.load();
         assertThat(saved.gitSkills()).containsExactly("REVIEW");
+        assertThat(saved.linuxSkills()).containsExactly("REPORT");
         assertThat(saved.unassisted()).containsExactly("a");
         assertThat(saved.lessons()).containsExactlyInAnyOrder("git-1","git-2");
         assertThat(saved.attempts()).hasSize(1);
@@ -51,6 +54,7 @@ class JsonProgressRepositoryTest {
         assertThat(repo.load()).isEqualTo(saved);
         repo.reset();
         assertThat(repo.load().gitSkills()).isEmpty();
+        assertThat(repo.load().linuxSkills()).isEmpty();
     }
 
     @Test

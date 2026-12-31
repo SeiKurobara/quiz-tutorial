@@ -75,6 +75,7 @@ public final class JsonProgressRepository implements ProgressRepository {
             }
             if (!object.has("unassisted")) object.putArray("unassisted");
             if (!object.has("gitSkills")) object.putArray("gitSkills");
+            if (!object.has("linuxSkills")) object.putArray("linuxSkills");
             return JSON.treeToValue(object, UserProgress.class);
         }
     }

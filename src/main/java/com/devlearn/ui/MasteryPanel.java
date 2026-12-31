@@ -5,6 +5,7 @@ import com.devlearn.mastery.Mastery;
 import com.devlearn.model.Course;
 import com.devlearn.model.UserProgress;
 import com.devlearn.practice.GitGuide;
+import com.devlearn.practice.LinuxSandbox;
 import com.devlearn.practice.GitSandbox.Mode;
 import com.devlearn.ui.components.CardPanel;
 import com.formdev.flatlaf.FlatLaf;
@@ -56,21 +57,31 @@ public final class MasteryPanel extends JPanel {
     }
 
     void gitSkills(java.util.Set<String> saved, Consumer<Mode> open) {
+        skills("git","Git",GitGuide.SKILLS,saved,open,m -> m.goal,"Predict HEAD in Guide, solve the challenge and select Save skill.");
+    }
+
+    void linuxSkills(java.util.Set<String> saved, Consumer<LinuxSandbox.Mode> open) {
+        var modes = java.util.Arrays.stream(LinuxSandbox.Mode.values()).filter(m -> m!=LinuxSandbox.Mode.FREE).toList();
+        skills("linux","Linux",modes,saved,open,m -> m.goal,"Solve a challenge in the virtual project and select Save skill.");
+    }
+
+    private <T extends Enum<T>> void skills(String id,String title,List<T> modes,java.util.Set<String> saved,
+                                           Consumer<T> open,java.util.function.Function<T,String> goal,String instruction) {
         var rows = column();
         var summary = card(rows);
-        long done = GitGuide.SKILLS.stream().filter(m -> saved.contains(m.name())).count();
-        text(summary,"gitCount","Git skills · " + done + "/" + GitGuide.SKILLS.size() + " verified",true);
-        text(summary,"gitHelp","Predict HEAD in Guide, solve the challenge and select Save skill. These optional skills do not change course checkpoints or quiz scores.",false);
-        for (var mode : GitGuide.SKILLS) {
+        long done = modes.stream().filter(m -> saved.contains(m.name())).count();
+        text(summary,id+"Count",title+" skills · " + done + "/" + modes.size() + " verified",true);
+        text(summary,id+"Help",instruction+" These optional skills do not change course checkpoints or quiz scores.",false);
+        for (var mode : modes) {
             var row = card(rows);
-            text(row,"gitTitle."+mode.name(),mode + (saved.contains(mode.name()) ? " · Verified" : ""),true);
-            text(row,"gitGoal."+mode.name(),mode.goal,false);
-            button(row,"git."+mode.name(),saved.contains(mode.name()) ? "Review" : "Practice")
+            text(row,id+"Title."+mode.name(),mode + (saved.contains(mode.name()) ? " · Verified" : ""),true);
+            text(row,id+"Goal."+mode.name(),goal.apply(mode),false);
+            button(row,id+"."+mode.name(),saved.contains(mode.name()) ? "Review" : "Practice")
                     .addActionListener(e -> open.accept(mode));
         }
-        var list = scroll("gitSkills",rows);
-        int index = tabs.indexOfTab("Git skills");
-        if (index<0) tabs.addTab("Git skills",list);
+        var list = scroll(id+"Skills",rows);
+        int index = tabs.indexOfTab(title+" skills");
+        if (index<0) tabs.addTab(title+" skills",list);
         else tabs.setComponentAt(index,list);
     }
 

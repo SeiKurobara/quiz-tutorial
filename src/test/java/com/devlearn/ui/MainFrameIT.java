@@ -483,8 +483,66 @@ class MainFrameIT {
         return image;
     }
 
+    @Test void linuxLabSharesItsVirtualProjectWithoutChangingGradedPractice() throws Exception {
+        onEdt(() -> {
+            frame.setSize(960,640);
+            click("nav.COURSES");
+            click("course.linux");
+            labDialog("course.linuxLab", dialog -> {
+                var input=(JTextField)find(dialog,"linux.input");
+                input.setText("echo welcome > hello.txt");
+                input.postActionEvent();
+                var detail=(javax.swing.JTextArea)find(dialog,"linux.detail");
+                assertThat(detail.getText()).contains("hello.txt","welcome","rw-r--r--");
+                input.setText("chmod 000 hello.txt");
+                input.postActionEvent();
+                assertThat(detail.getText()).contains("Read denied").doesNotContain("welcome");
+                ((AbstractButton)find(dialog,"linux.undo")).doClick(0);
+                assertThat(detail.getText()).contains("welcome");
+            });
+            click("lesson.linux-1");
+            click("lesson.practice");
+            var graded=component("practice.input",JTextField.class);
+            graded.setText("unfinished");
+            var before=context.progress().current();
+            labDialog("practice.linuxLab",dialog -> {
+                var input=(JTextField)find(dialog,"linux.input");
+                input.setText("cat hello.txt");
+                input.postActionEvent();
+                assertThat(((javax.swing.JTextArea)find(dialog,"linux.terminal")).getText()).contains("welcome");
+                var modes=(JComboBox<?>)find(dialog,"linux.mode");
+                modes.setSelectedItem(com.devlearn.practice.LinuxSandbox.Mode.STREAMS);
+                ((AbstractButton)find(dialog,"linux.guide")).doClick(0);
+                ((AbstractButton)find(dialog,"linux.load step")).doClick(0);
+                assertThat(input.getText()).contains("| grep ERROR");
+                input.postActionEvent();
+                assertThat(((javax.swing.JTextArea)find(dialog,"linux.trace")).getText()).contains("stdout","errors.txt");
+                var save=(AbstractButton)find(dialog,"linux.save skill");
+                assertThat(save.isEnabled()).isTrue();
+                assertThat(context.progress().current()).isEqualTo(before);
+                save.doClick(0);
+                assertThat(save.isEnabled()).isFalse();
+                modes.setSelectedItem(com.devlearn.practice.LinuxSandbox.Mode.WEB);
+                input.setText("systemctl start web");
+                input.postActionEvent();
+                assertThat(((javax.swing.JTextArea)find(dialog,"linux.processes")).getText()).contains("web: active");
+            });
+            assertThat(graded.getText()).isEqualTo("unfinished");
+            assertThat(context.progress().current()).usingRecursiveComparison().ignoringFields("linuxSkills").isEqualTo(before);
+            assertThat(context.progress().current().linuxSkills()).containsExactly("STREAMS");
+            click("nav.MASTERY");
+            var tabs=component("mastery.tabs",javax.swing.JTabbedPane.class);
+            tabs.setSelectedIndex(tabs.indexOfTab("Linux skills"));
+            assertThat(component("mastery.linuxCount",javax.swing.JTextArea.class).getText()).contains("1/7");
+        });
+    }
+
     private void gitDialog(String action, java.util.function.Consumer<javax.swing.JDialog> task) {
-        var failure = new java.util.concurrent.atomic.AtomicReference<Throwable>(new AssertionError("Missing Git lab"));
+        labDialog(action,task);
+    }
+
+    private void labDialog(String action, java.util.function.Consumer<javax.swing.JDialog> task) {
+        var failure = new java.util.concurrent.atomic.AtomicReference<Throwable>(new AssertionError("Missing lab: "+action));
         SwingUtilities.invokeLater(() -> {
             for (var window : frame.getOwnedWindows()) {
                 if (!(window instanceof javax.swing.JDialog dialog) || !dialog.isShowing()) continue;

@@ -7,7 +7,9 @@ introduces Git commit graphs, staging, branches and clean merges. RC.11.2
 adds linear history rewriting, recovery and side-by-side comparisons.
 RC.11.3 adds interactive merge resolution and simulated remote collaboration.
 RC.11.4 adds guided predictions, simulated pull requests, hotfix projects
-and optional Git skills in Mastery. RC.11.5 targets Linux simulation.
+and optional Git skills in Mastery. RC.11.5 adds an in-memory Linux project,
+filesystem permissions, streams, environment, processes, service recovery
+and optional Linux skills. RC.11.6 targets Docker simulation.
 The following are release targets, not claims of completion.
 
 | Phase | Scope | Target |

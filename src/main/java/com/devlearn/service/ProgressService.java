@@ -49,13 +49,13 @@ public final class ProgressService implements AutoCloseable {
         var recent = new ArrayList<>(progress.recent());
         recent.remove(lessonId);
         recent.addFirst(lessonId);
-        update(new UserProgress(progress.lessons(), progress.exercises(), progress.attempts(), recent, progress.unassisted(), progress.gitSkills()));
+        update(new UserProgress(progress.lessons(), progress.exercises(), progress.attempts(), recent, progress.unassisted(), progress.gitSkills(), progress.linuxSkills()));
     }
 
     public synchronized void completeLesson(String lessonId) {
         var lessons = new HashSet<>(progress.lessons());
         lessons.add(lessonId);
-        update(new UserProgress(lessons, progress.exercises(), progress.attempts(), progress.recent(), progress.unassisted(), progress.gitSkills()));
+        update(new UserProgress(lessons, progress.exercises(), progress.attempts(), progress.recent(), progress.unassisted(), progress.gitSkills(), progress.linuxSkills()));
     }
 
     public synchronized void completeExercise(String exerciseId) {
@@ -67,7 +67,7 @@ public final class ProgressService implements AutoCloseable {
         exercises.add(exerciseId);
         var solo = new HashSet<>(progress.unassisted());
         if (withoutHints) solo.add(exerciseId);
-        update(new UserProgress(progress.lessons(), exercises, progress.attempts(), progress.recent(), solo, progress.gitSkills()));
+        update(new UserProgress(progress.lessons(), exercises, progress.attempts(), progress.recent(), solo, progress.gitSkills(), progress.linuxSkills()));
     }
 
     public synchronized void record(QuizAttempt attempt) {
@@ -76,14 +76,21 @@ public final class ProgressService implements AutoCloseable {
         if (attempts.stream().noneMatch(existing -> existing.id().equals(attempt.id()))) {
             attempts.add(attempt);
         }
-        update(new UserProgress(progress.lessons(), progress.exercises(), attempts, progress.recent(), progress.unassisted(), progress.gitSkills()));
+        update(new UserProgress(progress.lessons(), progress.exercises(), attempts, progress.recent(), progress.unassisted(), progress.gitSkills(), progress.linuxSkills()));
     }
 
     public synchronized void recordGitSkill(String id) {
         var skills = new HashSet<>(progress.gitSkills());
         skills.add(id);
         update(new UserProgress(progress.lessons(),progress.exercises(),progress.attempts(),progress.recent(),
-                progress.unassisted(),skills));
+                progress.unassisted(),skills,progress.linuxSkills()));
+    }
+
+    public synchronized void recordLinuxSkill(String id) {
+        var skills = new HashSet<>(progress.linuxSkills());
+        skills.add(id);
+        update(new UserProgress(progress.lessons(),progress.exercises(),progress.attempts(),progress.recent(),
+                progress.unassisted(),progress.gitSkills(),skills));
     }
 
     private void update(UserProgress next) {

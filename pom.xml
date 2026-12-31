@@ -5,7 +5,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.devlearn</groupId>
   <artifactId>devlearn</artifactId>
-  <version>1.0.0-rc.11.4</version>
+  <version>1.0.0-rc.11.5</version>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>21</maven.compiler.release>
