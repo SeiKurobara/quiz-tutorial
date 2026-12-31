@@ -22,7 +22,8 @@ application questions and workplace writing. RC.13.5 adds 12 B2 lessons,
 proposal writing and full-path exam sampling. RC.13.6 adds 12 C1 lessons
 and a source synthesis workshop. RC.13.7 adds 12 C2 lessons and a
 public correction workshop, bringing the written path to 80 lessons;
-RC.13.8–12 target skill labs, specializations and assessment validation.
+RC.13.8 adds four ungraded skill labs using unlocked material.
+RC.13.9–12 target audio skills, specializations and assessment validation.
 The following are release targets, not claims of completion.
 
 | Phase | Scope | Target |

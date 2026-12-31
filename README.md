@@ -140,6 +140,17 @@ checkpoints are complete. The seven level labels organise the curriculum.
 Quiz results do not certify proficiency. Listening, speaking and
 pronunciation remain unassessed by these written tasks.
 
+### English skill labs
+
+Open **Courses → English → Practise unlocked English skills**. Choose
+Vocabulary, Reading, Grammar or Writing as their lessons become available.
+Type a short answer and press Enter. Use **Hint**, **Show answer** or
+**Open lesson** for support. **Next** clears this answer and cycles through
+the skill, alternating topics before repeating them. Closing the dialog
+keeps unfinished answers in this window until exit or progress reset.
+These 240 practice prompts reuse taught exercises and checks. They do
+not award XP, change grades or reschedule reviews.
+
 ## Adaptive study plan
 
 Open **Dashboard → Study plan** or **Mastery → Study plan**. Select a

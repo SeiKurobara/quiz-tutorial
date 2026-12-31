@@ -554,6 +554,35 @@ class MainFrameIT {
         });
     }
 
+    @Test void englishLabOffersOnlyUnlockedPracticeAndRetainsAnUnfinishedAnswer() throws Exception {
+        onEdt(() -> {
+            click("nav.COURSES");
+            click("course.english");
+            var before = context.progress().current();
+            labDialog("course.skillLab", dialog -> {
+                var skills = (JComboBox<?>)find(dialog,"skill.choose");
+                assertThat(skills.getItemCount()).isEqualTo(1);
+                var answer = (javax.swing.JTextField)find(dialog,"skill.answer");
+                var feedback = (javax.swing.JTextArea)find(dialog,"skill.feedback");
+                answer.setText("two");
+                answer.postActionEvent();
+                assertThat(feedback.getText()).contains("Try again", "Start with o");
+                answer.setText(" ONE ");
+                answer.postActionEvent();
+                assertThat(feedback.getText()).contains("Correct", "Example: one");
+                ((AbstractButton)find(dialog,"skill.next")).doClick(0);
+                assertThat(answer.getText()).isEmpty();
+                answer.setText("tw");
+            });
+            labDialog("course.skillLab", dialog -> {
+                assertThat(((javax.swing.JTextField)find(dialog,"skill.answer")).getText()).isEqualTo("tw");
+                ((AbstractButton)find(dialog,"skill.reveal")).doClick(0);
+                assertThat(((javax.swing.JTextArea)find(dialog,"skill.feedback")).getText()).contains("Example: two");
+            });
+            assertThat(context.progress().current()).isEqualTo(before);
+        });
+    }
+
     @Test void englishDiagnosticRecommendsPrerequisitesWithoutAwardingCredit() throws Exception {
         onEdt(() -> {
             click("nav.COURSES");

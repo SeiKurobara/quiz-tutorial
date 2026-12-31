@@ -125,6 +125,7 @@
     "english-signs":{"level":"PRE_A1","skill":"Reading","descriptor":"Overall reading comprehension · recognize familiar labels supported by map symbols.","refs":["cefr","left","right","up","down","stop","spacing"]}
   },
   "sources":[
+    {"id":"lab-retrieval","kind":"Research","citation":"Karpicke & Roediger (2008). The Critical Importance of Retrieval for Learning. Science.","url":"https://doi.org/10.1126/science.1152408","finding":"Repeated retrieval of studied vocabulary improved delayed recall compared with repeated study after initial success. The study did not evaluate this app or every skill."},
     {"id":"figurative-learning","kind":"Research","citation":"Boers (2000). Metaphor awareness and vocabulary retention. Applied Linguistics.","url":"https://doi.org/10.1093/applin/21.4.553","finding":"Three EFL experiments suggested that organising unfamiliar figurative expressions by metaphorical themes can aid retention. This does not establish a proficiency level."},
     {"id":"ambiguity","kind":"Language","citation":"Cambridge Dictionary. Ambiguity.","url":"https://dictionary.cambridge.org/dictionary/english/ambiguity","finding":"An expression can support more than one meaning."},
     {"id":"connotation","kind":"Language","citation":"Cambridge Dictionary. Connotation.","url":"https://dictionary.cambridge.org/dictionary/english/connotation","finding":"A word can evoke associations beyond its explicit meaning."},

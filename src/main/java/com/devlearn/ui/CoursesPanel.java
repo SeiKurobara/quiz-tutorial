@@ -4,6 +4,7 @@ import com.devlearn.model.Course;
 import com.devlearn.curriculum.Topic;
 import com.devlearn.mastery.LearningPath;
 import com.devlearn.mastery.EnglishDiagnostic;
+import com.devlearn.mastery.EnglishSkillLab;
 import java.util.Map;
 import com.devlearn.model.CourseModule;
 import com.devlearn.model.Example;
@@ -46,9 +47,11 @@ public final class CoursesPanel extends JPanel {
     private DockerLab dockerLab;
     private com.devlearn.curriculum.EnglishResearch english;
     private final Map<String, MessageWorkshop> workshops = new java.util.HashMap<>();
+    private EnglishSkillLab skillLab = new EnglishSkillLab();
     void resetDraft() {
         workshops.values().forEach(MessageWorkshop::clearDraft);
         workshops.clear();
+        skillLab = new EnglishSkillLab();
     }
     void connectEnglish(com.devlearn.curriculum.EnglishResearch registry) { english = registry; }
     void connectDocker(DockerLab lab) { dockerLab=lab; }
@@ -215,6 +218,11 @@ public final class CoursesPanel extends JPanel {
         }
         if (roadmap != null) card.add(button("course.map." + item.id(), "View roadmap", () -> roadmap.accept(item.id())));
         if (!library && item.id().equals("english") && english != null) {
+            card.add(button("course.skillLab", "Practise unlocked English skills", () -> {
+                skillLab.refresh(item, english, topics, path);
+                new EnglishLabDialog(SwingUtilities.getWindowAncestor(this), skillLab, fontSize,
+                        this::openLesson).setVisible(true);
+            }));
             var results = progress.current().englishDiagnostic();
             card.add(button("course.diagnostic", results.isEmpty() ? "Try the optional starter check" : "Retake starter check", () -> {
                 new EnglishCheck(SwingUtilities.getWindowAncestor(this), item, english, path, progress,

@@ -1,11 +1,11 @@
-# DevLearn 1.0.0-rc.13.7 acceptance walkthrough
+# DevLearn 1.0.0-rc.13.8 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
 
 ```powershell
 $profileDir = Join-Path $env:TEMP ("devlearn-uat-" + [guid]::NewGuid())
-java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.7.jar
+java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.8.jar
 ```
 
 Reuse the same `$profileDir` for the restart check. The first launch should
@@ -14,6 +14,8 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| On a fresh profile, open Courses → English → Practise unlocked English skills. Enter `two` for one ticket, then `one`. | Only Vocabulary is available. Enter gives a hint, then a worked example. No progress is recorded. |
+| Choose Next, type `tw`, close and reopen. Show answer, then open the lesson. | The unfinished answer survives closing. The example shows `two`. The linked lesson opens. |
 | Finish B1 and open Reconstruct a missed connection. Compare the order of arrival and departure. | The coach left first. The five questions include a new context using `had gone`. |
 | Write a library proposal in Recommend a limited trial. Complete all B2 checkpoints. | The draft has five self-checks. The B2 review offers 25 questions. Emphasise an exceptional event unlocks. |
 | In Combine records into a recommendation, draft a museum brief. Compare it with the model and check the sources. | The model acknowledges the missed ten minutes. The checklist has five items. After C1, Resolve competing readings opens. |

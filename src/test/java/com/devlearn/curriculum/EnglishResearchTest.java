@@ -31,6 +31,22 @@ class EnglishResearchTest {
         assertThat(path.cleared("english-editor")).isTrue();
         assertThat(com.devlearn.mastery.EnglishDiagnostic.recommend(course, results, path)).isEmpty();
         assertThat(registry.scores(progress)).containsOnlyKeys(Skill.Grammar, Skill.Reading, Skill.Vocabulary, Skill.Writing);
+        var lab = new com.devlearn.mastery.EnglishSkillLab();
+        lab.refresh(course, registry, curriculum.reference(), path);
+        assertThat(lab.skills()).containsExactlyInAnyOrderElementsOf(registry.scores(progress).keySet());
+        var covered = new HashSet<String>();
+        for (var skill : lab.skills()) {
+            var first = lab.current(skill);
+            for (int i = 0; i < lab.count(skill); i++) {
+                var task = lab.current(skill);
+                assertThat(task.skill()).isEqualTo(skill);
+                assertThat(task.evidence()).contains(task.answer());
+                covered.add(task.lesson());
+                lab.next(skill);
+            }
+            assertThat(lab.current(skill)).isEqualTo(first);
+        }
+        assertThat(covered).isEqualTo(ids);
     }
 
     @Test void cappedEnglishExamSamplesEveryModuleAndRequiresTheWholeCourse() throws Exception {

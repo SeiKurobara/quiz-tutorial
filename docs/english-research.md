@@ -197,6 +197,16 @@ local design choice, not evidence of C2 attainment.
   The station log and headline are fictional. The independent correction
   is reviewed by the learner, not scored by string matching.
 
+## RC.13.8: English skill labs
+
+[Karpicke & Roediger (2008)](https://doi.org/10.1126/science.1152408)
+found that repeated retrieval of foreign-language vocabulary after initial
+success improved delayed recall relative to repeated study. The skill labs
+allow repeated retrieval, hints and comparison with a worked example.
+They alternate available topics within a skill, informed by the grammar
+research above. These design choices have not been independently validated
+for every skill. All prompts reuse the source lesson’s answer evidence.
+
 ## Evidence for teaching decisions
 
 | Publication | Finding and scope |
