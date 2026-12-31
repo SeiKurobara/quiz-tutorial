@@ -57,7 +57,7 @@ public record Topic(String id, String name, String title, String meaning, String
                 check.get(0), binary ? List.of("yes", "no") : List.of(), List.of(check.get(1)), check.get(2)));
         for (var lab : labs) {
             result.add(new Question(id + "-recall-" + result.size(),
-                    id.startsWith("llm-") ? QuestionType.FILL_IN_THE_BLANK : QuestionType.COMMAND,
+                    id.startsWith("llm-") || id.startsWith("english-") ? QuestionType.FILL_IN_THE_BLANK : QuestionType.COMMAND,
                     lab.get(0), List.of(), List.of(lab.get(1)), lab.get(2) + " " + lab.get(3)));
         }
         result.add(match(lesson, false));
@@ -67,7 +67,9 @@ public record Topic(String id, String name, String title, String meaning, String
     /** The clue and every alternative come from examples visible in the lesson viewer. */
     Question match(Lesson lesson, boolean foundation) {
         var samples = lesson.examples();
-        var unused = samples.stream().filter(e -> labs.stream().noneMatch(l -> l.get(1).equals(e.command()))).toList();
+        var unused = samples.stream()
+                .filter(e -> !id.startsWith("english-") || !check.get(1).equals(e.command()))
+                .filter(e -> labs.stream().noneMatch(l -> l.get(1).equals(e.command()))).toList();
         if (unused.size() < (foundation ? 2 : 1)) throw new IllegalArgumentException("Missing distinct example: " + id);
         var target = foundation ? unused.getLast() : unused.getFirst();
         var choices = new ArrayList<>(samples.stream().filter(e -> !e.equals(target))

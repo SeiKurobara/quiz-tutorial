@@ -38,6 +38,10 @@ public final class QuizGuide {
                     }
                     var source = resolve(quiz, id, check.getLast(), false);
                     String key = check.getFirst();
+                    if (quiz.courseId().equals("english") && (!source.section().startsWith("Example ")
+                            || !source.excerpt().startsWith(key + " — "))) {
+                        throw new IOException("Untaught English answer: " + id);
+                    }
                     if (key.startsWith("-") && !source.excerpt().contains(key)) {
                         throw new IOException("Flag absent from lesson: " + id);
                     }

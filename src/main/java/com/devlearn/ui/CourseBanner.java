@@ -15,6 +15,7 @@ final class CourseBanner extends JPanel {
             case "git" -> new Palette(0xB53B1C, 0xFFAD82, 0x73321F);
             case "docker" -> new Palette(0x0365B8, 0x69DAFF, 0x074981);
             case "llm" -> new Palette(0x6D35BC, 0xD2ADFF, 0x4F288B);
+            case "english" -> new Palette(0x9F2354, 0xFFAFCD, 0x751D42);
             default -> new Palette(0x2455BA, 0x90BFFF, 0x233E75);
         };
     }

@@ -43,6 +43,8 @@ public final class CoursesPanel extends JPanel {
     private GitLab gitLab;
     private LinuxLab linuxLab;
     private DockerLab dockerLab;
+    private com.devlearn.curriculum.EnglishResearch english;
+    void connectEnglish(com.devlearn.curriculum.EnglishResearch registry) { english = registry; }
     void connectDocker(DockerLab lab) { dockerLab=lab; }
 
     void connectLinux(LinuxLab lab) { linuxLab=lab; }
@@ -294,6 +296,28 @@ public final class CoursesPanel extends JPanel {
         notes.add(body(lesson.mistake()));
         notes.add(accent("Tip"));
         notes.add(body(lesson.tip()));
+        if (english != null && english.lessons().containsKey(lesson.id())) {
+            var alignment = english.lessons().get(lesson.id());
+            notes.add(accent(alignment.level() + " · " + alignment.skill()));
+            notes.add(body(alignment.descriptor()));
+            var sources = card();
+            sources.add(body("Reviewed " + english.reviewed() + " · Select a link to copy it."));
+            for (var ref : english.references(lesson.id())) {
+                var entry = body(ref.kind() + " · " + ref.citation() + "\n" + ref.finding() + "\n" + ref.url());
+                entry.setName("lesson.source." + ref.id());
+                sources.add(entry);
+            }
+            sources.setVisible(false);
+            var toggle = button("lesson.sources", "Show sources");
+            toggle.addActionListener(e -> {
+                sources.setVisible(!sources.isVisible());
+                toggle.setText(sources.isVisible() ? "Hide sources" : "Show sources");
+                page.revalidate();
+                page.repaint();
+            });
+            notes.add(toggle);
+            notes.add(sources);
+        }
         page.add(notes);
 
         JPanel exercise = card();

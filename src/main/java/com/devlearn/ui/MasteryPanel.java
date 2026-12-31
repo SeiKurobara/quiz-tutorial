@@ -1,6 +1,7 @@
 package com.devlearn.ui;
 
 import com.devlearn.mastery.Flashcards;
+import com.devlearn.curriculum.EnglishResearch;
 import com.devlearn.mastery.Mastery;
 import com.devlearn.model.Course;
 import com.devlearn.model.UserProgress;
@@ -55,6 +56,37 @@ public final class MasteryPanel extends JPanel {
         tabs.addTab("Flashcards", flashcards(new Flashcards(available)));
         tabs.addTab("Badges", badges(mastery));
         add(tabs);
+    }
+
+    void englishSkills(EnglishResearch registry, UserProgress progress) {
+        var scores = registry.scores(progress);
+        var text = new StringBuilder("English · Latest graded topic scores\n")
+                .append("Each topic counts once. Practice affects Study plan only.\n\n");
+        for (var skill : EnglishResearch.Skill.values()) {
+            var score = scores.get(skill);
+            text.append(skill).append(" · ").append(score == null ? "Not assessed"
+                    : score.correct() + "/" + score.total() + " correct").append("\n");
+        }
+        text.append("\nCEFR curriculum path · Quiz scores do not certify a level.\n");
+        for (var level : EnglishResearch.Level.values()) {
+            long count = registry.lessons().values().stream().filter(a -> a.level() == level).count();
+            text.append(level).append(" · ").append(count == 0 ? "Planned" : count + " lessons installed").append("\n");
+        }
+        text.append("\nResearch library · Reviewed ").append(registry.reviewed()).append("\n");
+        for (var source : registry.sources()) {
+            text.append("\n").append(source.citation()).append("\n").append(source.finding())
+                    .append("\n").append(source.url()).append("\n");
+        }
+        var report = new JTextArea(text.toString());
+        report.setName("mastery.english");
+        report.getAccessibleContext().setAccessibleName("English skills and research library");
+        report.setEditable(false);
+        report.setLineWrap(true);
+        report.setWrapStyleWord(true);
+        report.setMargin(new Insets(12, 12, 12, 12));
+        report.setFont(tabs.getFont().deriveFont((float) fontSize));
+        report.setCaretPosition(0);
+        tabs.addTab("English skills", new JScrollPane(report));
     }
 
     void studyPlan(StudyPanel study) {

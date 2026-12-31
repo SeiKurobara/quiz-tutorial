@@ -14,7 +14,11 @@ import java.util.*;
 
 public record Curriculum(List<Course> courses, Map<String, Topic> reference,
                          List<Exercise> exercises, Map<String, Quiz> reviews, Set<String> foundations,
-                         List<Quiz> subjectQuizzes) {
+                         List<Quiz> subjectQuizzes, Optional<EnglishResearch> english) {
+    public Curriculum(List<Course> courses, Map<String, Topic> reference, List<Exercise> exercises,
+                      Map<String, Quiz> reviews, Set<String> foundations, List<Quiz> subjectQuizzes) {
+        this(courses, reference, exercises, reviews, foundations, subjectQuizzes, Optional.empty());
+    }
     private record Pack(String course, String file, String level, String title) {}
     private record Subject(String id, String title, String description, List<Unit> modules, List<Exercise> activities) {}
     private record Unit(String title, String level, String file) {}
@@ -121,7 +125,17 @@ public record Curriculum(List<Course> courses, Map<String, Topic> reference,
             }
             labs.add(project);
         }
-        return new Curriculum(List.copyOf(courses.values()), reference, labs, reviews, foundations, subjectQuizzes);
+        var english = Optional.<EnglishResearch>empty();
+        if (courses.containsKey("english")) {
+            try (var in = loader.getResourceAsStream("topics/english-research.json")) {
+                if (in == null) throw new IOException("Missing English research registry");
+                var registry = JSON.readValue(in, EnglishResearch.class);
+                if (registry == null) throw new IOException("Empty English research registry");
+                registry.validate(courses.get("english"), reference);
+                english = Optional.of(registry);
+            }
+        }
+        return new Curriculum(List.copyOf(courses.values()), reference, labs, reviews, foundations, subjectQuizzes, english);
     }
 
     private static <T> T[] read(ClassLoader loader, String name, Class<T[]> type) throws IOException {

@@ -1,7 +1,7 @@
 # DevLearn
 
 DevLearn is an offline-first desktop learning platform for Linux CLI, Docker,
-Git and large language models. The application uses Java 21, Swing, FlatLaf, Jackson and Maven.
+Git, large language models and English. The application uses Java 21, Swing, FlatLaf, Jackson and Maven.
 All content is free. No account, server, Docker daemon or shell installation
 is required.
 
@@ -14,13 +14,13 @@ Choose **Next challenge**, solve the physical-path exercise, then use
 Next, experiment with `ls -a`
 and `ls -A`: which one hides the current and parent directory entries?
 
-- Four subjects with 32 modules, 149 lessons and 745 examples.
-  Search 149 entries in Reference, including command meanings,
+- Five subjects with 33 modules, 151 lessons and 755 examples.
+  Search 151 entries in Reference, including command meanings,
   trivia, history and clearly labeled memory aids.
 - Guided examples, common mistakes, tips, self-checks and resettable simulations.
-- 12 stateful labs, 286 short-answer challenges, 20 three-step projects and one visual checkpoint.
+- 12 stateful labs, 290 short-answer challenges, 20 three-step projects and one visual checkpoint.
   Recall and project inputs match scripted syntax; they are never executed.
-- Four foundation quizzes and 149 topic quizzes with 603 distinct prompts.
+- Five foundation quizzes and 151 topic quizzes with 613 distinct prompts.
   After submission choose **Review answers** for the relevant lesson text,
   worked example or lab evidence. **Review lesson** opens the source.
   Unanswered questions count as incorrect. Retry starts a fresh attempt.
@@ -50,6 +50,19 @@ Hover over or click a disabled action for its reason. Press **F1** or choose
 **?** in the header to review unavailable actions on the current page.
 The lesson tracker shows remaining work and links to the next unfinished
 activity or topic quiz. These shortcuts follow the normal unlock rules.
+
+## English starter lessons
+
+Open **Courses → English → How many tickets?** to practise number words.
+Complete both exercises and pass the topic quiz to unlock **Follow the arrows**.
+Use **Show sources** in either lesson for the learning objective, dictionary
+references and research supporting the review method. All answers are taught
+offline. Links are selectable text and no network connection is required.
+
+**Mastery → English skills** reports the latest graded results by skill.
+The two Pre-A1 pilots cover vocabulary and supported reading. The other
+five skills are unassessed. These results are not placement or certification.
+See the [research bibliography and curriculum policy](docs/english-research.md).
 
 ## Adaptive study plan
 

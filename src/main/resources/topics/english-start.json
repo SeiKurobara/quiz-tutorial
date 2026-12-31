@@ -1,0 +1,44 @@
+[
+  {
+    "id":"english-count","name":"Number words","title":"How many tickets?",
+    "meaning":"Match numbers 1–5 to English words.",
+    "story":"At a ticket desk, a friend writes “two tickets”. Give them 2 tickets.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/number_1",
+    "intro":"Count the dots. Each dot is a ticket. ● = 1 = one. ● ● = 2 = two. Put the number word first: one ticket, two tickets.",
+    "examples":[
+      ["one","●  ·  1 ticket"],
+      ["two","● ●  ·  2 tickets"],
+      ["three","● ● ●  ·  3 tickets"],
+      ["four","● ● ● ●  ·  4 tickets"],
+      ["five","● ● ● ● ●  ·  5 tickets"]
+    ],
+    "mistake":"Write two for 2. The word to is not a number.",
+    "tip":"Point to each dot once. Count: one, two, three, four, five.",
+    "labs":[
+      ["●  ·  1 ticket. Type the word for 1.","one","One means 1.","Start with o."],
+      ["● ●  ·  2 tickets. Type the word for 2.","two","Two means 2.","Use the spelling with w."]
+    ],
+    "check":["● ● ●  ·  3 tickets. Type the word for 3.","three","Count one, two, three."]
+  },
+  {
+    "id":"english-signs","name":"Direction signs","title":"Follow the arrows",
+    "meaning":"Read short labels on a map with arrows.",
+    "story":"Find the desk on a map. “Desk →” means look to the right.",
+    "source":"https://dictionary.cambridge.org/dictionary/english/right",
+    "intro":"Start at the centre of the page. Follow the arrow. ← left | right →. Move up ↑ to the top or down ↓ to the bottom. At STOP, do not move.",
+    "examples":[
+      ["left","←  ·  Move to the start of this line."],
+      ["right","→  ·  Move to the end of this line."],
+      ["up","↑  ·  Move towards the top of the page."],
+      ["down","↓  ·  Move towards the bottom of the page."],
+      ["stop","STOP  ·  Do not move any further."]
+    ],
+    "mistake":"On this map, up means towards the top of the page. It does not mean turn left.",
+    "tip":"Look at the pointed end of the arrow. Use one word.",
+    "labs":[
+      ["←  ·  Towards the start of the line. Type left or right.","left","The arrow points left.","Use the word starting with l."],
+      ["→  ·  Towards the end of the line. Type left or right.","right","The arrow points right.","Use the word starting with r."]
+    ],
+    "check":["↑  ·  Towards the top of the page. Type up or down.","up","The arrow points up."]
+  }
+]

@@ -1,11 +1,11 @@
-# DevLearn 1.0.0-rc.12 acceptance walkthrough
+# DevLearn 1.0.0-rc.13.0 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
 
 ```powershell
 $profileDir = Join-Path $env:TEMP ("devlearn-uat-" + [guid]::NewGuid())
-java "-Duser.home=$profileDir" -jar target/devlearn.jar
+java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.0.jar
 ```
 
 Reuse the same `$profileDir` for the restart check. The first launch should
@@ -14,6 +14,9 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| Open Courses → English → How many tickets? → Show sources offline. | CEFR, Cambridge and the spacing study appear with their links. The second topic is locked. |
+| Mark complete, practise `one` and `two`, then answer `three`, `one`, `two`, `four` on the topic quiz. | Follow the arrows unlocks. Mastery → English skills shows Vocabulary 4/4 and Reading not assessed. |
+| Restart, then complete adaptive practice for Number words. | The vocabulary result persists. Practice appears in Study plan without replacing graded skill results. |
 | Open Dashboard → Study plan on a fresh profile. Filter by subject. | Only unlocked topics appear. Disabled practice and quiz actions explain what remains. |
 | Complete a lesson and its labs, enter a graded quiz draft, then return to Study plan and pass Adaptive practice. | The daily count increases once. The graded draft is intact; no XP or checkpoint credit is awarded. |
 | Pass a full topic quiz, then miss a question during practice. | The next lesson stays unlocked. The weak topic is prioritized and the next practice round starts with missed questions. |

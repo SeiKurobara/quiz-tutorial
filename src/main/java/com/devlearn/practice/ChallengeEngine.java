@@ -8,8 +8,10 @@ import java.util.stream.Collectors;
 final class ChallengeEngine implements PracticeEngine {
     private final Set<String> answers;
     private final String output;
+    private final boolean english;
 
     ChallengeEngine(PracticeService.Exercise exercise) {
+        english = exercise.lessonId().startsWith("english-");
         answers = exercise.answers().stream().map(ChallengeEngine::normalize).collect(Collectors.toUnmodifiableSet());
         output = exercise.output();
     }
@@ -19,7 +21,8 @@ final class ChallengeEngine implements PracticeEngine {
     }
 
     @Override public Result run(String input) {
-        return answers.contains(normalize(input))
+        var value = normalize(input);
+        return (answers.contains(value) || english && answers.stream().anyMatch(value::equalsIgnoreCase))
                 ? new Result(output, false, true)
                 : new Result("Check the input against the goal and try again.", true, false);
     }

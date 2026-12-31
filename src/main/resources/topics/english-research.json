@@ -1,0 +1,24 @@
+{
+  "reviewed":"2026-12-31",
+  "lessons":{
+    "english-count":{"level":"PRE_A1","skill":"Vocabulary","descriptor":"Overall reading comprehension · connect familiar words to pictures of quantities.","refs":["cefr","numbers","spacing"]},
+    "english-signs":{"level":"PRE_A1","skill":"Reading","descriptor":"Overall reading comprehension · recognize familiar labels supported by map symbols.","refs":["cefr","left","right","up","down","stop","spacing"]}
+  },
+  "sources":[
+    {"id":"cefr","kind":"Framework","citation":"Council of Europe (2020). CEFR Companion Volume, chapter 3.","url":"https://rm.coe.int/cefr-companion-volume/16809ea0d4","finding":"Pre-A1 reading can use pictures to support familiar words. The levels describe tasks, not prescribed word lists."},
+    {"id":"numbers","kind":"Language","citation":"Cambridge Dictionary. English Grammar Today: Number.","url":"https://dictionary.cambridge.org/grammar/british-grammar/number_1","finding":"Cardinal numbers give quantities and can come before nouns."},
+    {"id":"left","kind":"Language","citation":"Cambridge Dictionary: left (direction).","url":"https://dictionary.cambridge.org/dictionary/english/left","finding":"On a left-to-right line, left points towards the beginning."},
+    {"id":"right","kind":"Language","citation":"Cambridge Dictionary: right (direction).","url":"https://dictionary.cambridge.org/dictionary/english/right","finding":"On a left-to-right line, right points towards the end."},
+    {"id":"up","kind":"Language","citation":"Cambridge Dictionary: up (position).","url":"https://dictionary.cambridge.org/dictionary/english/up","finding":"Movement towards a higher position."},
+    {"id":"down","kind":"Language","citation":"Cambridge Dictionary: down (position).","url":"https://dictionary.cambridge.org/dictionary/english/down","finding":"Movement towards a lower position."},
+    {"id":"stop","kind":"Language","citation":"Cambridge Dictionary: stop (movement).","url":"https://dictionary.cambridge.org/dictionary/english/stop","finding":"End a movement."},
+    {"id":"spacing","kind":"Research","citation":"Su Kyung Kim & Stuart Webb (2022). The Effects of Spaced Practice on Second Language Learning: A Meta-Analysis.","url":"https://doi.org/10.1111/lang.12479","finding":"48 experiments (3,411 participants) support spacing practice. The study does not prescribe DevLearn’s exact review intervals."},
+    {"id":"grammar","kind":"Research","citation":"Spada & Tomita (2010). Interactions Between Type of Instruction and Type of Language Feature.","url":"https://doi.org/10.1111/j.1467-9922.2010.00562.x","finding":"Across 41 studies, explicit grammar instruction showed larger effects for simple and complex features."},
+    {"id":"reading","kind":"Research","citation":"Sangers et al. (2025). Learning a Language Through Reading.","url":"https://doi.org/10.1007/s10648-025-10068-6","finding":"Extensive reading showed small to medium benefits across language outcomes."},
+    {"id":"writing","kind":"Research","citation":"Lim & Renandya (2020). Efficacy of Written Corrective Feedback in Writing Instruction.","url":"https://tesl-ej.org/wordpress/issues/volume24/ej95/ej95a3/","finding":"35 studies found a moderate overall benefit for grammatical accuracy. Proficiency mattered."},
+    {"id":"listening","kind":"Research","citation":"Birulés-Muntané & Soto-Faraco (2016). Watching Subtitled Films Can Help Learning Foreign Languages.","url":"https://doi.org/10.1371/journal.pone.0158409","finding":"Intermediate Spanish learners improved listening more with English subtitles. Vocabulary differences were inconclusive."},
+    {"id":"speech","kind":"Research","citation":"Saito (2021). What Characterizes Comprehensible and Native-Like Pronunciation among English-as-a-Second-Language Speakers?","url":"https://eric.ed.gov/?id=EJ1316182","finding":"Training benefited comprehensibility more than native-like pronunciation."},
+    {"id":"transfer","kind":"Research","citation":"Tanpoco, Rillo & Alieto (2019). Filipino to English Transfer Errors in Writing among College Students.","url":"https://eric.ed.gov/?id=ED604324","finding":"Verb, pronoun and preposition errors appeared in this college sample. Assess each learner individually."},
+    {"id":"work","kind":"Research","citation":"Spence & Liu (2013). Engineering English and the High-Tech Industry.","url":"https://doi.org/10.1016/j.esp.2012.11.003","finding":"Engineers at one Taiwanese company used email, reports, meetings and presentations."}
+  ]
+}

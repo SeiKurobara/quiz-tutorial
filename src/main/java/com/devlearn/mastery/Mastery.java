@@ -84,12 +84,15 @@ public record Mastery(List<Track> tracks, int xp, List<Badge> badges) {
                 .distinct().filter(progress.exercises()::contains).count();
         int passed = (int) tracks.stream().filter(Track::passed).count();
         int mastered = (int) tracks.stream().filter(Track::mastered).count();
+        // Preserve the original badge when an independent subject is installed.
+        var technical = tracks.stream().filter(t -> !t.course().id().equals("english")).toList();
         var badges = new java.util.ArrayList<>(List.of(
                 new Badge("First steps", "Finish a lesson", lessons > 0),
                 new Badge("Hands on", "Solve a lab", labs > 0),
                 new Badge("Quiz ace", "Score at least " + PASS + "%", passed > 0),
                 new Badge("Specialist", "Master one course", mastered > 0),
-                new Badge("All-rounder", "Master every course", mastered > 0 && mastered == tracks.size())));
+                new Badge("All-rounder", "Master every original technical course",
+                        !technical.isEmpty() && technical.stream().allMatch(Track::mastered))));
         int xp = lessons * LESSON_XP + labs * LAB_XP + passed * QUIZ_XP;
         long projects = tracks.stream().flatMap(t -> t.steps().stream()).flatMap(s -> s.labs().stream())
                 .distinct().filter(id -> id.startsWith("project-") && progress.exercises().contains(id)).count();

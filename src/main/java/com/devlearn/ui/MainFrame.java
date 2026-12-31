@@ -127,6 +127,7 @@ public final class MainFrame extends JFrame {
                         this::startQuiz, this::refreshSummary, fontSize, context.curriculum().reference(), labIds,
                          this::reviewTopic, path);
         if (courses != null && roadmap != null) courses.connectRoadmap(this::openRoadmap);
+        if (courses != null) context.curriculum().english().ifPresent(courses::connectEnglish);
         gitLab = new GitLab(context.progress(),this::refreshGitSkills);
         linuxLab = new LinuxLab(context.progress(),this::refreshLinuxSkills);
         dockerLab = new DockerLab(context.progress(),this::refreshDockerSkills);
@@ -301,6 +302,8 @@ public final class MainFrame extends JFrame {
         dashboard.removeAll();
         dashboard.add(new DashboardPanel(controller, fontSize, summary, this::openLesson, this::openCourse, appearance(), this::openRoadmap));
         refreshStudyPlan();
+        context.curriculum().english().ifPresent(registry ->
+                masteryPanel.englishSkills(registry, context.progress().current()));
         progressView.removeAll();
         progressView.add(new ProgressPanel(summary, fontSize));
         pages.revalidate();

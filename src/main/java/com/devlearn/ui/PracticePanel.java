@@ -276,6 +276,10 @@ public final class PracticePanel extends JPanel {
         if (selected() == null) return;
         updateBanner();
         boolean visual = selected().engine().equals("decoder");
+        boolean english = selected().lessonId().startsWith("english-");
+        terminalTitle.setText(english ? "  English practice" : "  ›_   Simulated terminal");
+        input.getAccessibleContext().setAccessibleName(english ? "English answer" : "Command");
+        input.putClientProperty("JTextField.placeholderText", english ? "Type your answer" : "Enter a command");
         bottom.setVisible(!visual);
         launch.setVisible(visual);
         updateNext();

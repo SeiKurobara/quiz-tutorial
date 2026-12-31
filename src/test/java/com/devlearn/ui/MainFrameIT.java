@@ -483,6 +483,45 @@ class MainFrameIT {
         return image;
     }
 
+    @Test void englishEvidenceAndSkillScoreFollowTheGradedCheckpoint() throws Exception {
+        onEdt(() -> {
+            click("nav.COURSES");
+            click("course.english");
+            click("lesson.english-count");
+            click("lesson.sources");
+            var citation = component("lesson.source.spacing", javax.swing.JTextArea.class);
+            assertThat(citation.isShowing()).isTrue();
+            assertThat(citation.getText()).contains("10.1111/lang.12479");
+            assertThat(component("lesson.next", AbstractButton.class).isEnabled()).isFalse();
+            click("lesson.complete");
+            click("lesson.practice");
+            var input = component("practice.input", JTextField.class);
+            input.setText("One");
+            input.postActionEvent();
+            click("practice.next");
+            input.setText("two");
+            input.postActionEvent();
+            click("practice.back");
+            click("lesson.review");
+            for (String answer : java.util.List.of("Three","one","two")) {
+                component("quiz.answer", JTextField.class).setText(answer);
+                click("quiz.next");
+            }
+            chooseExample("four");
+            click("quiz.submit");
+            click("nav.COURSES");
+            assertThat(component("lesson.next", AbstractButton.class).isEnabled()).isTrue();
+            click("nav.MASTERY");
+            var tabs = component("mastery.tabs", javax.swing.JTabbedPane.class);
+            tabs.setSelectedIndex(tabs.indexOfTab("English skills"));
+            assertThat(component("mastery.english", javax.swing.JTextArea.class).getText())
+                    .contains("Vocabulary · 4/4", "Reading · Not assessed", "Speaking · Not assessed");
+            click("nav.DASHBOARD");
+            click("dashboard.study");
+            assertThat(component("study.summary", javax.swing.JLabel.class).getText()).contains("1/3");
+        });
+    }
+
     @Test void adaptiveStudyUsesSeparateResultsAndPreservesGradedDraft() throws Exception {
         onEdt(() -> {
             click("dashboard.study");

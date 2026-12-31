@@ -32,5 +32,11 @@
       {"id":"project-llm-review","lessonId":"llm-evaluation","title":"Project · Evaluate a coding assistant","engine":"project","goal":"A draft passes 8 of 10 held-out tests. Give its pass percentage as digits.","hint":"Use passed divided by total. Release requires at least 90 percent.","answers":["80","2","hold"],"output":"How many checks failed?\nThe release threshold is 90%. Type ship or hold.\nRelease held. Inspect the failures before revising the prompt."},
       {"id":"project-llm-speed","lessonId":"llm-throughput","title":"Project · Choose a local model","engine":"project","goal":"A generates 60 tokens in 3 seconds. Type its generation rate as digits.","hint":"Divide generated tokens by generation seconds. Compare only models that met the quality bar.","answers":["20","15","A"],"output":"B generates 60 tokens in 4 seconds. Enter its rate.\nBoth pass the same quality test. Enter the faster model letter.\nA wins this throughput comparison. Prompt processing and startup are separate costs."}
     ]
+  },
+  {
+    "id":"english","title":"English",
+    "description":"Read number words and follow signs with visual clues. Pre-A1 starter lessons.",
+    "modules":[{"level":"Pre-A1","title":"Words and symbols","file":"english-start"}],
+    "activities":[]
   }
 ]
