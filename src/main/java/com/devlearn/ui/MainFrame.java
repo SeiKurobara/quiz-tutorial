@@ -8,6 +8,7 @@ import com.devlearn.controller.Page;
 import com.devlearn.model.AppSettings;
 import com.devlearn.mastery.LearningPath;
 import com.devlearn.mastery.Mastery;
+import com.devlearn.mastery.StudyPlan;
 import com.devlearn.service.SettingsService;
 import com.devlearn.ui.components.CardPanel;
 import com.formdev.flatlaf.FlatLaf;
@@ -38,6 +39,7 @@ public final class MainFrame extends JFrame {
     private final JPanel mastery = panel(new BorderLayout());
     private LearningPath path;
     private Mastery achievements;
+    private StudyPlan studyPlan;
     private final GitLab gitLab;
     private final LinuxLab linuxLab;
     private final DockerLab dockerLab;
@@ -298,10 +300,39 @@ public final class MainFrame extends JFrame {
         if (context.courses().stream().anyMatch(c -> c.id().equals("docker"))) refreshDockerSkills();
         dashboard.removeAll();
         dashboard.add(new DashboardPanel(controller, fontSize, summary, this::openLesson, this::openCourse, appearance(), this::openRoadmap));
+        refreshStudyPlan();
         progressView.removeAll();
         progressView.add(new ProgressPanel(summary, fontSize));
         pages.revalidate();
         pages.repaint();
+    }
+
+    private void refreshStudyPlan() {
+        var progress=context.progress().current();
+        studyPlan=StudyPlan.build(achievements,progress,path,java.time.Clock.systemDefaultZone());
+        var panel=(MasteryPanel)mastery.getComponent(0);
+        panel.studyPlan(new StudyPanel(studyPlan,progress.studyReviews(),fontSize,this::openLesson,
+                this::startExercise,this::reviewTopic,this::adaptivePractice));
+        ((DashboardPanel)dashboard.getComponent(0)).studyPlan(studyPlan.summary(),() -> {
+            controller.navigate(MASTERY);
+            panel.showStudyPlan();
+        });
+    }
+
+    private void adaptivePractice(StudyPlan.Item item) {
+        if (quizzes==null || !path.topicReady(item.id()) || !path.unlocked(item.id())) return;
+        var dialog=new JDialog(this,"Adaptive practice · No checkpoint credit",Dialog.ModalityType.APPLICATION_MODAL);
+        dialog.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        var session=new QuizzesPanel(context.quizzes(),context.progress(),this::refreshStudyPlan,fontSize,
+                context.curriculum().reviews());
+        dialog.setContentPane(session);
+        var root=dialog.getRootPane();
+        Availability.install(root);
+        root.registerKeyboardAction(e -> dialog.dispose(),KeyStroke.getKeyStroke("ESCAPE"),JComponent.WHEN_IN_FOCUSED_WINDOW);
+        dialog.setSize(Math.min(getWidth()-32,980),Math.min(getHeight()-32,750));
+        dialog.setLocationRelativeTo(this);
+        session.openStudy(item,dialog::dispose,appearance());
+        dialog.setVisible(true);
     }
 
     private void refreshDockerSkills() {
@@ -320,6 +351,8 @@ public final class MainFrame extends JFrame {
     }
 
     private void showPage(Page page) {
+        if ((page==DASHBOARD || page==MASTERY) && studyPlan!=null && !studyPlan.today().equals(java.time.LocalDate.now()))
+            refreshStudyPlan();
         if (page == COURSES && courses != null) courses.refresh();
         title.setText(page.title());
         setTitle(page.title() + " · DevLearn");
@@ -562,7 +595,7 @@ public final class MainFrame extends JFrame {
         reset.setName("resetProgress");
         reset.addActionListener(e -> {
             int result = JOptionPane.showConfirmDialog(this,
-                    "Clear all lesson and exercise completions, lab skills, recent lessons and quiz attempts?",
+                    "Clear all lesson and exercise completions, lab skills, recent lessons, quiz attempts and study reviews?",
                     "Reset learning progress", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
             if (result != JOptionPane.YES_OPTION) return;
             context.progress().reset();

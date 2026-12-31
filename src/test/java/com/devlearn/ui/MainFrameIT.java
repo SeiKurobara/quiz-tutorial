@@ -483,6 +483,52 @@ class MainFrameIT {
         return image;
     }
 
+    @Test void adaptiveStudyUsesSeparateResultsAndPreservesGradedDraft() throws Exception {
+        onEdt(() -> {
+            click("dashboard.study");
+            assertThat(component("study.practice",AbstractButton.class).isEnabled()).isFalse();
+            click("nav.COURSES");
+            click("course.linux");
+            click("lesson.linux-1");
+            click("lesson.complete");
+            click("lesson.practice");
+            var input=component("practice.input",JTextField.class);
+            input.setText("pwd");
+            input.postActionEvent();
+            click("practice.next");
+            input.setText("pwd -P");
+            input.postActionEvent();
+            click("practice.back");
+            click("lesson.review");
+            component("quiz.answer",JTextField.class).setText("draft");
+            click("nav.DASHBOARD");
+            click("dashboard.study");
+            var before=context.progress().current();
+            assertThat(component("study.details",javax.swing.JTextArea.class).getText()).contains("Guided");
+            labDialog("study.practice",dialog -> {
+                assertThat(find(dialog,"quiz.hint")).isNotNull();
+                ((JTextField)find(dialog,"quiz.answer")).setText("-L");
+                ((AbstractButton)find(dialog,"quiz.next")).doClick(0);
+                ((JTextField)find(dialog,"quiz.answer")).setText("pwd -P");
+                ((AbstractButton)find(dialog,"quiz.next")).doClick(0);
+                for (int i=0;find(dialog,"quiz.option."+i) instanceof AbstractButton choice;i++)
+                    if ("pwd".equals(choice.getActionCommand())) choice.doClick(0);
+                ((AbstractButton)find(dialog,"quiz.submit")).doClick(0);
+                assertThat(((javax.swing.JTextArea)find(dialog,"quiz.feedback")).getText()).contains("no quiz credit");
+            });
+            var after=context.progress().current();
+            assertThat(after.studyReviews()).hasSize(1);
+            assertThat(after.studyReviews().getFirst().percent()).isEqualTo(100);
+            assertThat(after).usingRecursiveComparison().ignoringFields("studyReviews").isEqualTo(before);
+            assertThat(component("study.summary",javax.swing.JLabel.class).getText()).contains("1/3");
+            assertThat(component("study.details",javax.swing.JTextArea.class).getText()).contains("Standard","checkpoint");
+            click("nav.QUIZZES");
+            assertThat(component("quiz.answer",JTextField.class).getText()).isEqualTo("draft");
+            click("nav.COURSES");
+            assertThat(component("lesson.next",AbstractButton.class).isEnabled()).isFalse();
+        });
+    }
+
     @Test void dockerLabSharesEngineAndSavesOnlyVerifiedSkills() throws Exception {
         onEdt(() -> {
             frame.setSize(960,640);

@@ -17,6 +17,7 @@ import java.awt.*;
 
 public final class DashboardPanel extends JPanel {
     private final int fontSize;
+    private final JButton study=new JButton();
     private final Color muted = new Color(FlatLaf.isLafDark() ? 0xCBD5E1 : 0x475569);
 
     public DashboardPanel(NavigationController controller, int fontSize, LearningSummary summary,
@@ -38,6 +39,7 @@ public final class DashboardPanel extends JPanel {
         content.add(welcome(summary, openLesson), BorderLayout.NORTH);
         content.add(quickAccess);
         var paths = row(new GridLayout(0, 1, 0, 6));
+        if (!summary.courses().isEmpty()) paths.add(study);
         paths.add(shortcuts());
         if (summary.path() != null && !summary.courses().isEmpty()) {
             var all = summary.lessons();
@@ -116,6 +118,14 @@ public final class DashboardPanel extends JPanel {
         scroll.getVerticalScrollBar().setUnitIncrement(fontSize * 2);
         scroll.getHorizontalScrollBar().setUnitIncrement(fontSize * 2);
         add(scroll);
+    }
+
+    void studyPlan(String summary,Runnable open) {
+        study.setName("dashboard.study");
+        study.setText("Study plan · "+summary);
+        study.setToolTipText(study.getText());
+        for (var listener : study.getActionListeners()) study.removeActionListener(listener);
+        study.addActionListener(e -> open.run());
     }
 
     private JPanel welcome(LearningSummary summary, Consumer<String> openLesson) {

@@ -57,6 +57,14 @@ public final class MasteryPanel extends JPanel {
         add(tabs);
     }
 
+    void studyPlan(StudyPanel study) {
+        int index=tabs.indexOfTab("Study plan");
+        if (index<0) tabs.addTab("Study plan",study);
+        else tabs.setComponentAt(index,study);
+    }
+
+    void showStudyPlan() { tabs.setSelectedIndex(tabs.indexOfTab("Study plan")); }
+
     void gitSkills(java.util.Set<String> saved, Consumer<Mode> open) {
         skills("git","Git",GitGuide.SKILLS,saved,open,m -> m.goal,"Predict HEAD in Guide, solve the challenge and select Save skill.");
     }

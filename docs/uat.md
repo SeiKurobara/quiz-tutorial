@@ -1,4 +1,4 @@
-# DevLearn 1.0.0-rc.11.6 acceptance walkthrough
+# DevLearn 1.0.0-rc.12 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
@@ -14,6 +14,10 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| Open Dashboard → Study plan on a fresh profile. Filter by subject. | Only unlocked topics appear. Disabled practice and quiz actions explain what remains. |
+| Complete a lesson and its labs, enter a graded quiz draft, then return to Study plan and pass Adaptive practice. | The daily count increases once. The graded draft is intact; no XP or checkpoint credit is awarded. |
+| Pass a full topic quiz, then miss a question during practice. | The next lesson stays unlocked. The weak topic is prioritized and the next practice round starts with missed questions. |
+| Reopen the profile and inspect Mastery → Study plan. | Recent scores and review dates persist. A second same-day pass does not increase the daily count or extend the interval. |
 | Open Docker Visual Lab → Port conflict. Try to launch web on 8080:80, stop old and retry. | The first launch fails without creating a container. The retry succeeds. |
 | In Image layers, build site:v1 and run site. Edit the page and rebuild the tag. | Images reflects the new page, but the original container retains its earlier snapshot. |
 | In Networking, try `probe web cache:6379` before and after connecting both to a custom network. | Only the connected pair succeeds. Connections lists both endpoints. |

@@ -77,6 +77,11 @@ public final class JsonProgressRepository implements ProgressRepository {
             if (!object.has("gitSkills")) object.putArray("gitSkills");
             if (!object.has("linuxSkills")) object.putArray("linuxSkills");
             if (!object.has("dockerSkills")) object.putArray("dockerSkills");
+            if (!object.has("studyReviews")) object.putArray("studyReviews");
+            for (var attempt : object.path("attempts")) {
+                if (attempt instanceof com.fasterxml.jackson.databind.node.ObjectNode row && !row.has("missed"))
+                    row.putArray("missed");
+            }
             return JSON.treeToValue(object, UserProgress.class);
         }
     }

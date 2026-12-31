@@ -51,6 +51,34 @@ Hover over or click a disabled action for its reason. Press **F1** or choose
 The lesson tracker shows remaining work and links to the next unfinished
 activity or topic quiz. These shortcuts follow the normal unlock rules.
 
+## Adaptive study plan
+
+Open **Dashboard → Study plan** or **Mastery → Study plan**. Select a
+subject or use the combined list. It prioritizes recent weak scores,
+due reviews and unfinished checkpoints, then suggests accessible lessons.
+The selected topic explains the recommendation and links to the lesson,
+the next unfinished lab and any available quiz. For a weak topic with a
+required predecessor, the plan offers a prerequisite review.
+
+The daily goal is to score at least 80% on up to three different topics
+per local calendar day. Both full topic quizzes and adaptive practice
+count toward this goal. Repeating a topic on the same day counts once.
+Only the full topic quiz awards checkpoint credit. Adaptive practice opens
+separately, so it does not replace an unfinished graded quiz or earn XP.
+
+Practice uses the installed questions and answer keys. It starts with
+lesson tips and evidence, removes hints after a pass, and asks for recall
+before revealing choices after spaced success and a perfect latest score.
+Missed questions come first. New results store missed question IDs, not
+typed answers. Legacy scores inform scheduling without guessing which
+questions were missed.
+
+Reviews are due after 1, 3, 7, 14 and then 30 days. An early pass keeps
+the current date. A score below 80% restarts the schedule without revoking
+an earlier checkpoint. The retention count reports passed checks out of
+checks taken on or after their due date. The last five results are labeled
+by date and type. Settings → Reset learning progress also clears this history.
+
 ## Docker Visual Lab
 
 Open **Courses → Docker Basics → Open Docker Visual Lab**, or launch the

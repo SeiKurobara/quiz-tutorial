@@ -81,28 +81,35 @@ public final class ProgressService implements AutoCloseable {
 
     private void updateLearning(java.util.Set<String> lessons,java.util.Set<String> exercises,
                                 java.util.List<QuizAttempt> attempts,java.util.List<String> recent,java.util.Set<String> solo) {
-        update(new UserProgress(lessons,exercises,attempts,recent,solo,progress.gitSkills(),progress.linuxSkills(),progress.dockerSkills()));
+        update(new UserProgress(lessons,exercises,attempts,recent,solo,progress.gitSkills(),progress.linuxSkills(),progress.dockerSkills(),progress.studyReviews()));
+    }
+
+    public synchronized void recordStudyReview(QuizAttempt attempt) {
+        var reviews = new ArrayList<>(progress.studyReviews());
+        if (reviews.stream().noneMatch(a -> a.id().equals(attempt.id()))) reviews.add(attempt);
+        update(new UserProgress(progress.lessons(),progress.exercises(),progress.attempts(),progress.recent(),
+                progress.unassisted(),progress.gitSkills(),progress.linuxSkills(),progress.dockerSkills(),reviews));
     }
 
     public synchronized void recordGitSkill(String id) {
         var skills = new HashSet<>(progress.gitSkills());
         skills.add(id);
         update(new UserProgress(progress.lessons(),progress.exercises(),progress.attempts(),progress.recent(),
-                progress.unassisted(),skills,progress.linuxSkills(),progress.dockerSkills()));
+                progress.unassisted(),skills,progress.linuxSkills(),progress.dockerSkills(),progress.studyReviews()));
     }
 
     public synchronized void recordLinuxSkill(String id) {
         var skills = new HashSet<>(progress.linuxSkills());
         skills.add(id);
         update(new UserProgress(progress.lessons(),progress.exercises(),progress.attempts(),progress.recent(),
-                progress.unassisted(),progress.gitSkills(),skills,progress.dockerSkills()));
+                progress.unassisted(),progress.gitSkills(),skills,progress.dockerSkills(),progress.studyReviews()));
     }
 
     public synchronized void recordDockerSkill(String id) {
         var skills = new HashSet<>(progress.dockerSkills());
         skills.add(id);
         update(new UserProgress(progress.lessons(),progress.exercises(),progress.attempts(),progress.recent(),
-                progress.unassisted(),progress.gitSkills(),progress.linuxSkills(),skills));
+                progress.unassisted(),progress.gitSkills(),progress.linuxSkills(),skills,progress.studyReviews()));
     }
 
     private void update(UserProgress next) {

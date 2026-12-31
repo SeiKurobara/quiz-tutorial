@@ -6,6 +6,7 @@ import com.devlearn.visual.DecoderQuestion;
 import com.devlearn.model.QuestionType;
 import com.devlearn.model.Quiz;
 import com.devlearn.model.QuizAttempt;
+import com.devlearn.mastery.StudyPlan;
 import com.devlearn.quiz.QuizEvaluator;
 import com.devlearn.service.ProgressService;
 import com.devlearn.service.QuizService;
@@ -39,6 +40,8 @@ public final class QuizzesPanel extends JPanel {
     private java.util.function.Consumer<String> back;
     private String topicId;
     private Assessment assessment;
+    private StudyPlan.Item study;
+    private Runnable closeStudy;
     private java.util.function.Predicate<String> cleared = id -> false;
     private java.util.function.Function<String, String> foundationHelp = id -> "Complete the foundation checkpoints first.";
     private com.devlearn.model.AppSettings.Appearance appearance = com.devlearn.model.AppSettings.Appearance.defaults();
@@ -135,6 +138,18 @@ public final class QuizzesPanel extends JPanel {
         start(selected.quiz());
     }
 
+    /** Called only on a separate panel, so a graded quiz can stay open behind the dialog. */
+    void openStudy(StudyPlan.Item item, Runnable close, com.devlearn.model.AppSettings.Appearance style) {
+        study=item;
+        closeStudy=close;
+        appearance=style;
+        start(item.practice(reviews.get(item.id())));
+    }
+
+    private JButton exitButton() {
+        return study==null ? button("list","All quizzes",this::reset) : button("close","Close practice",closeStudy);
+    }
+
     public void openQuiz(String courseId) {
         if (!foundationReady.test(courseId)) return;
         assessment = null;
@@ -166,7 +181,7 @@ public final class QuizzesPanel extends JPanel {
         JPanel header = row(new BorderLayout());
         header.add(heading(reviewing ? "Score: %d/%d  (%d%%)".formatted(result.correct(), count, result.percent())
                 : quiz.title(), reviewing ? "score" : "title"));
-        header.add(button("list", "All quizzes", this::reset), BorderLayout.EAST);
+        header.add(exitButton(), BorderLayout.EAST);
 
         CardPanel card = card();
         card.setLayout(new ReadingPage.Stack(12));
@@ -180,6 +195,11 @@ public final class QuizzesPanel extends JPanel {
         card.add(new JLabel((reviewing ? "Review " : "Question ") + (index + 1) + " of " + count
                 + (reviewing ? "" : "   ·   " + instruction)));
         card.add(text("prompt", question.prompt(), true));
+        if (study!=null && !reviewing && study.level()==StudyPlan.Level.GUIDED) {
+            var help=new StringBuilder("Lesson tip: ").append(study.lesson().tip());
+            for (var source : service.sources(question)) help.append("\n").append(source.excerpt());
+            card.add(text("hint",help.toString(),false));
+        }
         JPanel actions = row(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         JButton previous = button("previous", "Previous");
         Availability.set(previous, index > 0, "This is the first question.");
@@ -196,7 +216,8 @@ public final class QuizzesPanel extends JPanel {
                 actions.add(button("lesson", "Review lesson", () -> back.accept(sources.getFirst().lessonId())));
             }
             if (!last) actions.add(next);
-            JButton retry = button("retry", "Retry", () -> start(quiz));
+            JButton retry = study==null ? button("retry", "Retry", () -> start(quiz))
+                    : button("done","Finish review",closeStudy);
             actions.add(retry);
             focus = last ? retry : next;
         } else {
@@ -207,6 +228,22 @@ public final class QuizzesPanel extends JPanel {
             actions.add(next);
             focus = answers.getComponent(0) instanceof JPanel line
                     ? (JComponent) line.getComponent(0) : (JComponent) answers.getComponent(0);
+            if (study!=null && study.level()==StudyPlan.Level.RECALL && !question.options().isEmpty()
+                    && !responses.containsKey(question.id())) {
+                var reveal=button("reveal","Recall first, then show choices");
+                answers.setVisible(false);
+                Availability.set(next,false,"Reveal the choices before continuing.");
+                reveal.addActionListener(e -> {
+                    answers.setVisible(true);
+                    reveal.setVisible(false);
+                    Availability.set(next,true,"");
+                    answers.getComponent(0).requestFocusInWindow();
+                    card.revalidate();
+                    card.repaint();
+                });
+                card.add(reveal);
+                focus=reveal;
+            }
         }
         saveCurrent = save;
         previous.addActionListener(e -> {
@@ -280,9 +317,14 @@ public final class QuizzesPanel extends JPanel {
     private void submit() {
         if (result != null) return;
         result = service.evaluate(quiz, responses);
-        String attemptId = assessment != null ? assessment.id() : topicId == null ? quiz.courseId() : "topic:" + topicId;
-        progress.record(new QuizAttempt(UUID.randomUUID().toString(), attemptId, result.correct(),
-                result.total(), System.currentTimeMillis()));
+        String attemptId = study!=null ? "topic:"+study.id() : assessment != null ? assessment.id()
+                : topicId == null ? quiz.courseId() : "topic:" + topicId;
+        var missed=result.reviews().stream().filter(r -> !r.correct()).map(r -> r.question().id())
+                .collect(java.util.stream.Collectors.toSet());
+        var attempt=new QuizAttempt(UUID.randomUUID().toString(), attemptId, result.correct(),
+                result.total(), System.currentTimeMillis(),missed);
+        if (study==null) progress.record(attempt);
+        else progress.recordStudyReview(attempt);
         changed.run();
         showResults();
     }
@@ -303,7 +345,7 @@ public final class QuizzesPanel extends JPanel {
         saveCurrent = () -> {};
         var header = row(new BorderLayout());
         header.add(heading(quiz.title() + " results", "title"));
-        header.add(button("list", "All quizzes", this::reset), BorderLayout.EAST);
+        header.add(exitButton(), BorderLayout.EAST);
         var panel = card();
         panel.add(heading("Score: %d/%d  (%d%%)".formatted(result.correct(), result.total(),
                 result.percent()), "score"), BorderLayout.NORTH);
@@ -316,12 +358,15 @@ public final class QuizzesPanel extends JPanel {
                 : "This attempt is below 80%. Review your answers and retry. Your best score is kept.";
         if (assessment != null) advice = (result.percent() >= assessment.pass() ? "Passed" : "Review and retry")
                 + " · Target: " + assessment.pass() + "%. This assessment is optional.";
+        if (study!=null) advice = (result.percent()>=com.devlearn.mastery.Mastery.PASS
+                ? "Study goal met. Your next review is in Study plan." : "Review the explanations. Missed questions come first next time.")
+                +" Practice only · no quiz credit or XP.";
         panel.add(text("feedback", advice, false), BorderLayout.SOUTH);
         var actions = row(new FlowLayout(FlowLayout.RIGHT));
         if (topicId != null && back != null) actions.add(button("back", "Back to lesson", () -> back.accept(topicId)));
         var review = button("review", "Review answers", () -> showQuestion(0));
         actions.add(review);
-        actions.add(button("retry", "Retry", () -> start(quiz)));
+        if (study==null) actions.add(button("retry", "Retry", () -> start(quiz)));
         display(header, panel, actions, review);
     }
 
@@ -347,7 +392,7 @@ public final class QuizzesPanel extends JPanel {
         var canvas = new ReadingPage();
         if (quiz != null) {
             canvas.add(new CourseBanner(quiz.courseId(), service.quiz(quiz.courseId()).title(),
-                    assessment != null ? "Assessment" : topicId == null ? "Foundation quiz" : "Topic quiz", appearance));
+                    study!=null ? "Practice only · "+study.level() : assessment != null ? "Assessment" : topicId == null ? "Foundation quiz" : "Topic quiz", appearance));
         }
         canvas.add(header);
         canvas.add(content);

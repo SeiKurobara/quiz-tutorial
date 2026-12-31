@@ -11,7 +11,9 @@ and optional Git skills in Mastery. RC.11.5 adds an in-memory Linux project,
 filesystem permissions, streams, environment, processes, service recovery
 and optional Linux skills. RC.11.6 adds Docker image layers, container
 lifecycle, networking, volumes, resource limits, a Compose recovery project
-and optional Docker skills. RC.12 targets adaptive learning and mastery.
+and optional Docker skills. RC.12 adds a daily study plan, adaptive practice,
+weak-topic and prerequisite recommendations, and spaced retention checks.
+RC.13 targets the English curriculum.
 The following are release targets, not claims of completion.
 
 | Phase | Scope | Target |

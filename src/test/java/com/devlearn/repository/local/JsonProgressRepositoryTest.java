@@ -18,13 +18,16 @@ import static org.assertj.core.api.Assertions.*;
 class JsonProgressRepositoryTest {
     @Test void upgradesLegacyProgressWithoutInventingHintHistory(@TempDir Path directory) throws Exception {
         var file = Files.writeString(directory.resolve("progress.json"), """
-                {"lessons":["linux-1"],"exercises":["linux-1"],"attempts":[],"recent":["linux-1"]}
+                {"lessons":["linux-1"],"exercises":["linux-1"],"attempts":[
+                {"id":"old","courseId":"topic:linux-1","correct":2,"total":3,"timestamp":42}],"recent":["linux-1"]}
                 """);
         var saved = new JsonProgressRepository(file).load();
         assertThat(saved.unassisted()).isEmpty();
         assertThat(saved.gitSkills()).isEmpty();
         assertThat(saved.linuxSkills()).isEmpty();
         assertThat(saved.dockerSkills()).isEmpty();
+        assertThat(saved.studyReviews()).isEmpty();
+        assertThat(saved.attempts()).containsExactly(new QuizAttempt("old","topic:linux-1",2,3,42));
         assertThat(saved.exercises()).containsExactly("linux-1");
         assertThat(saved.lessons()).containsExactly("linux-1");
     }
@@ -36,6 +39,9 @@ class JsonProgressRepositoryTest {
         var repo = new JsonProgressRepository(file);
         var service = new com.devlearn.service.ProgressService(repo);
         try (service) {
+            var review=new QuizAttempt("review","topic:git-1",1,2,50,Set.of("git-1-check"));
+            service.recordStudyReview(review);
+            service.recordStudyReview(review);
             service.recordGitSkill("REVIEW");
             service.recordDockerSkill("STACK");
             service.recordLinuxSkill("REPORT");
@@ -53,12 +59,15 @@ class JsonProgressRepositoryTest {
         assertThat(saved.unassisted()).containsExactly("a");
         assertThat(saved.lessons()).containsExactlyInAnyOrder("git-1","git-2");
         assertThat(saved.attempts()).hasSize(1);
+        assertThat(saved.studyReviews()).hasSize(1);
+        assertThat(saved.studyReviews().getFirst().missed()).containsExactly("git-1-check");
         Files.writeString(file,"{");
         assertThat(repo.load()).isEqualTo(saved);
         repo.reset();
         assertThat(repo.load().gitSkills()).isEmpty();
         assertThat(repo.load().linuxSkills()).isEmpty();
         assertThat(repo.load().dockerSkills()).isEmpty();
+        assertThat(repo.load().studyReviews()).isEmpty();
     }
 
     @Test
