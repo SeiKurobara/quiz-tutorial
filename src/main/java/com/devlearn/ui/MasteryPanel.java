@@ -181,6 +181,7 @@ public final class MasteryPanel extends JPanel {
         text(rules, "points", "Lesson +" + Mastery.LESSON_XP + "   ·   Lab +" + Mastery.LAB_XP
                 + "   ·   Project +100   ·   Foundation pass +" + Mastery.QUIZ_XP
                 + "\nPerfect quiz +50   ·   Module +150   ·   Course +500"
+                + "\nEnglish awards its course bonus once at the foundation checkpoint."
                 + "\nMaster every lesson and lab and score at least " + Mastery.PASS + "% on each quiz.", false);
         int i = 0;
         for (var badge : mastery.badges()) {

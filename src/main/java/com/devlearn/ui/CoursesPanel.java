@@ -3,6 +3,7 @@ package com.devlearn.ui;
 import com.devlearn.model.Course;
 import com.devlearn.curriculum.Topic;
 import com.devlearn.mastery.LearningPath;
+import com.devlearn.mastery.EnglishDiagnostic;
 import java.util.Map;
 import com.devlearn.model.CourseModule;
 import com.devlearn.model.Example;
@@ -208,6 +209,31 @@ public final class CoursesPanel extends JPanel {
             card.add(pair(primary("course.start", label, () -> openLesson(next.id())), quizButton()));
         }
         if (roadmap != null) card.add(button("course.map." + item.id(), "View roadmap", () -> roadmap.accept(item.id())));
+        if (!library && item.id().equals("english") && english != null) {
+            var results = progress.current().englishDiagnostic();
+            card.add(button("course.diagnostic", results.isEmpty() ? "Try the optional starter check" : "Retake starter check", () -> {
+                new EnglishCheck(SwingUtilities.getWindowAncestor(this), item, english, path, progress,
+                        fontSize, this::openLesson).setVisible(true);
+                refresh();
+            }));
+            if (!results.isEmpty()) {
+                EnglishDiagnostic.recommend(item, results, path).ifPresent(advice -> {
+                    card.add(body(advice.reason()));
+                    card.add(button("course.recommendation", "Open " + advice.next().title(),
+                            () -> openLesson(advice.next().id())));
+                });
+                var report = body(EnglishDiagnostic.report(item, english, results));
+                report.setVisible(false);
+                var toggle = button("course.report", "Show starter results");
+                toggle.addActionListener(e -> {
+                    report.setVisible(!report.isVisible());
+                    toggle.setText(report.isVisible() ? "Hide starter results" : "Show starter results");
+                    page.revalidate();
+                });
+                card.add(toggle);
+                card.add(report);
+            }
+        }
         if (!library && gitLab != null && item.id().equals("git"))
             card.add(button("course.gitLab", "Open Git Visual Lab", () -> gitLab.open(this)));
         if (!library && linuxLab != null && item.id().equals("linux"))

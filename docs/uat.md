@@ -1,11 +1,11 @@
-# DevLearn 1.0.0-rc.13.0 acceptance walkthrough
+# DevLearn 1.0.0-rc.13.1 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
 
 ```powershell
 $profileDir = Join-Path $env:TEMP ("devlearn-uat-" + [guid]::NewGuid())
-java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.0.jar
+java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.1.jar
 ```
 
 Reuse the same `$profileDir` for the restart check. The first launch should
@@ -14,6 +14,10 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| Open Courses → English → Try the optional starter check. Answer `four`, `down`, then Not sure for the rest. | Submission requires all eight responses. The report gives evidence for uncertain topics. The suggested next action opens How many tickets? before the locked alphabet lesson. No grade or XP is awarded. |
+| Cancel a retake and restart. Open English → Show starter results. | The previous eight outcomes remain available. Reset learning progress on the disposable profile clears them. |
+| Complete Words and symbols and inspect Letters and sounds. | The foundation quiz is available. Read a name badge unlocks; Join three sounds still requires its predecessor. |
+| Complete the remaining lessons and open Mastery → English skills. | Reading, vocabulary and grammar reflect graded topic attempts. Pronunciation, speaking, writing and listening remain unassessed. |
 | Open Courses → English → How many tickets? → Show sources offline. | CEFR, Cambridge and the spacing study appear with their links. The second topic is locked. |
 | Mark complete, practise `one` and `two`, then answer `three`, `one`, `two`, `four` on the topic quiz. | Follow the arrows unlocks. Mastery → English skills shows Vocabulary 4/4 and Reading not assessed. |
 | Restart, then complete adaptive practice for Number words. | The vocabulary result persists. Practice appears in Study plan without replacing graded skill results. |

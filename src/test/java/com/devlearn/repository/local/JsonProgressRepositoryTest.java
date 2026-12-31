@@ -27,6 +27,7 @@ class JsonProgressRepositoryTest {
         assertThat(saved.linuxSkills()).isEmpty();
         assertThat(saved.dockerSkills()).isEmpty();
         assertThat(saved.studyReviews()).isEmpty();
+        assertThat(saved.englishDiagnostic()).isEmpty();
         assertThat(saved.attempts()).containsExactly(new QuizAttempt("old","topic:linux-1",2,3,42));
         assertThat(saved.exercises()).containsExactly("linux-1");
         assertThat(saved.lessons()).containsExactly("linux-1");
@@ -38,7 +39,9 @@ class JsonProgressRepositoryTest {
                 """);
         var repo = new JsonProgressRepository(file);
         var service = new com.devlearn.service.ProgressService(repo);
+        var diagnostic = java.util.Map.of("english-count", com.devlearn.model.UserProgress.DiagnosticResult.UNSURE);
         try (service) {
+            service.recordEnglishDiagnostic(diagnostic);
             var review=new QuizAttempt("review","topic:git-1",1,2,50,Set.of("git-1-check"));
             service.recordStudyReview(review);
             service.recordStudyReview(review);
@@ -60,6 +63,7 @@ class JsonProgressRepositoryTest {
         assertThat(saved.lessons()).containsExactlyInAnyOrder("git-1","git-2");
         assertThat(saved.attempts()).hasSize(1);
         assertThat(saved.studyReviews()).hasSize(1);
+        assertThat(saved.englishDiagnostic()).isEqualTo(diagnostic);
         assertThat(saved.studyReviews().getFirst().missed()).containsExactly("git-1-check");
         Files.writeString(file,"{");
         assertThat(repo.load()).isEqualTo(saved);
@@ -68,6 +72,7 @@ class JsonProgressRepositoryTest {
         assertThat(repo.load().linuxSkills()).isEmpty();
         assertThat(repo.load().dockerSkills()).isEmpty();
         assertThat(repo.load().studyReviews()).isEmpty();
+        assertThat(repo.load().englishDiagnostic()).isEmpty();
     }
 
     @Test

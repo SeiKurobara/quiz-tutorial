@@ -483,6 +483,38 @@ class MainFrameIT {
         return image;
     }
 
+    @Test void englishDiagnosticRecommendsPrerequisitesWithoutAwardingCredit() throws Exception {
+        onEdt(() -> {
+            click("nav.COURSES");
+            click("course.english");
+            var before = context.progress().current();
+            labDialog("course.diagnostic", dialog -> {
+                var submit = (AbstractButton)find(dialog,"english.submit");
+                assertThat(submit.isEnabled()).isFalse();
+                var topics = java.util.List.of("count","signs","alphabet","blend","hello","things","date","be");
+                int[] choices = {1,0,3,1,0,2,1,1};
+                for (int i=0; i<topics.size(); i++) {
+                    ((AbstractButton)find(dialog,"english.english-"+topics.get(i)+"."+choices[i])).doClick(0);
+                }
+                assertThat(submit.isEnabled()).isTrue();
+                submit.doClick(0);
+                var report = (javax.swing.JTextArea)find(dialog,"english.report");
+                assertThat(report.getText()).contains("Read a name badge · Unsure", "Build a first sentence · Review",
+                        "We are here", "How many tickets? · Matched");
+                assertThat(((AbstractButton)find(dialog,"english.next")).getText()).contains("How many tickets?");
+            });
+            var after = context.progress().current();
+            assertThat(after.englishDiagnostic()).hasSize(8);
+            assertThat(after).usingRecursiveComparison().ignoringFields("englishDiagnostic").isEqualTo(before);
+            labDialog("course.diagnostic", dialog ->
+                    ((AbstractButton)find(dialog,"english.english-count.0")).doClick(0));
+            assertThat(context.progress().current()).isEqualTo(after);
+            assertThat(component("lesson.english-signs",AbstractButton.class).isEnabled()).isFalse();
+            click("course.recommendation");
+            assertThat(component("lesson.next",AbstractButton.class).isEnabled()).isFalse();
+        });
+    }
+
     @Test void englishEvidenceAndSkillScoreFollowTheGradedCheckpoint() throws Exception {
         onEdt(() -> {
             click("nav.COURSES");

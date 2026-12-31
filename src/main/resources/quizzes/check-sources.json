@@ -1,5 +1,8 @@
 {
   "english-count":["three","3"], "english-signs":["up","3"],
+  "english-alphabet":["m","3"], "english-blend":["tap","3"],
+  "english-hello":["name","3"], "english-things":["wallet","3"],
+  "english-date":["at","3"], "english-be":["is","3"],
   "linux-1":["-L","2"], "linux-2":["-d","5"], "linux-3":["-","3"], "linux-4":["2","3"],
   "git-1":["??","2"], "git-2":["-p","4"], "git-3":["--stat","4"], "git-4":["1","4"],
   "docker-1":["Server","1"], "docker-2":["-q","4"], "docker-3":["--no-trunc","5"], "docker-4":["-a","3"],

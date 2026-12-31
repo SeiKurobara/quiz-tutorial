@@ -598,7 +598,7 @@ public final class MainFrame extends JFrame {
         reset.setName("resetProgress");
         reset.addActionListener(e -> {
             int result = JOptionPane.showConfirmDialog(this,
-                    "Clear all lesson and exercise completions, lab skills, recent lessons, quiz attempts and study reviews?",
+                    "Clear lesson and exercise completions, lab skills, recent lessons, quiz attempts, study reviews and English diagnostic results?",
                     "Reset learning progress", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
             if (result != JOptionPane.YES_OPTION) return;
             context.progress().reset();

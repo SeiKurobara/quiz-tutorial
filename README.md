@@ -14,13 +14,13 @@ Choose **Next challenge**, solve the physical-path exercise, then use
 Next, experiment with `ls -a`
 and `ls -A`: which one hides the current and parent directory entries?
 
-- Five subjects with 33 modules, 151 lessons and 755 examples.
-  Search 151 entries in Reference, including command meanings,
+- Five subjects with 35 modules, 157 lessons and 785 examples.
+  Search 157 entries in Reference, including command meanings,
   trivia, history and clearly labeled memory aids.
 - Guided examples, common mistakes, tips, self-checks and resettable simulations.
-- 12 stateful labs, 290 short-answer challenges, 20 three-step projects and one visual checkpoint.
+- 12 stateful labs, 302 short-answer challenges, 20 three-step projects and one visual checkpoint.
   Recall and project inputs match scripted syntax; they are never executed.
-- Five foundation quizzes and 151 topic quizzes with 613 distinct prompts.
+- Five foundation quizzes and 157 topic quizzes with 637 distinct prompts.
   After submission choose **Review answers** for the relevant lesson text,
   worked example or lab evidence. **Review lesson** opens the source.
   Unanswered questions count as incorrect. Retry starts a fresh attempt.
@@ -53,15 +53,27 @@ activity or topic quiz. These shortcuts follow the normal unlock rules.
 
 ## English starter lessons
 
-Open **Courses → English → How many tickets?** to practise number words.
+Open **Courses → English → Try the optional starter check**. Choose an
+answer or **Not sure** for each of eight samples. Submit for feedback,
+worked examples for missed or uncertain items and a suggested next lesson.
+If a topic is locked, the link opens its first unfinished prerequisite.
+Only the latest submitted topic outcomes are saved locally. Closing a
+retake before submission keeps the earlier results. The check gives no
+XP, checkpoint credit, grade or CEFR placement. Reset clears its results.
+
+Start with **How many tickets?** to practise number words.
 Complete both exercises and pass the topic quiz to unlock **Follow the arrows**.
-Use **Show sources** in either lesson for the learning objective, dictionary
+Continue with the alphabet, blending sounds, introductions, everyday
+objects, dates and times, and building sentences with *be*. Use **Show
+sources** in each lesson for the learning objective, language
 references and research supporting the review method. All answers are taught
 offline. Links are selectable text and no network connection is required.
 
 **Mastery → English skills** reports the latest graded results by skill.
-The two Pre-A1 pilots cover vocabulary and supported reading. The other
-five skills are unassessed. These results are not placement or certification.
+The Pre-A1 lessons cover vocabulary, supported reading and grammar.
+Sound blending checks written words, not pronunciation. The original
+English foundation quiz and bonus still belong to Words and symbols.
+Use the optional level review for all three modules.
 See the [research bibliography and curriculum policy](docs/english-research.md).
 
 ## Adaptive study plan

@@ -105,8 +105,14 @@ public record Mastery(List<Track> tracks, int xp, List<Badge> badges) {
             for (var module : track.course().modules()) {
                 if (module.lessons().stream().allMatch(l -> path.cleared(l.id()))) xp += 150;
             }
-            if (track.mastered()) xp += 500;
-            badges.add(new Badge(track.course().title() + " specialist", "Master " + track.course().title(), track.mastered()));
+            // Keep the RC.13.0 reward tied to its original foundation, even as new units arrive.
+            boolean english = track.course().id().equals("english");
+            boolean foundation = english && track.passed() && track.course().modules().getFirst().lessons()
+                    .stream().allMatch(lesson -> path.cleared(lesson.id()));
+            boolean earned = track.mastered() || foundation;
+            if (earned) xp += 500;
+            badges.add(new Badge(track.course().title() + " specialist",
+                    english ? "Complete Words and symbols and pass the English foundation quiz" : "Master " + track.course().title(), earned));
         }
         badges.add(new Badge("Flawless", "Get a perfect quiz score", perfect > 0));
         badges.add(new Badge("Project builder", "Finish a three-step project", projects > 0));

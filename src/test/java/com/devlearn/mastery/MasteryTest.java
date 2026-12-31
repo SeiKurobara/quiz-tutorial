@@ -56,6 +56,19 @@ class MasteryTest {
         assertFalse(snapshot(Set.of("a", "b"), Set.of("one", "two")).tracks().getFirst().mastered());
     }
 
+    @Test void addingEnglishUnitsPreservesStarterRewardButTracksRemainingWork() {
+        var first = new CourseModule("Words and symbols", List.of(A));
+        var starter = new Course("english","English","Course","Easy",10,List.of(first));
+        var expanded = new Course("english","English","Course","Easy",20,List.of(first,new CourseModule("More",List.of(B))));
+        var p = new UserProgress(Set.of("a"),Set.of("one","two"),List.of(new QuizAttempt("pass","english",2,2,1),
+                new QuizAttempt("a","topic:a",4,4,2)),List.of());
+        var initial = Mastery.from(List.of(starter),p,LABS,Set.of("a"));
+        var later = Mastery.from(List.of(expanded),p,LABS,Set.of("a","b"));
+        assertEquals(initial.xp(),later.xp());
+        assertTrue(later.badges().stream().anyMatch(b -> b.title().equals("English specialist") && b.earned()));
+        assertFalse(later.tracks().getFirst().mastered());
+    }
+
     @Test void emptyCatalogDoesNotAwardCompletion() {
         var empty = Mastery.from(List.of(), UserProgress.empty(), LABS);
         assertTrue(empty.badges().stream().noneMatch(Mastery.Badge::earned));

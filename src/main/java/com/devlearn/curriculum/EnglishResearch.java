@@ -7,7 +7,21 @@ import java.time.LocalDate;
 import java.util.*;
 
 /** Bundled evidence. A skill is credited only for a task explicitly assessing it. */
-public record EnglishResearch(String reviewed, List<Source> sources, Map<String, Alignment> lessons) {
+public record EnglishResearch(String reviewed, List<Source> sources, Map<String, Alignment> lessons,
+                              Map<String, Probe> diagnostic) {
+    public record Probe(String prompt, List<String> choices, String answer) {
+        public Probe {
+            choices = List.copyOf(choices);
+            if (prompt.isBlank() || choices.size() != 3 || Set.copyOf(choices).size() != 3 || !choices.contains(answer))
+                throw new IllegalArgumentException("Invalid diagnostic question");
+        }
+
+        public UserProgress.DiagnosticResult evaluate(String choice) {
+            if (choice == null) return UserProgress.DiagnosticResult.UNSURE;
+            if (!choices.contains(choice)) throw new IllegalArgumentException("Unknown diagnostic choice");
+            return answer.equals(choice) ? UserProgress.DiagnosticResult.MATCHED : UserProgress.DiagnosticResult.REVIEW;
+        }
+    }
     public enum Level {
         PRE_A1, A1, A2, B1, B2, C1, C2;
         @Override public String toString() { return this == PRE_A1 ? "Pre-A1" : name(); }
@@ -36,6 +50,9 @@ public record EnglishResearch(String reviewed, List<Source> sources, Map<String,
         LocalDate.parse(reviewed);
         sources = List.copyOf(sources);
         lessons = Map.copyOf(lessons);
+        diagnostic = Map.copyOf(diagnostic);
+        if (diagnostic.isEmpty() || !lessons.keySet().containsAll(diagnostic.keySet()))
+            throw new IllegalArgumentException("Invalid diagnostic topics");
         var index = new HashMap<String, Kind>();
         for (var source : sources) {
             if (index.put(source.id(), source.kind()) != null)
@@ -54,6 +71,10 @@ public record EnglishResearch(String reviewed, List<Source> sources, Map<String,
         for (var module : course.modules()) for (var lesson : module.lessons()) {
             String id = lesson.id();
             var alignment = lessons.get(id);
+            var probe = diagnostic.get(id);
+            if (probe != null && !lesson.examples().stream().map(com.devlearn.model.Example::command)
+                    .toList().containsAll(probe.choices()))
+                throw new IllegalArgumentException("Untaught diagnostic option: " + id);
             if (alignment == null || !id.startsWith("english-") || alignment.level().compareTo(previous) < 0
                     || !module.title().startsWith(alignment.level() + " · ")
                     || references(id).stream().noneMatch(s -> s.kind() == Kind.Language

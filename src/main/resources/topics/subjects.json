@@ -35,8 +35,12 @@
   },
   {
     "id":"english","title":"English",
-    "description":"Read number words and follow signs with visual clues. Pre-A1 starter lessons.",
-    "modules":[{"level":"Pre-A1","title":"Words and symbols","file":"english-start"}],
+    "description":"Try a short diagnostic, then read labels, blend sounds, introduce yourself and build sentences.",
+    "modules":[
+      {"level":"Pre-A1","title":"Words and symbols","file":"english-start"},
+      {"level":"Pre-A1","title":"Letters and sounds","file":"english-letters"},
+      {"level":"Pre-A1","title":"A first day in class","file":"english-class"}
+    ],
     "activities":[]
   }
 ]

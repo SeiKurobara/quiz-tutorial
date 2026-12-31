@@ -14,8 +14,8 @@ lifecycle, networking, volumes, resource limits, a Compose recovery project
 and optional Docker skills. RC.12 adds a daily study plan, adaptive practice,
 weak-topic and prerequisite recommendations, and spaced retention checks.
 RC.13.0 introduces the [English research registry](english-research.md),
-skill reporting and two Pre-A1 pilots. RC.13.1 targets diagnostic assessment
-and expanded Pre-A1 foundations. RC.13.2–7 target A1 through C2 in order;
+skill reporting and two Pre-A1 pilots. RC.13.1 adds an optional eight-item
+starter check, Letters and sounds, and A first day in class. RC.13.2–7 target A1 through C2 in order;
 RC.13.8–12 target skill labs, specializations and assessment validation.
 The following are release targets, not claims of completion.
 

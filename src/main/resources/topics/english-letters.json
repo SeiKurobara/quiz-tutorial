@@ -1,0 +1,26 @@
+[
+  {
+    "id":"english-alphabet","name":"Capital and small letters","title":"Read a name badge",
+    "meaning":"Match capital letters to small letters in a name.",
+    "story":"A badge says MIA. The class list says Mia. Both spell the same name.",
+    "source":"https://learnenglishkids.britishcouncil.org/listen-watch/video-zone/alphabet-song",
+    "intro":"English has 26 letters. A capital and a small letter form a pair. Read each pair together:\nA a   B b   C c   D d   E e   F f   G g\nH h   I i   J j   K k   L l   M m   N n\nO o   P p   Q q   R r   S s   T t   U u\nV v   W w   X x   Y y   Z z\nLook at MIA again: M → m, I → i, A → a.",
+    "examples":[["a","A as in Ana → a"],["i","I as in Ian → i"],["m","M as in Mia → m"],["b","B as in Ben → b"],["d","D as in Dan → d"]],
+    "mistake":"Small b and d face different ways. In b the tall line comes first.",
+    "tip":"Find the capital in the alphabet above. Read the letter beside it.",
+    "labs":[["Ana starts with A. Type its small letter.","a","A pairs with a.","Look at the first pair."],["Ian starts with I. Type its small letter.","i","I pairs with i.","Use the letter with a dot, not the number 1."]],
+    "check":["Mia starts with M. Which letter pairs with M?","m","M and m are the same letter in two forms."]
+  },
+  {
+    "id":"english-blend","name":"Blending sounds","title":"Join three sounds",
+    "meaning":"Read a short word by joining the sounds represented by its letters.",
+    "story":"A note says tap. Read t, then a, then p. Join them without a pause: tap.",
+    "source":"https://assets.publishing.service.gov.uk/media/5a7aa7b6e5274a34770e630c/Letters_and_Sounds_-_DFES-00281-2007.pdf",
+    "intro":"Use sounds instead of letter names. In these words, s hisses like a snake. For t, touch just behind your top teeth and release. For p, close your lips and let air out. For n, let the sound come through your nose. Use short a as in cat and short i as in sit. Try sss–a–t, then sat. Say it yourself; the exercise checks the written word.",
+    "examples":[["sat","s–a–t · I sat on a chair."],["pin","p–i–n · A pin holds paper."],["tap","t–a–p · Tap the desk."],["pit","p–i–t · A pit is a hole."],["nap","n–a–p · A nap is a short sleep."]],
+    "mistake":"Avoid adding an extra vowel after t. End sat with a short t sound.",
+    "tip":"Slide from the first sound into the middle. Finish with the last sound.",
+    "labs":[["Join s–a–t. Type the word without spaces.","sat","The first sound is s and the last is t.","Use short a."],["Join p–i–n. Type the word without spaces.","pin","The last sound is n.","A small object holds paper."]],
+    "check":["Blend t–a–p. Which word tells you to touch the desk lightly?","tap","Join t, short a and p to make tap."]
+  }
+]

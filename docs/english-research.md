@@ -24,6 +24,36 @@ can assign higher levels to independent use of individual words. Typing,
 reading instructions and familiarity with left-to-right text can influence
 scores. These pilots are unsuitable for independent placement.
 
+## RC.13.1: starter check and additional lessons
+
+[Harding, Alderson & Brunfaut (2015), Language Testing, 32(3), 317–336](https://doi.org/10.1177/0265532214564505)
+discuss diagnostic processes for reading and listening. DevLearn applies
+the idea of following observations with specific action: sample a topic,
+distinguish an uncertain answer from an incorrect one, show the relevant
+example and recommend an accessible lesson. The paper is a conceptual
+framework, not validation of these eight items or of any cut score.
+
+One recognition item per lesson cannot establish proficiency. The latest
+submitted check stores only matched, review or unsure for each topic.
+The first unfinished review need takes priority, followed by previously
+completed topics needing review. If all samples match, continue with the
+first unfinished checkpoint. No question requires an external lookup.
+
+| Original task | Reference and limits |
+| --- | --- |
+| Read a name badge | [British Council, Alphabet](https://learnenglishkids.britishcouncil.org/listen-watch/video-zone/alphabet-song) for letter sequence. Match case pairs in printed names. |
+| Join three sounds | [DfES (2007), Letters and Sounds](https://assets.publishing.service.gov.uk/media/5a7aa7b6e5274a34770e630c/Letters_and_Sounds_-_DFES-00281-2007.pdf), phases one and two. Adapted early literacy exercise using s, a, t, p, i and n. Written blending does not assess speech. |
+| Meet a classmate | [British Council, Meeting new people](https://learnenglish.britishcouncil.org/free-resources/speaking/a1/meeting-new-people). Identify short expressions in a supplied dialogue. |
+| Find your things | [British Council, Everyday objects](https://learnenglish.britishcouncil.org/free-resources/vocabulary/a1-a2/everyday-objects). Match common labels to uses. |
+| Read a class reminder | Cambridge English Grammar Today: [Dates](https://dictionary.cambridge.org/grammar/british-grammar/dates) and [At, on and in](https://dictionary.cambridge.org/grammar/british-grammar/at-on-and-in-time). Interpret one British-format notice. |
+| Build a first sentence | [British Council, Present simple: to be](https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/present-simple-be). Reorder supplied words and match forms of *be*. |
+
+The British Council materials include A1 and A2 references. The local
+Pre-A1 designation refers to supported tasks with supplied models, not
+independent performance at the references’ levels. See the lesson packs
+for [letters](../src/main/resources/topics/english-letters.json) and
+[classroom language](../src/main/resources/topics/english-class.json).
+
 ## Evidence for teaching decisions
 
 | Publication | Finding and scope |

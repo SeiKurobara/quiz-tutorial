@@ -1,12 +1,20 @@
 package com.devlearn.model;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public record UserProgress(Set<String> lessons, Set<String> exercises,
                            List<QuizAttempt> attempts, List<String> recent, Set<String> unassisted,
                            Set<String> gitSkills, Set<String> linuxSkills, Set<String> dockerSkills,
-                           List<QuizAttempt> studyReviews) {
+                           List<QuizAttempt> studyReviews, Map<String, DiagnosticResult> englishDiagnostic) {
+    public enum DiagnosticResult { MATCHED, REVIEW, UNSURE }
+
+    public UserProgress(Set<String> lessons, Set<String> exercises, List<QuizAttempt> attempts, List<String> recent,
+                        Set<String> unassisted, Set<String> gitSkills, Set<String> linuxSkills, Set<String> dockerSkills,
+                        List<QuizAttempt> studyReviews) {
+        this(lessons, exercises, attempts, recent, unassisted, gitSkills, linuxSkills, dockerSkills, studyReviews, Map.of());
+    }
     public UserProgress(Set<String> lessons, Set<String> exercises, List<QuizAttempt> attempts, List<String> recent,
                         Set<String> unassisted, Set<String> gitSkills, Set<String> linuxSkills, Set<String> dockerSkills) {
         this(lessons,exercises,attempts,recent,unassisted,gitSkills,linuxSkills,dockerSkills,List.of());
@@ -27,6 +35,9 @@ public record UserProgress(Set<String> lessons, Set<String> exercises,
         this(lessons, exercises, attempts, recent, Set.of());
     }
     public UserProgress {
+        englishDiagnostic = Map.copyOf(englishDiagnostic);
+        if (englishDiagnostic.keySet().stream().anyMatch(id -> !id.matches("english-[a-z0-9-]+")))
+            throw new IllegalArgumentException("Invalid English diagnostic topic");
         lessons = Set.copyOf(lessons);
         exercises = Set.copyOf(exercises);
         unassisted = Set.copyOf(unassisted);

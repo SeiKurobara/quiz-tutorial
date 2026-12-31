@@ -1,10 +1,34 @@
 {
   "reviewed":"2026-12-31",
+  "diagnostic":{
+    "english-count":{"prompt":"● ● ● ●  ·  4 tickets. Which word means 4?","choices":["two","four","five"],"answer":"four"},
+    "english-signs":{"prompt":"On a map, ↓ points to the bottom. Which way is that?","choices":["down","left","up"],"answer":"down"},
+    "english-alphabet":{"prompt":"Ben wears a badge marked B. Find the small letter for B.","choices":["d","m","b"],"answer":"b"},
+    "english-blend":{"prompt":"Join the sounds p–i–t in order.","choices":["tap","pit","pin"],"answer":"pit"},
+    "english-hello":{"prompt":"Mia says: Nice to meet you. Ben replies: You ___!","choices":["too","name","Hi"],"answer":"too"},
+    "english-things":{"prompt":"You need to see the board better. What can you wear?","choices":["keys","wallet","glasses"],"answer":"glasses"},
+    "english-date":{"prompt":"A note says 5 May 2025. Which word tells you the month?","choices":["Monday","May","three"],"answer":"May"},
+    "english-be":{"prompt":"You and a friend arrive together. Which sentence includes both of you?","choices":["We are here","He is ready","I am ready"],"answer":"We are here"}
+  },
   "lessons":{
+    "english-alphabet":{"level":"PRE_A1","skill":"Reading","descriptor":"Reading for orientation · identify letters in familiar names with a paired alphabet.","refs":["cefr","alphabet","spacing"]},
+    "english-blend":{"level":"PRE_A1","skill":"Reading","descriptor":"Supporting literacy task · assemble a printed word from sound cues. No speaking score.","refs":["cefr","phonics","spacing"]},
+    "english-hello":{"level":"PRE_A1","skill":"Reading","descriptor":"Reading correspondence · locate familiar greetings and names in a short exchange.","refs":["cefr","introductions","spacing"]},
+    "english-things":{"level":"PRE_A1","skill":"Vocabulary","descriptor":"Reading for orientation · match familiar object labels to supported descriptions.","refs":["cefr","objects","spacing"]},
+    "english-date":{"level":"PRE_A1","skill":"Reading","descriptor":"Reading for orientation · locate a date and time in a short notice with a model.","refs":["cefr","dates","time","spacing"]},
+    "english-be":{"level":"PRE_A1","skill":"Grammar","descriptor":"Supporting language practice · reconstruct modelled personal phrases from supplied words.","refs":["cefr","be","grammar"]},
     "english-count":{"level":"PRE_A1","skill":"Vocabulary","descriptor":"Overall reading comprehension · connect familiar words to pictures of quantities.","refs":["cefr","numbers","spacing"]},
     "english-signs":{"level":"PRE_A1","skill":"Reading","descriptor":"Overall reading comprehension · recognize familiar labels supported by map symbols.","refs":["cefr","left","right","up","down","stop","spacing"]}
   },
   "sources":[
+    {"id":"diagnosis","kind":"Research","citation":"Harding, Alderson & Brunfaut (2015). Diagnostic assessment of reading and listening in a second or foreign language.","url":"https://doi.org/10.1177/0265532214564505","finding":"A framework for identifying strengths and weaknesses and guiding follow-up. The starter check samples topics, not proficiency levels."},
+    {"id":"alphabet","kind":"Language","citation":"British Council LearnEnglish Kids. Alphabet song: letter sequence.","url":"https://learnenglishkids.britishcouncil.org/listen-watch/video-zone/alphabet-song","finding":"The letter sequence connects letters with familiar initial letters in words."},
+    {"id":"phonics","kind":"Language","citation":"Department for Education and Skills (2007). Letters and Sounds, phases one and two.","url":"https://assets.publishing.service.gov.uk/media/5a7aa7b6e5274a34770e630c/Letters_and_Sounds_-_DFES-00281-2007.pdf","finding":"Blend the sounds represented by s, a, t, p, i and n in short words. This is an early literacy resource."},
+    {"id":"introductions","kind":"Language","citation":"British Council LearnEnglish. Meeting new people.","url":"https://learnenglish.britishcouncil.org/free-resources/speaking/a1/meeting-new-people","finding":"Short greetings, names and reciprocal replies model introductions."},
+    {"id":"objects","kind":"Language","citation":"British Council LearnEnglish. Everyday objects.","url":"https://learnenglish.britishcouncil.org/free-resources/vocabulary/a1-a2/everyday-objects","finding":"Common object labels include keys, glasses, wallet, ticket and mobile phone."},
+    {"id":"dates","kind":"Language","citation":"Cambridge English Grammar Today. Dates.","url":"https://dictionary.cambridge.org/grammar/british-grammar/dates","finding":"British written dates commonly use day, month and year in that order."},
+    {"id":"time","kind":"Language","citation":"Cambridge English Grammar Today. At, on and in (time).","url":"https://dictionary.cambridge.org/grammar/british-grammar/at-on-and-in-time","finding":"Use at for clock times and on for specific dates."},
+    {"id":"be","kind":"Language","citation":"British Council LearnEnglish. Present simple: to be.","url":"https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/present-simple-be","finding":"Match I with am, he or she with is, and you or we with are."},
     {"id":"cefr","kind":"Framework","citation":"Council of Europe (2020). CEFR Companion Volume, chapter 3.","url":"https://rm.coe.int/cefr-companion-volume/16809ea0d4","finding":"Pre-A1 reading can use pictures to support familiar words. The levels describe tasks, not prescribed word lists."},
     {"id":"numbers","kind":"Language","citation":"Cambridge Dictionary. English Grammar Today: Number.","url":"https://dictionary.cambridge.org/grammar/british-grammar/number_1","finding":"Cardinal numbers give quantities and can come before nouns."},
     {"id":"left","kind":"Language","citation":"Cambridge Dictionary: left (direction).","url":"https://dictionary.cambridge.org/dictionary/english/left","finding":"On a left-to-right line, left points towards the beginning."},

@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-hello","name":"Greetings and introductions","title":"Meet a classmate",
+    "meaning":"Find the greeting, name and reply in a short exchange.",
+    "story":"Mia: Hi! My name is Mia. What is your name?\nBen: I am Ben. Nice to meet you.\nMia: You too!",
+    "source":"https://learnenglish.britishcouncil.org/free-resources/speaking/a1/meeting-new-people",
+    "intro":"Start with Hi. Give your own name after My name is. Ask What is your name? to learn the other person’s name. Nice to meet you is friendly. You too returns the greeting.",
+    "examples":[["Hi","The short greeting Mia uses first."],["Ben","The name after I am in the reply."],["name","My name is Mia. This word tells us what Mia is giving."],["you","Nice to meet you. The last word points to the other person."],["too","You too! This last word means also."]],
+    "mistake":"Use my for your own name and your when asking the other person.",
+    "tip":"Use the conversation above. Keep the names Mia and Ben for these exercises.",
+    "labs":[["Which two-letter greeting starts Mia’s message?","Hi","Mia begins with Hi.","Look before the first exclamation mark."],["Who says I am Ben? Type the speaker’s name.","Ben","Ben gives his own name.","It starts with B."]],
+    "check":["Complete Mia’s introduction: My ___ is Mia.","name","My name is introduces the speaker."]
+  },
+  {
+    "id":"english-things","name":"Everyday objects","title":"Find your things",
+    "meaning":"Read a lost-property list and identify an object by its use.",
+    "story":"Lost and found: keys, glasses, a wallet, a ticket and a mobile phone. Which do you need to unlock a door?",
+    "source":"https://learnenglish.britishcouncil.org/free-resources/vocabulary/a1-a2/everyday-objects",
+    "intro":"Look at the labels. Keys open locks. Glasses help you see. A wallet holds money and cards. A ticket lets you travel. A mobile phone lets you call someone.",
+    "examples":[["keys","Unlock the classroom door."],["glasses","Wear these to see the board better."],["wallet","Keep cash and cards together."],["ticket","Show this to ride the bus."],["mobile phone","Carry this to make a call."]],
+    "mistake":"Use the list labels keys and glasses with the final s.",
+    "tip":"Match each thing to its job: open, see, carry money, travel or call.",
+    "labs":[["Which list item opens locks? Use the plural label.","keys","Keys unlock doors.","Use the label starting with k."],["What do you wear to see better? Use the list label.","glasses","Glasses help you see.","Use the label starting with g."]],
+    "check":["Which item on the list holds cash and cards?","wallet","A wallet keeps money and cards together."]
+  },
+  {
+    "id":"english-date","name":"Dates and times","title":"Read a class reminder",
+    "meaning":"Find the day, month and time in a short notice.",
+    "story":"Class notice: Monday, 5 May 2025 at 3:00 pm. Room 2.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/dates",
+    "intro":"Read the date here as day, month, year: 5 May 2025. Monday is the day of the week. Write day and month names with a capital letter. Use on for the date and at for the time. 3:00 pm means three o’clock in the afternoon. Room 2 is the place.",
+    "examples":[["Monday","Day of the week on the class notice."],["May","Month in 5 May 2025."],["at","Meet at 3:00 pm. Use this before the clock time."],["three","The hour in words for 3:00 pm."],["on","Class is on 5 May. Use this before the date."]],
+    "mistake":"Room 2 is not the time. Look for the colon in 3:00.",
+    "tip":"Ask When? Read the day first, then look for at.",
+    "labs":[["On the class notice, which day of the week comes before 5 May?","Monday","The notice starts with Monday.","Use the full day name."],["Write the month in 5 May 2025.","May","May is between the day number and year.","Use the three-letter month."]],
+    "check":["Complete the reminder with on or at: Meet ___ 3:00 pm.","at","Use at before this clock time."]
+  },
+  {
+    "id":"english-be","name":"I am, you are, she is","title":"Build a first sentence",
+    "meaning":"Put a person, a form of be and a description in order.",
+    "story":"At the door, Mia says: I am ready. Ben says: You are early. He tells the teacher: She is here.",
+    "source":"https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/present-simple-be",
+    "intro":"Start with the person. Add am after I, are after you or we, and is after he or she. Finish with a description or place. Example: I + am + ready → I am ready. Start with a capital and finish with a full stop.",
+    "examples":[["I am ready","I + am + ready. I describe myself."],["You are early","You + are + early. I speak to you."],["is","She is here. The middle word follows she."],["We are here","We + are + here. I include myself and a friend."],["He is ready","He + is + ready. I describe Ben."]],
+    "mistake":"I is ready does not match. Pair I with am.",
+    "tip":"For the two sentence exercises type the three words without a full stop.",
+    "labs":[["Put ready / I / am in order. Omit the full stop.","I am ready","Pair I with am, then add ready.","Begin with I."],["Put early / are / you in order. Omit the full stop.","You are early","Pair you with are, then add early.","Begin with You."]],
+    "check":["Choose am, is or are: She ___ here.","is","She takes is in this sentence."]
+  }
+]
