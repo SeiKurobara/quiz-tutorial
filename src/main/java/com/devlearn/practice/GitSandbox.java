@@ -147,7 +147,11 @@ public final class GitSandbox {
         PULL("12 · Pull", "Bring the teammate’s update into main with a fast-forward. Keep the shared history intact.",
                 "git pull --ff-only origin main"),
         SYNC("13 · Reconcile", "Your teammate pushed first. Integrate both changes on main, then publish the combined history.",
-                "git fetch origin\ngit merge origin/main\ngit push origin main");
+                "git fetch origin\ngit merge origin/main\ngit push origin main"),
+        REVIEW("14 · Pull request", "On feature, commit guide.txt containing Quick start. Publish, open, approve and merge a request. Sync local main.",
+                "git switch -c feature\nedit guide.txt \"Quick start\"\ngit add guide.txt\ngit commit -m Guide\ngit push origin feature\npr open feature\npr approve\npr merge\ngit switch main\ngit pull --ff-only origin main"),
+        HOTFIX("15 · Hotfix", "Rescue the detached draft as hotfix. Combine it with main, keeping both files and the setup guide. Publish main.",
+                "git branch hotfix\ngit switch main\ngit merge hotfix\ngit push origin main");
 
         private final String title;
         public final String goal, hint;
@@ -197,7 +201,7 @@ public final class GitSandbox {
                     }
                 }
                 case RECOVER -> state = state.moveHead(state.commits(),0,BASE,BASE);
-                case RESCUE -> {
+                case RESCUE, HOTFIX -> {
                     state = state.at(state.commits(),state.branches(),"",1,GUIDE,GUIDE);
                     var draft = with(GUIDE,"draft.txt","Draft");
                     commit("Save draft",List.of(1),draft,draft);
@@ -238,6 +242,18 @@ public final class GitSandbox {
             case SYNC -> state.remote().server().get("main") == state.head().id()
                     && state.ancestors(state.head().id()).contains(3)
                     && state.work().equals(with(with(WELCOME,"team.txt","Team update"),"local.txt","Local update"));
+            case REVIEW -> {
+                var review = state.remote().review();
+                yield review != null && review.phase()==GitRemote.Phase.MERGED && review.branch().equals("feature")
+                        && review.base()==2 && review.tip()==state.head().id()
+                        && state.remote().server().get("main")==review.tip()
+                        && Objects.equals(state.branches().get("feature"),review.tip())
+                        && state.work().equals(with(WELCOME,"guide.txt","Quick start"));
+            }
+            case HOTFIX -> Objects.equals(state.branches().get("hotfix"),3)
+                    && state.ancestors(state.head().id()).containsAll(List.of(2,3))
+                    && state.remote().server().get("main")==state.head().id()
+                    && state.work().equals(with(BOTH,"draft.txt","Draft"));
         };
     }
 
@@ -297,6 +313,9 @@ public final class GitSandbox {
             peer team.txt "New work"  (teammate pushes to the simulated server)
             git fetch origin  ·  git pull origin main  ·  git push origin main
             git branch -r  ·  git merge origin/main
+            pr open feature  ·  pr approve  ·  pr merge
+            Lab-only pull requests: publish a branch ahead of server main.
+            Simulate approval and a server fast-forward, then pull locally.
             Resolve a merge with the editor or edit, then git add the file.
             git merge --continue  ·  git merge --abort""";
 
@@ -309,6 +328,13 @@ public final class GitSandbox {
 
     private String execute(Command cmd, java.util.function.UnaryOperator<List<Commit>> editor) {
         var args = cmd.args();
+        if (cmd.name().equals("pr")) {
+            state = state.remote().request(state,args);
+            var review = state.remote().review();
+            return "Request " + review.phase() + " · " + review.branch() + " C" + review.tip()
+                    + " → main at C" + review.base() + "\n" + diff(state.commits().get(review.base()).files(),
+                    state.commits().get(review.tip()).files());
+        }
         if ((cmd.name().equals("edit") || cmd.name().equals("peer")) && args.size() == 2) {
             String path = args.getFirst();
             require(path.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,39}"), "Use a simple file name, such as README.md.");

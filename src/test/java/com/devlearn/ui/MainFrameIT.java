@@ -276,6 +276,55 @@ class MainFrameIT {
         });
     }
 
+    @Test void guidedGitMasteryRequiresPredictionAndIndependentSolution() throws Exception {
+        onEdt(() -> {
+            click("nav.MASTERY");
+            var tabs = component("mastery.tabs",javax.swing.JTabbedPane.class);
+            tabs.setSelectedIndex(tabs.indexOfTab("Git skills"));
+            var before = context.progress().current();
+            gitDialog("mastery.git.MERGE", dialog -> {
+                var save = (AbstractButton)find(dialog,"git.save skill");
+                assertThat(save.isEnabled()).isFalse();
+                var failure = new java.util.concurrent.atomic.AtomicReference<Throwable>(new AssertionError("Missing Guide"));
+                SwingUtilities.invokeLater(() -> {
+                    for (var guide : dialog.getOwnedWindows()) {
+                        if (!guide.isShowing()) continue;
+                        try {
+                            var step = (AbstractButton)find(guide,"guide.next");
+                            step.doClick(0);
+                            var choice = (JComboBox<?>)find(guide,"guide.choice");
+                            choice.setSelectedItem("C2");
+                            step.doClick(0);
+                            assertThat(((javax.swing.JTextArea)find(guide,"guide.notes")).getText()).contains("Try again");
+                            choice.setSelectedItem("C3");
+                            step.doClick(0);
+                            assertThat(step.isEnabled()).isFalse();
+                            assertThat(((javax.swing.JList<?>)find(guide,"guide.graph")).getModel().getSize()).isEqualTo(4);
+                            ((AbstractButton)find(guide,"guide.back")).doClick(0);
+                            assertThat(step.isEnabled()).isTrue();
+                            failure.set(null);
+                        } catch (Throwable error) { failure.set(error); }
+                        finally { guide.dispose(); }
+                    }
+                });
+                ((AbstractButton)find(dialog,"git.guide")).doClick(0);
+                if (failure.get()!=null) throw new AssertionError(failure.get());
+                assertThat(save.isEnabled()).isFalse();
+                assertThat(((javax.swing.JList<?>)find(dialog,"git.graph")).getModel().getSize()).isEqualTo(3);
+                var input = (JTextField)find(dialog,"git.input");
+                input.setText("git merge docs");
+                input.postActionEvent();
+                assertThat(context.progress().current()).isEqualTo(before);
+                assertThat(save.isEnabled()).isTrue();
+                save.doClick(0);
+                assertThat(save.isEnabled()).isFalse();
+            });
+            assertThat(component("mastery.gitCount",javax.swing.JTextArea.class).getText()).contains("1/15");
+            assertThat(context.progress().current().gitSkills()).containsExactly("MERGE");
+            assertThat(context.progress().current()).usingRecursiveComparison().ignoringFields("gitSkills").isEqualTo(before);
+        });
+    }
+
     @Test void gitLabResolvesConflictsAndSeparatesServerFromTracking() throws Exception {
         onEdt(() -> {
             click("nav.COURSES");

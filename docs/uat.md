@@ -1,4 +1,4 @@
-# DevLearn 1.0.0-rc.11.3 acceptance walkthrough
+# DevLearn 1.0.0-rc.11.4 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
@@ -14,6 +14,10 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| In Mastery → Git skills open Merge → Guide. Step once, predict C2, then C3. | C2 gives feedback without advancing. C3 shows the merge. The learner's own fork still has three commits. |
+| Return to the lab, run `git merge docs` and Save skill. Reopen Mastery after restarting. | One verified skill persists; no lesson, exercise or quiz credit changes. |
+| In Pull request, publish feature and use `pr open feature`. Try `pr merge` before approval. | The diff is shown. Early merge fails. After `pr approve` and `pr merge`, local main still needs syncing. |
+| In Hotfix, name the draft, merge it into main and publish main. | The graph retains both histories and server main matches local main. |
 | In Resolve, run `git merge docs`, pick Incoming and Abort. | The original working files return and main stays at C3. |
 | Merge docs again, type `Welcome guide`, Apply, Stage and Continue. | Continue requires staging. The merge joins C3 and C1 and completes the goal. |
 | In Fetch, compare Server with the local graph. Fetch, then Undo. | C3 appears locally only after fetching. Main stays at C2. Undo restores stale tracking. |

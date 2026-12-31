@@ -84,6 +84,31 @@ restores only the selected scenario. Each has its own in-memory repository
 (up to eight branches and 100 commits) until the window closes. There is no
 host Git process, filesystem access, XP or checkpoint credit in this lab.
 
+### Guided practice and optional Git mastery
+
+Open **Mastery → Git skills** to choose any of 15 challenges, or use
+**Guide** inside Git Visual Lab. Step through a separate worked repository.
+The ring marks HEAD. Compare the current graph with the next command and
+predict which commit HEAD will point to. Use **Back** to review a step.
+
+Return to the lab and solve the challenge yourself. **Save skill** becomes
+available after a correct prediction and a matching repository state. The
+order of commands can differ from the guide. Only verified skill IDs are
+saved in your local progress; the example and practice repositories are
+temporary. Skills are optional and do not replace graded labs, topic quizzes
+or lesson checkpoints. **Next skill** suggests another unfinished challenge.
+
+Two workflow projects combine several skills:
+
+- **Pull request:** Create `feature`, commit `guide.txt` containing `Quick start`
+  and push the branch. The lab-only commands `pr open feature`, `pr approve`
+  and `pr merge` model proposing a change, simulating a reviewer and
+  fast-forwarding server main. Inspect the proposed diff before approval.
+  If either published tip changes before merging, update the branch and
+  reopen the request. Switch to main and pull to update your local copy.
+- **Hotfix:** Rescue the detached draft on `hotfix`, integrate its history
+  with main and publish the result. Check that both histories are reachable.
+
 ### Resolve conflicts and collaborate offline
 
 In **Resolve**, run `git merge docs`. Compare the common base, current and

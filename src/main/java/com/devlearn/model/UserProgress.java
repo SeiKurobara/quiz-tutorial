@@ -4,7 +4,12 @@ import java.util.List;
 import java.util.Set;
 
 public record UserProgress(Set<String> lessons, Set<String> exercises,
-                           List<QuizAttempt> attempts, List<String> recent, Set<String> unassisted) {
+                           List<QuizAttempt> attempts, List<String> recent, Set<String> unassisted,
+                           Set<String> gitSkills) {
+    public UserProgress(Set<String> lessons, Set<String> exercises, List<QuizAttempt> attempts, List<String> recent,
+                        Set<String> unassisted) {
+        this(lessons,exercises,attempts,recent,unassisted,Set.of());
+    }
     public UserProgress(Set<String> lessons, Set<String> exercises, List<QuizAttempt> attempts, List<String> recent) {
         this(lessons, exercises, attempts, recent, Set.of());
     }
@@ -12,6 +17,8 @@ public record UserProgress(Set<String> lessons, Set<String> exercises,
         lessons = Set.copyOf(lessons);
         exercises = Set.copyOf(exercises);
         unassisted = Set.copyOf(unassisted);
+        gitSkills = Set.copyOf(gitSkills);
+        if (gitSkills.stream().anyMatch(String::isBlank)) throw new IllegalArgumentException("Invalid Git skill");
         if (!exercises.containsAll(unassisted)) throw new IllegalArgumentException("Unknown unassisted exercise");
         attempts = List.copyOf(attempts);
         recent = List.copyOf(recent);

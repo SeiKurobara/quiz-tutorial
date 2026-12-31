@@ -22,8 +22,35 @@ class JsonProgressRepositoryTest {
                 """);
         var saved = new JsonProgressRepository(file).load();
         assertThat(saved.unassisted()).isEmpty();
+        assertThat(saved.gitSkills()).isEmpty();
         assertThat(saved.exercises()).containsExactly("linux-1");
         assertThat(saved.lessons()).containsExactly("linux-1");
+    }
+
+    @Test void optionalSkillsSurviveNormalProgressWritesAndRecovery(@TempDir Path directory) throws Exception {
+        var file = Files.writeString(directory.resolve("progress.json"), """
+                {"lessons":["git-1"],"exercises":["a"],"unassisted":["a"],"attempts":[],"recent":[]}
+                """);
+        var repo = new JsonProgressRepository(file);
+        var service = new com.devlearn.service.ProgressService(repo);
+        try (service) {
+            service.recordGitSkill("REVIEW");
+            service.recordGitSkill("REVIEW");
+            service.visit("git-2");
+            service.completeLesson("git-2");
+            service.completeExercise("b");
+            service.record(new QuizAttempt("1","git",2,3,42));
+        }
+        assertThat(service.awaitShutdown(5,java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+        var saved = repo.load();
+        assertThat(saved.gitSkills()).containsExactly("REVIEW");
+        assertThat(saved.unassisted()).containsExactly("a");
+        assertThat(saved.lessons()).containsExactlyInAnyOrder("git-1","git-2");
+        assertThat(saved.attempts()).hasSize(1);
+        Files.writeString(file,"{");
+        assertThat(repo.load()).isEqualTo(saved);
+        repo.reset();
+        assertThat(repo.load().gitSkills()).isEmpty();
     }
 
     @Test

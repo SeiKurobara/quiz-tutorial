@@ -4,6 +4,8 @@ import com.devlearn.mastery.Flashcards;
 import com.devlearn.mastery.Mastery;
 import com.devlearn.model.Course;
 import com.devlearn.model.UserProgress;
+import com.devlearn.practice.GitGuide;
+import com.devlearn.practice.GitSandbox.Mode;
 import com.devlearn.ui.components.CardPanel;
 import com.formdev.flatlaf.FlatLaf;
 
@@ -17,6 +19,7 @@ import java.util.function.Consumer;
 
 public final class MasteryPanel extends JPanel {
     private final int fontSize;
+    private final JTabbedPane tabs = new JTabbedPane();
     private final Color accent = new Color(FlatLaf.isLafDark() ? 0x93C5FD : 0x1D4ED8);
 
     public MasteryPanel(List<Course> courses, UserProgress progress, Map<String, List<String>> exerciseIdsByLesson,
@@ -42,7 +45,6 @@ public final class MasteryPanel extends JPanel {
         header.add(level, BorderLayout.SOUTH);
         add(header, BorderLayout.NORTH);
 
-        var tabs = new JTabbedPane();
         tabs.setName("mastery.tabs");
         tabs.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
         tabs.addTab("Roadmap", roadmap(mastery, openLesson));
@@ -51,6 +53,25 @@ public final class MasteryPanel extends JPanel {
         tabs.addTab("Flashcards", flashcards(new Flashcards(available)));
         tabs.addTab("Badges", badges(mastery));
         add(tabs);
+    }
+
+    void gitSkills(java.util.Set<String> saved, Consumer<Mode> open) {
+        var rows = column();
+        var summary = card(rows);
+        long done = GitGuide.SKILLS.stream().filter(m -> saved.contains(m.name())).count();
+        text(summary,"gitCount","Git skills · " + done + "/" + GitGuide.SKILLS.size() + " verified",true);
+        text(summary,"gitHelp","Predict HEAD in Guide, solve the challenge and select Save skill. These optional skills do not change course checkpoints or quiz scores.",false);
+        for (var mode : GitGuide.SKILLS) {
+            var row = card(rows);
+            text(row,"gitTitle."+mode.name(),mode + (saved.contains(mode.name()) ? " · Verified" : ""),true);
+            text(row,"gitGoal."+mode.name(),mode.goal,false);
+            button(row,"git."+mode.name(),saved.contains(mode.name()) ? "Review" : "Practice")
+                    .addActionListener(e -> open.accept(mode));
+        }
+        var list = scroll("gitSkills",rows);
+        int index = tabs.indexOfTab("Git skills");
+        if (index<0) tabs.addTab("Git skills",list);
+        else tabs.setComponentAt(index,list);
     }
 
     private JScrollPane roadmap(Mastery mastery, Consumer<String> openLesson) {

@@ -2,6 +2,8 @@ package com.devlearn.ui;
 
 import com.devlearn.practice.GitSandbox;
 import com.devlearn.practice.GitSandbox.Mode;
+import com.devlearn.practice.GitGuide;
+import com.devlearn.service.ProgressService;
 import javax.swing.*;
 import java.awt.*;
 import java.util.EnumMap;
@@ -9,7 +11,26 @@ import java.util.EnumMap;
 /** Sessions belong to this learner window and are independent of graded practice. */
 final class GitLab {
     private final EnumMap<Mode,GitSandbox> sessions = new EnumMap<>(Mode.class);
+    private final EnumMap<Mode,GitGuide> guides = new EnumMap<>(Mode.class);
+    private final ProgressService progress;
+    private final Runnable changed;
     private Mode current = Mode.SANDBOX;
+
+    GitLab(ProgressService progress, Runnable changed) {
+        this.progress = progress;
+        this.changed = changed;
+    }
+
+    void resetProgress() {
+        guides.clear();
+        sessions.clear();
+        current = Mode.SANDBOX;
+    }
+
+    void openSkill(Component owner, Mode mode) {
+        current = mode;
+        open(owner);
+    }
 
     void open(Component owner) {
         var parent = SwingUtilities.getWindowAncestor(owner);
@@ -37,6 +58,8 @@ final class GitLab {
         private final JTextField input = new JTextField();
         private final JTabbedPane inspector = new JTabbedPane();
         private final JLabel head = new JLabel(), result = new JLabel();
+        private final JLabel skill = new JLabel();
+        private final JButton save = action("Save skill",this::saveSkill);
         private final JButton undo = action("Undo", () -> run("undo")), redo = action("Redo", () -> run("redo"));
         private final JButton smaller = action("−", () -> scale(-2)), larger = action("+", () -> scale(2));
 
@@ -156,8 +179,54 @@ final class GitLab {
             history.setMinimumSize(new Dimension(390,200));
             split.setDividerLocation(380);
             add(split);
-            add(new JLabel("In memory only · No quiz credit · Select a commit to inspect it · Esc to close"),BorderLayout.SOUTH);
+            var footer = new JPanel(new BorderLayout(6,0));
+            footer.add(skill);
+            var actions = new JPanel(new GridLayout(1,3,4,0));
+            actions.add(action("Guide",this::walkthrough));
+            actions.add(save);
+            actions.add(action("Next skill",() -> modes.setSelectedItem(GitGuide.SKILLS.stream()
+                    .filter(m -> !progress.current().gitSkills().contains(m.name()) && m!=current)
+                    .findFirst().orElse(GitGuide.SKILLS.get((GitGuide.SKILLS.indexOf(current)+1)%GitGuide.SKILLS.size())))));
+            footer.add(actions,BorderLayout.EAST);
+            add(footer,BorderLayout.SOUTH);
             start();
+        }
+
+        private void walkthrough() {
+            var owner = SwingUtilities.getWindowAncestor(this);
+            var dialog = new JDialog(owner,"Worked example · " + current + " · Separate repository",Dialog.ModalityType.APPLICATION_MODAL);
+            dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            var view = new GitWalkthrough(guides.computeIfAbsent(current,GitGuide::new));
+            view.add(action("Return to lab",dialog::dispose),BorderLayout.NORTH);
+            dialog.setContentPane(view);
+            Availability.install(dialog.getRootPane());
+            dialog.getRootPane().registerKeyboardAction(e -> dialog.dispose(),KeyStroke.getKeyStroke("ESCAPE"),
+                    JComponent.WHEN_IN_FOCUSED_WINDOW);
+            dialog.setSize(owner.getSize());
+            dialog.setLocationRelativeTo(owner);
+            dialog.setVisible(true);
+            updateSkill();
+            input.requestFocusInWindow();
+        }
+
+        private void saveSkill() {
+            if (!session().solved() || !guides.containsKey(current) || !guides.get(current).passed()) return;
+            progress.recordGitSkill(current.name());
+            updateSkill();
+            changed.run();
+        }
+
+        private void updateSkill() {
+            boolean saved = progress.current().gitSkills().contains(current.name());
+            boolean predicted = guides.containsKey(current) && guides.get(current).passed();
+            String status = current==Mode.SANDBOX ? "In memory · Choose a challenge for Mastery"
+                    : saved ? "Recorded in Mastery → Git skills"
+                    : !predicted ? "Open Guide and predict HEAD"
+                    : !session().solved() ? "Prediction passed · Solve the challenge"
+                    : "Verified · Save to optional Mastery";
+            skill.setText(status);
+            skill.setToolTipText(status);
+            Availability.set(save,!saved && predicted && session().solved(),status);
         }
 
         private GitSandbox session() { return sessions.computeIfAbsent(current,GitSandbox::new); }
@@ -309,6 +378,7 @@ final class GitLab {
         private void refresh() {
             var repo = session();
             var state = repo.state();
+            updateSkill();
             result.setText(current == Mode.SANDBOX ? "Explore freely" : repo.solved() ? "✓ Challenge complete" : "Your objective");
             head.setText(state.position() + "  ·  " + state.head().label());
             head.setToolTipText(head.getText());

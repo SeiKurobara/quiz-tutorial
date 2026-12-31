@@ -6,7 +6,8 @@ RC.9 added Transformer traces, RC.10 the optional local AI lab, and RC.11.1
 introduces Git commit graphs, staging, branches and clean merges. RC.11.2
 adds linear history rewriting, recovery and side-by-side comparisons.
 RC.11.3 adds interactive merge resolution and simulated remote collaboration.
-Guided Git learning and mastery integration follow in RC.11.4.
+RC.11.4 adds guided predictions, simulated pull requests, hotfix projects
+and optional Git skills in Mastery. RC.11.5 targets Linux simulation.
 The following are release targets, not claims of completion.
 
 | Phase | Scope | Target |

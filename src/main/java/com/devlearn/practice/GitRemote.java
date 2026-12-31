@@ -5,7 +5,10 @@ import com.devlearn.practice.GitSandbox.State;
 import java.util.*;
 
 /** Shared immutable object pool, separate server refs and last-fetched local refs. */
-public record GitRemote(Map<String,Integer> server, Map<String,Integer> tracking, Set<Integer> unfetched) {
+public record GitRemote(Map<String,Integer> server, Map<String,Integer> tracking, Set<Integer> unfetched,
+                        Review review) {
+    public enum Phase { OPEN, APPROVED, MERGED }
+    public record Review(String branch, int base, int tip, Phase phase) {}
     public GitRemote {
         server = Map.copyOf(server);
         tracking = Map.copyOf(tracking);
@@ -14,7 +17,7 @@ public record GitRemote(Map<String,Integer> server, Map<String,Integer> tracking
 
     static GitRemote at(int main) {
         var refs = Map.of("main",main);
-        return new GitRemote(refs,refs,Set.of());
+        return new GitRemote(refs,refs,Set.of(),null);
     }
 
     public Set<Integer> published(State state) {
@@ -44,11 +47,11 @@ public record GitRemote(Map<String,Integer> server, Map<String,Integer> tracking
         refs.put("main",id);
         var hidden = new HashSet<>(unfetched);
         hidden.add(id);
-        return state.sync(history,new GitRemote(refs,tracking,hidden));
+        return state.sync(history,new GitRemote(refs,tracking,hidden,review));
     }
 
     State fetch(State state) {
-        return state.sync(state.commits(),new GitRemote(server,server,Set.of()));
+        return state.sync(state.commits(),new GitRemote(server,server,Set.of(),review));
     }
 
     State push(State state, String name) {
@@ -60,6 +63,33 @@ public record GitRemote(Map<String,Integer> server, Map<String,Integer> tracking
         var cached = new TreeMap<>(tracking);
         refs.put(name,tip);
         cached.put(name,tip);
-        return state.sync(state.commits(),new GitRemote(refs,cached,unfetched));
+        return state.sync(state.commits(),new GitRemote(refs,cached,unfetched,review));
+    }
+
+    /** A simulated hosting service with a fast-forward-only review policy. */
+    State request(State state, List<String> args) {
+        int base = server.get("main");
+        var refs = new TreeMap<>(server);
+        Review next;
+        if (args.size()==2 && args.getFirst().equals("open")) {
+            String branch = args.getLast();
+            Integer tip = server.get(branch);
+            if (tip == null) throw new IllegalArgumentException("Push the source branch before opening a request.");
+            if (tip == base || !state.ancestors(tip).contains(base))
+                throw new IllegalArgumentException("Publish a branch with new work based on the latest server main.");
+            next = new Review(branch,base,tip,Phase.OPEN);
+        } else {
+            if (review == null || review.phase()==Phase.MERGED)
+                throw new IllegalArgumentException("Open a request first: pr open feature");
+            if (base != review.base() || server.get(review.branch()) != review.tip())
+                throw new IllegalArgumentException("Published tips changed. Update your branch and reopen the request.");
+            if (args.equals(List.of("approve")) && review.phase()==Phase.OPEN) {
+                next = new Review(review.branch(),base,review.tip(),Phase.APPROVED);
+            } else if (args.equals(List.of("merge")) && review.phase()==Phase.APPROVED) {
+                refs.put("main",review.tip());
+                next = new Review(review.branch(),base,review.tip(),Phase.MERGED);
+            } else throw new IllegalArgumentException("Use pr open feature, then pr approve, then pr merge.");
+        }
+        return state.sync(state.commits(),new GitRemote(refs,tracking,unfetched,next));
     }
 }

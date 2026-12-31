@@ -5,6 +5,68 @@ import static com.devlearn.practice.GitSandbox.Mode.*;
 import static org.assertj.core.api.Assertions.*;
 
 class GitSandboxTest {
+    @Test void workedExamplesAreIndependentAndPredictionsUseActualGraphResults() {
+        int[] tips = {3,1,0,3,2,0,2,3,3,2,4,2,3,5,3,4};
+        for (var mode : GitSandbox.Mode.values()) {
+            var guide = new GitGuide(mode);
+            var example = new GitSandbox(mode);
+            for (var step : guide.steps()) {
+                assertThat(step.explanation()).isNotBlank();
+                assertThat(example.state()).isEqualTo(step.before());
+                assertThat(example.run(step.command())).isEqualTo(step.output());
+                assertThat(example.state()).isEqualTo(step.after());
+            }
+            assertThat(example.solved()).isEqualTo(mode!=SANDBOX);
+            assertThat(guide.predict(-1)).isFalse();
+            assertThat(guide.passed()).isFalse();
+            assertThat(guide.predict(tips[mode.ordinal()])).as(mode.name()).isTrue();
+            assertThat(guide.passed()).isTrue();
+        }
+    }
+
+    @Test void requestRequiresPublishedWorkAndApprovalOfExactTips() {
+        var lab = new GitSandbox(REVIEW);
+        for (var invalid : new String[]{"pr open feature","pr approve","pr merge","pr open main"})
+            assertThat(lab.run(invalid)).startsWith("Error:");
+        REVIEW.hint.lines().limit(6).forEach(lab::run);
+        assertThat(lab.run("pr merge")).startsWith("Error:");
+        assertThat(lab.run("pr approve")).contains("APPROVED","Quick start");
+        lab.run("edit guide.txt Changed");
+        lab.run("git add .");
+        lab.run("git commit -m changed");
+        lab.run("git push");
+        assertThat(lab.run("pr merge")).contains("tips changed");
+        lab.run("pr open feature");
+        lab.run("pr approve");
+        lab.run("peer team.txt update");
+        assertThat(lab.run("pr merge")).contains("tips changed");
+        assertThat(lab.run("pr open feature")).startsWith("Error:");
+        assertThat(lab.solved()).isFalse();
+    }
+
+    @Test void serverMergeNeedsLocalSyncAndSupportsDifferentValidWorkflows() {
+        var lab = new GitSandbox(REVIEW);
+        for (var cmd : new String[]{"git branch feature","git switch feature","edit guide.txt 'Quick start'",
+                "git add .","git commit -m Different","git push","git switch main","pr open feature","pr approve","pr merge"})
+            assertThat(lab.run(cmd)).as(cmd).doesNotStartWith("Error:");
+        assertThat(lab.state().remote().server()).containsEntry("main",3);
+        assertThat(lab.state().remote().tracking()).containsEntry("main",2);
+        assertThat(lab.solved()).isFalse();
+        lab.run("undo");
+        assertThat(lab.state().remote().review().phase()).isEqualTo(GitRemote.Phase.APPROVED);
+        lab.run("redo");
+        lab.run("git fetch");
+        lab.run("git merge origin/main");
+        assertThat(lab.solved()).isTrue();
+        var rescue = new GitSandbox(HOTFIX);
+        rescue.run("git switch main");
+        rescue.run("git merge C3");
+        rescue.run("git push");
+        assertThat(rescue.solved()).isFalse();
+        rescue.run("git branch hotfix C3");
+        assertThat(rescue.solved()).isTrue();
+    }
+
     @Test void fetchChangesOnlyTrackingAndPushChecksTheActualServer() {
         var lab = new GitSandbox(FETCH);
         var start = lab.state();
