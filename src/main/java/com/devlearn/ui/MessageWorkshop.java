@@ -1,31 +1,30 @@
 package com.devlearn.ui;
 
 import com.devlearn.ui.learning.ReadingPage;
+import com.devlearn.curriculum.EnglishResearch.Workshop;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.*;
 import java.util.List;
 
-/** One optional draft per window. Nothing is submitted to the quiz or progress services. */
+/** One optional draft per lesson in this window. Nothing is submitted to the quiz or progress services. */
 final class MessageWorkshop extends JPanel {
     private final JTextArea draft = new JTextArea(5, 24);
-    private final List<JCheckBox> checks = List.of(
-            new JCheckBox("I greeted Jo and apologised."),
-            new JCheckBox("I said I would be 15 minutes late."),
-            new JCheckBox("I named the bus stop as the meeting point."));
+    private final List<JCheckBox> checks;
     private final JButton compare = new JButton("Compare with a model");
-    private final JTextArea model = paragraph("One possible message: Hi Jo! Sorry, I am 15 minutes late. "
-            + "Meet me at the bus stop. See you soon!\nYour wording can differ. Check the details and revise your draft.");
+    private final JTextArea model;
     private final JTextArea status = paragraph("");
 
-    MessageWorkshop() {
+    MessageWorkshop(Workshop task) {
         super(new ReadingPage.Stack(7));
         setOpaque(false);
-        add(paragraph("Write to Jo. You are 15 minutes late. Ask Jo to meet at the bus stop. "
-                + "Use your own words. This ungraded draft lasts until you close the app or reset progress."));
+        checks = task.checklist().stream().map(JCheckBox::new).toList();
+        model = paragraph("One possible message: " + task.model()
+                + "\nYour wording can differ. Check the details and revise your draft.");
+        add(paragraph(task.prompt() + " Use your own words. This ungraded draft lasts until you close the app or reset progress."));
         draft.setName("writing.draft");
-        draft.getAccessibleContext().setAccessibleName("Draft a message to Jo");
+        draft.getAccessibleContext().setAccessibleName(task.prompt());
         draft.setLineWrap(true);
         draft.setWrapStyleWord(true);
         draft.setFocusTraversalKeys(KeyboardFocusManager.FORWARD_TRAVERSAL_KEYS,
@@ -85,8 +84,8 @@ final class MessageWorkshop extends JPanel {
 
     private void updateStatus() {
         long reviewed = checks.stream().filter(AbstractButton::isSelected).count();
-        status.setText("Self-review: " + reviewed + "/3 details checked. "
-                + (reviewed == 3 ? "Read it once more from Jo’s point of view." : "Editing resets the checklist."));
+        status.setText("Self-review: " + reviewed + "/" + checks.size() + " details checked. "
+                + (reviewed == checks.size() ? "Read it once more from the reader’s point of view." : "Editing resets the checklist."));
     }
 
     void resizeText(int size) {

@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-past","name":"Past simple","title":"Tell a weekend story",
+    "meaning":"Report finished events and say what did not happen.",
+    "story":"Last Saturday we walked to the river. We went home at six. We did not take the bus.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/past-simple-i-worked",
+    "intro":"Use the past simple with a finished time like last Saturday. Regular walk adds ed. Go has a different past form: went. In negatives and questions, did carries the past meaning. Use the basic verb after it: We did not take a bus. Did you go home?",
+    "examples":[["walked","We walked to the river. Add ed to walk."],["went","We went home. This is the past of go."],["did not","We did not take the bus. The two words before take make it negative."],["go","The form of the travel verb after Did you in a question about going home."],["took","The past of take in We took a photo."]],
+    "mistake":"Did you went home? marks the past twice. Use Did you go home?",
+    "tip":"Check for did before changing the main verb.",
+    "labs":[["Write the past of walk: Last Saturday we ___ to the river.","walked","Walk is regular.","Add ed."],["Write the past of go: We ___ home at six yesterday.","went","Go changes to went.","Start with w."]],
+    "check":["Make this past statement negative using two words: We ___ take the bus last Saturday.","did not","Did not is followed by the basic form take."]
+  },
+  {
+    "id":"english-background","name":"Past continuous","title":"Describe an interruption",
+    "meaning":"Distinguish a longer activity from an event that happened during it.",
+    "story":"At six I was cooking. My friends were waiting outside when the phone rang.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/past-continuous-i-was-working",
+    "intro":"Use was or were plus the ing form to show an activity in progress at a past time. Pair I, he and she with was; pair we, you and they with were. A short event can enter the scene in the past simple. Ring becomes rang.",
+    "examples":[["was cooking","I was cooking at six. The activity had already started."],["were waiting","They were waiting when I opened the door."],["rang","The phone rang. This short event interrupted dinner."],["was","The first word of the continuous verb after she in She ___ reading."],["were","The first word of the continuous verb after we in We ___ eating."]],
+    "mistake":"Use they were waiting, not they was waiting. The subject still matters in the past.",
+    "tip":"Picture the scene first. Then name the event that changed it.",
+    "labs":[["Use cook in the past continuous: I ___ at six. Type two words.","was cooking","Use was with I.","Keep cook and add ing."],["Use wait in the past continuous: They ___ outside. Type two words.","were waiting","They takes were.","Start with were."]],
+    "check":["Give the past simple of ring: We were eating when the phone ___.","rang","The call is the shorter event."]
+  },
+  {
+    "id":"english-future","name":"Going to and will","title":"Plan a picnic",
+    "meaning":"Describe a plan and make an offer in response to a problem.",
+    "story":"I am going to pack lunch. We are going to leave early. Oh, your bag is heavy! I will carry it.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/future-be-going-to-i-am-going-to-work",
+    "intro":"For an existing intention, use am, is or are + going to + base verb. For a decision or offer made while speaking, will + base verb is common. Both can refer to the future. Choose the pattern requested in each exercise.",
+    "examples":[["am going to","I am going to pack lunch. My plan is already made."],["are going to","We are going to leave early. This is our plan."],["will","I will carry it. I decide to help now."],["is going to","The full planning phrase after Ben in a statement about his plans."],["carry","The base form after will in the offer to lift a bag."]],
+    "mistake":"Do not use to after will. Write will carry, not will to carry.",
+    "tip":"For planning phrases include the correct form of be. Do not use contractions.",
+    "labs":[["Use the going to pattern in three words: I ___ pack lunch.","am going to","I takes am.","The last two words are going to."],["Use the going to pattern in three words: We ___ leave early.","are going to","We takes are.","Use the plural form of be."]],
+    "check":["Complete the picnic offer with one word from the story: I ___ carry it.","will","Will introduces the offer made on the spot."]
+  },
+  {
+    "id":"english-experience","name":"Present perfect for experience","title":"Have you ever travelled by ferry?",
+    "meaning":"Ask about experience up to now and give a finished time separately.",
+    "story":"Have you ever been on a ferry? Yes, I have. I went last June. Mia has seen dolphins twice.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/present-perfect-simple-i-have-worked",
+    "intro":"Use have or has + past participle for an experience without a finished date. I have been on a ferry. Mia has seen dolphins. Be changes to been and see changes to seen. Put ever before the participle in this question. Switch to past simple when you give a finished time: I went last June.",
+    "examples":[["Have","Have you ever been on a ferry? The helper comes before you."],["has","Mia has travelled by ferry. Use has with Mia."],["seen","She has seen dolphins. Seen is the participle of see."],["went","The past simple of go used with last June."],["been","The participle of be in the ferry question."]],
+    "mistake":"Avoid I have been there last June. Use I went there last June.",
+    "tip":"A finished date changes how you tell the story. Separate the experience from the date.",
+    "labs":[["Choose Have or Has: ___ you ever been on a ferry?","Have","You takes have.","Put the helper before you."],["Choose have or has: Mia ___ travelled by ferry.","has","Mia takes has.","Think of the form for she."]],
+    "check":["Use the participle of see: She has ___ dolphins twice.","seen","Use seen after has, not saw."]
+  }
+]

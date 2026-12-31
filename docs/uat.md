@@ -1,11 +1,11 @@
-# DevLearn 1.0.0-rc.13.2 acceptance walkthrough
+# DevLearn 1.0.0-rc.13.3 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
 
 ```powershell
 $profileDir = Join-Path $env:TEMP ("devlearn-uat-" + [guid]::NewGuid())
-java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.2.jar
+java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.3.jar
 ```
 
 Reuse the same `$profileDir` for the restart check. The first launch should
@@ -14,6 +14,8 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| Finish A1 and open Tell a weekend story. Complete the exercises and answer `did not`, `walked`, `went`, `go`. | The topic passes, with links to past forms. The optional A1 review is not a prerequisite. |
+| In Change a plan with a friend, write an email and check four details. Switch to the A1 message, then return. | Drafts and checklists stay separate. The free email earns no credit. Confirmed reset clears both drafts. |
 | Open Courses → English → Try the optional starter check. Answer `four`, `down`, then Not sure for the rest. | Submission requires all eight responses. The report gives evidence for uncertain topics. The suggested next action opens How many tickets? before the locked alphabet lesson. No grade or XP is awarded. |
 | Cancel a retake and restart. Open English → Show starter results. | The previous eight outcomes remain available. Reset learning progress on the disposable profile clears them. |
 | Complete Words and symbols and inspect Letters and sounds. | The foundation quiz is available. Read a name badge unlocks; Join three sounds still requires its predecessor. |

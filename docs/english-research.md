@@ -77,6 +77,29 @@ of 46 Iranian university English majors in total. Both self- and peer-assessment
 groups improved on a writing self-regulation measure; the peer group did
 better. That study did not test this checklist, A1 users or automated grading.
 
+## RC.13.3: A2 everyday English
+
+The [offline registry](../src/main/resources/topics/english-research.json)
+maps each lesson to a language reference, the CEFR framework and studies
+on explicit instruction, spacing or writing. The time sequence, prices and
+appointments in the exercises are original examples.
+
+- [Stories and plans](../src/main/resources/topics/english-a2-time.json):
+  Cambridge [past simple](https://dictionary.cambridge.org/grammar/british-grammar/past-simple-i-worked),
+  [past continuous](https://dictionary.cambridge.org/grammar/british-grammar/past-continuous-i-was-working),
+  [intentions](https://dictionary.cambridge.org/grammar/british-grammar/future-be-going-to-i-am-going-to-work)
+  and [experience](https://dictionary.cambridge.org/grammar/british-grammar/present-perfect-simple-i-have-worked).
+- [Everyday decisions](../src/main/resources/topics/english-a2-choices.json):
+  Cambridge [comparisons](https://dictionary.cambridge.org/grammar/british-grammar/adjectives-comparative-and-superlative),
+  [countability](https://dictionary.cambridge.org/grammar/british-grammar/nouns-countable-and-uncountable),
+  [adverb position](https://dictionary.cambridge.org/grammar/british-grammar/adverbs-and-adverb-phrases-position)
+  and [obligation](https://dictionary.cambridge.org/grammar/british-grammar/must).
+- [Making arrangements](../src/main/resources/topics/english-a2-plans.json):
+  British Council [A2 writing](https://learnenglish.britishcouncil.org/free-resources/writing/a2)
+  and [changing a meeting time](https://learnenglish.britishcouncil.org/free-resources/listening/a2/changing-meeting-time).
+  Learners read a rescheduling exchange, then practise their own written
+  change of plan. Listening is not inferred from reading.
+
 ## Evidence for teaching decisions
 
 | Publication | Finding and scope |

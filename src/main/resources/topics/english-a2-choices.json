@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-compare","name":"Comparatives and superlatives","title":"Choose a route",
+    "meaning":"Compare two routes and identify one extreme in a group.",
+    "story":"The blue route costs £2, the red £3 and the green £4. Blue is cheaper than red. Blue is the cheapest of the three.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/adjectives-comparative-and-superlative",
+    "intro":"Compare two prices with cheaper than. For the lowest price in the group use the cheapest. Longer adjectives often use more and most: more comfortable, the most comfortable. Good has special forms: better and best. The cheapest route may not be the best for you.",
+    "examples":[["cheaper","Blue is cheaper than red: £2 is less than £3."],["cheapest","Blue is the cheapest of all three routes."],["best","The superlative of good in the best route."],["better","The comparative of good for two choices."],["more comfortable","Compare comfort on two buses with this two-word form."]],
+    "mistake":"Do not double the comparison. Use cheaper, not more cheaper.",
+    "tip":"Than often signals a comparison. Of all three points to an extreme.",
+    "labs":[["Change cheap to compare prices: £2 is ___ than £3.","cheaper","Use the comparative before than.","Add er."],["Use cheap for the lowest price: Blue is the ___ of the three.","cheapest","Use the superlative after the here.","Add est."]],
+    "check":["Write the superlative of good: Which route is the ___ of all?","best","Good changes to better and then best."]
+  },
+  {
+    "id":"english-amounts","name":"Countable and uncountable nouns","title":"Make a shopping list",
+    "meaning":"Ask about quantities and use containers to count liquids.",
+    "story":"We need water and apples. How much water? Two bottles. How many apples? Six.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/nouns-countable-and-uncountable",
+    "intro":"Apples are separate things you can count. Use how many with a plural count noun. Water here is a liquid measured as an amount. Use how much with it. A container can be counted: one bottle of water, two bottles of water. Rice is also measured as an amount in this list.",
+    "examples":[["many","How many apples? Count individual apples."],["much","How much water? Ask about an amount."],["bottles","Two bottles of water. The container takes the plural."],["rice","The food on this list measured as an amount rather than separate items."],["six","The number of apples on the shopping list."]],
+    "mistake":"For this list write two bottles of water. Add s to bottle, not water.",
+    "tip":"Look at the noun immediately after much or many: water or bottles?",
+    "labs":[["Choose many or much: How ___ apples do we need?","many","Apples is a plural count noun.","You can count apples one by one."],["Choose many or much: How ___ water is left in the bottle?","much","Water is an amount here.","There is no container noun after the gap."]],
+    "check":["Write the plural of bottle in the phrase two ___ of water.","bottles","Count the containers and keep water unchanged."]
+  },
+  {
+    "id":"english-frequency","name":"Adverbs of frequency","title":"Compare weekly habits",
+    "meaning":"Say how often something happens and place the frequency word.",
+    "story":"I always walk on Mondays. I sometimes cycle on Fridays. I never drive. My friend is often early.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/adverbs-and-adverb-phrases-position",
+    "intro":"Always means every time, sometimes means on some occasions and never means zero times. Often means many times. A common position is before the main verb, as in I often walk. With be, place it after the verb: I am often early.",
+    "examples":[["always","Every Monday without exception: I always walk."],["sometimes","On some Fridays, but not all: I sometimes cycle."],["never","Zero times: I never drive."],["is often early","The phrase with often after is to describe a friend arriving before the start."],["often walk","The phrase that puts often before the action walk."]],
+    "mistake":"Never already gives a negative meaning. In standard English say I never drive, not I do not never drive.",
+    "tip":"Use the exact frequency words from the weekly story.",
+    "labs":[["Which word in the weekly story means every time without exception?","always","Always means every time.","Look at Mondays."],["Which word in the story describes cycling on some Fridays?","sometimes","Sometimes describes occasional cycling.","It starts with some."]],
+    "check":["Use the word that means zero times: I ___ drive.","never","Never means that it does not happen."]
+  },
+  {
+    "id":"english-modals","name":"Can, should and must","title":"Read the pool rules",
+    "meaning":"Distinguish permission, advice and a requirement.",
+    "story":"Pool notice: You can borrow a towel. You should bring water. You must shower before swimming. You must not run.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/must",
+    "intro":"In this notice can gives permission, should offers advice and must marks a rule. Must not means something is forbidden. Follow each modal with a base verb: can borrow, should bring, must shower.",
+    "examples":[["can","Borrowing a towel is allowed."],["should","Bringing water is recommended."],["must","Showering first is required."],["must not","The two words showing that running is forbidden."],["borrow","The base verb after can in the towel rule."]],
+    "mistake":"Must not run means running is forbidden. It does not mean running is optional.",
+    "tip":"Use can, should or must. Decide how much choice the reader has.",
+    "labs":[["Pool notice: give permission to borrow a towel. You ___ borrow a towel. Choose can, should or must.","can","Borrowing is allowed.","It is a choice."],["Pool notice: give advice. You ___ bring water. Choose can, should or must.","should","Bringing water is recommended.","It is advice rather than a rule."]],
+    "check":["Pool notice: showering is required. You ___ shower first. Choose can, should or must.","must","Must marks the rule."]
+  }
+]

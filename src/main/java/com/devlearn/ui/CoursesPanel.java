@@ -45,9 +45,10 @@ public final class CoursesPanel extends JPanel {
     private LinuxLab linuxLab;
     private DockerLab dockerLab;
     private com.devlearn.curriculum.EnglishResearch english;
-    private MessageWorkshop workshop;
+    private final Map<String, MessageWorkshop> workshops = new java.util.HashMap<>();
     void resetDraft() {
-        if (workshop != null) workshop.clearDraft();
+        workshops.values().forEach(MessageWorkshop::clearDraft);
+        workshops.clear();
     }
     void connectEnglish(com.devlearn.curriculum.EnglishResearch registry) { english = registry; }
     void connectDocker(DockerLab lab) { dockerLab=lab; }
@@ -349,8 +350,8 @@ public final class CoursesPanel extends JPanel {
             notes.add(sources);
         }
         page.add(notes);
-        if (lesson.id().equals("english-message")) {
-            if (workshop == null) workshop = new MessageWorkshop();
+        if (english != null && english.workshops().containsKey(lesson.id())) {
+            var workshop = workshops.computeIfAbsent(lesson.id(), id -> new MessageWorkshop(english.workshops().get(id)));
             workshop.resizeText(fontSize);
             var writing = card();
             writing.add(accent("Writing workshop · Optional"));

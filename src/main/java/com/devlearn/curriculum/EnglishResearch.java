@@ -8,7 +8,15 @@ import java.util.*;
 
 /** Bundled evidence. A skill is credited only for a task explicitly assessing it. */
 public record EnglishResearch(String reviewed, List<Source> sources, Map<String, Alignment> lessons,
-                              Map<String, Probe> diagnostic) {
+                              Map<String, Probe> diagnostic, Map<String, Workshop> workshops) {
+    public record Workshop(String prompt, List<String> checklist, String model) {
+        public Workshop {
+            checklist = List.copyOf(checklist);
+            if (prompt.isBlank() || model.isBlank() || checklist.size() < 2
+                    || checklist.stream().anyMatch(String::isBlank) || Set.copyOf(checklist).size() != checklist.size())
+                throw new IllegalArgumentException("Invalid writing workshop");
+        }
+    }
     public record Probe(String prompt, List<String> choices, String answer) {
         public Probe {
             choices = List.copyOf(choices);
@@ -51,6 +59,11 @@ public record EnglishResearch(String reviewed, List<Source> sources, Map<String,
         sources = List.copyOf(sources);
         lessons = Map.copyOf(lessons);
         diagnostic = Map.copyOf(diagnostic);
+        workshops = Map.copyOf(workshops);
+        for (String id : workshops.keySet()) {
+            if (!lessons.containsKey(id) || lessons.get(id).skill() != Skill.Writing)
+                throw new IllegalArgumentException("Unlinked writing workshop: " + id);
+        }
         if (diagnostic.isEmpty() || !lessons.keySet().containsAll(diagnostic.keySet()))
             throw new IllegalArgumentException("Invalid diagnostic topics");
         var index = new HashMap<String, Kind>();

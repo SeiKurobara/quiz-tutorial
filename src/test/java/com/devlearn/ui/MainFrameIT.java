@@ -483,6 +483,40 @@ class MainFrameIT {
         return image;
     }
 
+    @Test void separateWritingTasksKeepIndependentDraftsAndFeedback() throws Exception {
+        var english = context.courses().stream().filter(c -> c.id().equals("english")).findFirst().orElseThrow();
+        for (var lesson : english.lessons()) {
+            if (lesson.id().equals("english-email")) break;
+            completeCheckpoint(lesson.id());
+        }
+        disposeFrame();
+        showFrame();
+        onEdt(() -> {
+            click("nav.COURSES");
+            click("course.english");
+            click("lesson.english-message");
+            var message = component("writing.draft", javax.swing.JTextArea.class);
+            message.setText("Hi Jo!");
+            click("courses.modules");
+            click("lesson.english-email");
+            var email = component("writing.draft", javax.swing.JTextArea.class);
+            assertThat(email.getText()).isEmpty();
+            email.setText("Hi Kim, can we move lunch?");
+            for (int i=0; i<4; i++) click("writing.check." + i);
+            assertThat(component("writing.status",javax.swing.JTextArea.class).getText()).contains("4/4");
+            click("writing.compare");
+            assertThat(component("writing.model",javax.swing.JTextArea.class).getText()).contains("Saturday at noon");
+            click("courses.modules");
+            click("lesson.english-message");
+            assertThat(component("writing.draft",javax.swing.JTextArea.class).getText()).isEqualTo("Hi Jo!");
+            assertThat(component("writing.status",javax.swing.JTextArea.class).getText()).contains("0/3");
+            click("openSettings");
+            confirmReset(javax.swing.JOptionPane.YES_OPTION);
+            assertThat(message.getText()).isEmpty();
+            assertThat(email.getText()).isEmpty();
+        });
+    }
+
     @Test void a1DraftSurvivesNavigationAndOnlyConfirmedResetErasesIt() throws Exception {
         var english = context.courses().stream().filter(c -> c.id().equals("english")).findFirst().orElseThrow();
         for (var lesson : english.lessons()) {

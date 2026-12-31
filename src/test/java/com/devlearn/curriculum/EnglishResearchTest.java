@@ -9,6 +9,24 @@ import static com.devlearn.curriculum.EnglishResearch.*;
 import static org.assertj.core.api.Assertions.*;
 
 class EnglishResearchTest {
+    @Test void installedLevelsReviewEveryTopicWithoutCrossingLevels() throws Exception {
+        var curriculum = Curriculum.load(new JsonCourseRepository().load());
+        var registry = curriculum.english().orElseThrow();
+        var levels = Assessment.build(curriculum).stream().filter(a -> a.id().startsWith("level:english-")).toList();
+        for (var level : levels) {
+            var band = registry.lessons().get(level.required().getFirst()).level();
+            var expected = registry.lessons().keySet().stream().filter(id -> registry.lessons().get(id).level() == band).toList();
+            assertThat(level.required()).containsExactlyInAnyOrderElementsOf(expected);
+            for (String id : expected) {
+                assertThat(level.quiz().questions()).anyMatch(curriculum.reviews().get(id).questions()::contains);
+            }
+        }
+        assertThat(levels).extracting(a -> a.id()).contains("level:english-past");
+        assertThatIllegalArgumentException().isThrownBy(() -> new EnglishResearch(registry.reviewed(),
+                registry.sources(), registry.lessons(), registry.diagnostic(),
+                Map.of("english-past",registry.workshops().get("english-email"))));
+    }
+
     @Test void starterCheckCannotSkipPreA1AndHandsOffToFirstA1Checkpoint() throws Exception {
         var curriculum = Curriculum.load(new JsonCourseRepository().load());
         var registry = curriculum.english().orElseThrow();
@@ -43,7 +61,7 @@ class EnglishResearchTest {
         var probes = new HashMap<>(registry.diagnostic());
         probes.put("english-count", new Probe("How many?", List.of("one","two","six"), "six"));
         assertThatIllegalArgumentException().isThrownBy(() ->
-                new EnglishResearch(registry.reviewed(), registry.sources(), registry.lessons(), probes)
+                new EnglishResearch(registry.reviewed(), registry.sources(), registry.lessons(), probes, registry.workshops())
                         .validate(course, curriculum.reference()));
         var results = new HashMap<String, UserProgress.DiagnosticResult>();
         registry.diagnostic().forEach((id,probe) -> results.put(id,probe.evaluate(probe.answer())));
@@ -66,10 +84,10 @@ class EnglishResearchTest {
         }
         var incomplete = registry.sources().stream().filter(s -> !s.id().equals("spacing")).toList();
         assertThatIllegalArgumentException().isThrownBy(() ->
-                new EnglishResearch(registry.reviewed(), incomplete, registry.lessons(), registry.diagnostic()));
+                new EnglishResearch(registry.reviewed(), incomplete, registry.lessons(), registry.diagnostic(), registry.workshops()));
         var changed = new HashMap<>(registry.lessons());
         changed.put("english-signs", changed.get("english-count"));
-        var wrong = new EnglishResearch(registry.reviewed(), registry.sources(), changed, registry.diagnostic());
+        var wrong = new EnglishResearch(registry.reviewed(), registry.sources(), changed, registry.diagnostic(), registry.workshops());
         var english = curriculum.courses().stream().filter(c -> c.id().equals("english")).findFirst().orElseThrow();
         assertThatIllegalArgumentException().isThrownBy(() -> wrong.validate(english, curriculum.reference()));
     }

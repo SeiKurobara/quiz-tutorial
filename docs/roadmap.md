@@ -16,7 +16,8 @@ weak-topic and prerequisite recommendations, and spaced retention checks.
 RC.13.0 introduces the [English research registry](english-research.md),
 skill reporting and two Pre-A1 pilots. RC.13.1 adds an optional eight-item
 starter check, Letters and sounds, and A first day in class. RC.13.2 adds
-12 A1 lessons and a self-reviewed message workshop. RC.13.3–7 target A2 through C2 in order;
+12 A1 lessons and a self-reviewed message workshop. RC.13.3 adds 12 A2
+lessons and independent writing drafts. RC.13.4–7 target B1 through C2 in order;
 RC.13.8–12 target skill labs, specializations and assessment validation.
 The following are release targets, not claims of completion.
 

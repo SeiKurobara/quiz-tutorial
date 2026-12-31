@@ -1,5 +1,17 @@
 {
   "reviewed":"2026-12-31",
+  "workshops":{
+    "english-message":{
+      "prompt":"Write to Jo. You are 15 minutes late. Ask Jo to meet at the bus stop.",
+      "checklist":["I greeted Jo and apologised.","I said I would be 15 minutes late.","I named the bus stop as the meeting point."],
+      "model":"Hi Jo! Sorry, I am 15 minutes late. Meet me at the bus stop. See you soon!"
+    },
+    "english-email":{
+      "prompt":"Email a friend called Kim. You have a class on Friday, so you need to change your lunch plan. Suggest Saturday at noon and ask for a reply.",
+      "checklist":["I greeted Kim and gave the email a subject.","I explained why Friday does not work.","I suggested Saturday at noon.","I asked for a reply and signed my name."],
+      "model":"Subject: Lunch this weekend\nHi Kim,\nI have a class on Friday, so I cannot meet then. Can we have lunch on Saturday at noon instead? Please let me know.\nThanks,\nAri"
+    }
+  },
   "diagnostic":{
     "english-count":{"prompt":"● ● ● ●  ·  4 tickets. Which word means 4?","choices":["two","four","five"],"answer":"four"},
     "english-signs":{"prompt":"On a map, ↓ points to the bottom. Which way is that?","choices":["down","left","up"],"answer":"down"},
@@ -11,6 +23,18 @@
     "english-be":{"prompt":"You and a friend arrive together. Which sentence includes both of you?","choices":["We are here","He is ready","I am ready"],"answer":"We are here"}
   },
   "lessons":{
+    "english-past":{"level":"A2","skill":"Grammar","descriptor":"Narration · report completed weekend events.","refs":["cefr","past","irregular","grammar"]},
+    "english-background":{"level":"A2","skill":"Grammar","descriptor":"Narration · place an event within a scene in progress.","refs":["cefr","past-progress","past","irregular","grammar"]},
+    "english-future":{"level":"A2","skill":"Grammar","descriptor":"Describing intentions · distinguish a plan from an immediate offer.","refs":["cefr","going","will","grammar"]},
+    "english-experience":{"level":"A2","skill":"Grammar","descriptor":"Information exchange · ask about experience using a familiar pattern.","refs":["cefr","perfect","irregular","past","grammar"]},
+    "english-compare":{"level":"A2","skill":"Grammar","descriptor":"Comparing options · express a difference and identify an extreme.","refs":["cefr","comparison","grammar"]},
+    "english-amounts":{"level":"A2","skill":"Grammar","descriptor":"Obtaining goods · ask about count and amount.","refs":["cefr","countable","quantities","grammar"]},
+    "english-frequency":{"level":"A2","skill":"Vocabulary","descriptor":"Describing routines · specify how often an activity takes place.","refs":["cefr","frequency","spacing"]},
+    "english-modals":{"level":"A2","skill":"Grammar","descriptor":"Reading instructions · distinguish advice, permission and obligation.","refs":["cefr","must","should","can","grammar"]},
+    "english-invite":{"level":"A2","skill":"Reading","descriptor":"Informal discussion · follow a proposal, refusal and alternative in writing.","refs":["cefr","invitations","plans","spacing"]},
+    "english-appointment":{"level":"A2","skill":"Reading","descriptor":"Information exchange · interpret an amended appointment in a written exchange.","refs":["cefr","meeting","time","spacing"]},
+    "english-help":{"level":"A2","skill":"Vocabulary","descriptor":"Asking for clarification · request repetition and check a detail.","refs":["cefr","requests","polite","spacing"]},
+    "english-email":{"level":"A2","skill":"Writing","descriptor":"Correspondence · reconstruct parts of a short email and independently practise a change of plan.","refs":["cefr","email","plans","self-review","writing"]},
     "english-roles":{"level":"A1","skill":"Grammar","descriptor":"Supporting task · identify words for objects, actions and qualities in a description.","refs":["cefr","classes","grammar"]},
     "english-order":{"level":"A1","skill":"Grammar","descriptor":"Grammatical accuracy · use a basic sentence pattern to say who does what.","refs":["cefr","clauses","grammar"]},
     "english-articles":{"level":"A1","skill":"Grammar","descriptor":"Supporting task · introduce an item and refer to it again in a simple exchange.","refs":["cefr","articles","grammar"]},
@@ -33,6 +57,24 @@
     "english-signs":{"level":"PRE_A1","skill":"Reading","descriptor":"Overall reading comprehension · recognize familiar labels supported by map symbols.","refs":["cefr","left","right","up","down","stop","spacing"]}
   },
   "sources":[
+    {"id":"past","kind":"Language","citation":"Cambridge English Grammar Today. Past simple.","url":"https://dictionary.cambridge.org/grammar/british-grammar/past-simple-i-worked","finding":"Regular verbs take a past ending. Did takes the base verb."},
+    {"id":"irregular","kind":"Language","citation":"Cambridge English Grammar Today. Table of irregular verbs.","url":"https://dictionary.cambridge.org/grammar/british-grammar/irregular-verbs","finding":"Past forms and participles can differ, as in saw and seen."},
+    {"id":"past-progress","kind":"Language","citation":"Cambridge English Grammar Today. Past continuous.","url":"https://dictionary.cambridge.org/grammar/british-grammar/past-continuous-i-was-working","finding":"Was or were plus an ing form can describe past activity in progress."},
+    {"id":"going","kind":"Language","citation":"Cambridge English Grammar Today. Future: be going to.","url":"https://dictionary.cambridge.org/grammar/british-grammar/future-be-going-to-i-am-going-to-work","finding":"Be going to with a base verb can express intentions."},
+    {"id":"will","kind":"Language","citation":"Cambridge English Grammar Today. Future: will and shall.","url":"https://dictionary.cambridge.org/grammar/british-grammar/future-will-and-shall","finding":"Will with a base verb can introduce an offer or immediate decision."},
+    {"id":"perfect","kind":"Language","citation":"Cambridge English Grammar Today. Present perfect simple.","url":"https://dictionary.cambridge.org/grammar/british-grammar/present-perfect-simple-i-have-worked","finding":"Have or has with a past participle can refer to experience up to now."},
+    {"id":"comparison","kind":"Language","citation":"Cambridge English Grammar Today. Comparative and superlative adjectives.","url":"https://dictionary.cambridge.org/grammar/british-grammar/adjectives-comparative-and-superlative","finding":"Comparatives relate items; superlatives identify an extreme within a set."},
+    {"id":"countable","kind":"Language","citation":"Cambridge English Grammar Today. Countable and uncountable nouns.","url":"https://dictionary.cambridge.org/grammar/british-grammar/nouns-countable-and-uncountable","finding":"An amount of a substance can be expressed with a countable unit."},
+    {"id":"quantities","kind":"Language","citation":"Cambridge English Grammar Today. Much and many.","url":"https://dictionary.cambridge.org/grammar/british-grammar/much-many-a-lot-of-lots-of-quantifiers","finding":"Many goes with plural count nouns and much with uncountable nouns."},
+    {"id":"frequency","kind":"Language","citation":"Cambridge English Grammar Today. Adverb position.","url":"https://dictionary.cambridge.org/grammar/british-grammar/adverbs-and-adverb-phrases-position","finding":"Frequency adverbs often occur before a main verb or after be."},
+    {"id":"must","kind":"Language","citation":"Cambridge English Grammar Today. Must.","url":"https://dictionary.cambridge.org/grammar/british-grammar/must","finding":"Must can signal obligation and must not can signal prohibition."},
+    {"id":"can","kind":"Language","citation":"Cambridge English Grammar Today. Can.","url":"https://dictionary.cambridge.org/grammar/british-grammar/can","finding":"Can may give permission."},
+    {"id":"should","kind":"Language","citation":"Cambridge English Grammar Today. Should.","url":"https://dictionary.cambridge.org/grammar/british-grammar/should","finding":"Should can introduce advice."},
+    {"id":"invitations","kind":"Language","citation":"Cambridge English Grammar Today. Invitations.","url":"https://dictionary.cambridge.org/grammar/british-grammar/invitations","finding":"Would you like to can introduce an invitation."},
+    {"id":"polite","kind":"Language","citation":"Cambridge English Grammar Today. Politeness.","url":"https://dictionary.cambridge.org/grammar/british-grammar/politeness","finding":"Could and please can soften a request."},
+    {"id":"plans","kind":"Language","citation":"British Council LearnEnglish A2. Messaging to make plans.","url":"https://learnenglish.britishcouncil.org/free-resources/writing/a2/messaging-make-plans","finding":"Short messages can arrange plans with friends."},
+    {"id":"meeting","kind":"Language","citation":"British Council LearnEnglish A2. Changing a meeting time.","url":"https://learnenglish.britishcouncil.org/free-resources/listening/a2/changing-meeting-time","finding":"A change involves proposing another time and confirming it. This adapted task uses reading."},
+    {"id":"email","kind":"Language","citation":"British Council LearnEnglish. A2 writing.","url":"https://learnenglish.britishcouncil.org/free-resources/writing/a2","finding":"A2 writing practice includes short messages, explaining problems and email."},
     {"id":"self-review","kind":"Research","citation":"Fathi, Mohebiniya & Nourzadeh (2019). Enhancing Second Language Writing Self-regulation Through Self-assessment and Peer-assessment.","url":"https://doi.org/10.7575/aiac.ijalel.v.8n.3p.110","finding":"In two university classes, writing self-regulation improved in both groups, more in the peer group. The study did not validate this A1 checklist."},
     {"id":"classes","kind":"Language","citation":"Cambridge English Grammar Today. Word classes and phrase classes.","url":"https://dictionary.cambridge.org/grammar/british-grammar/word-classes-and-phrase-classes","finding":"The four major word classes are nouns, verbs, adjectives and adverbs."},
     {"id":"clauses","kind":"Language","citation":"Cambridge English Grammar Today. Clauses.","url":"https://dictionary.cambridge.org/grammar/british-grammar/clauses","finding":"A main clause typically has a subject and verb. Some verbs also need an object."},

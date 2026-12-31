@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-invite","name":"Invitations and replies","title":"Find a day that works",
+    "meaning":"Follow a short exchange and distinguish a proposal from an agreement.",
+    "story":"Lina: Would you like to have lunch on Friday?\nKai: Sorry, I am busy then. How about Saturday?\nLina: Saturday works for me. See you at noon!",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/invitations",
+    "intro":"Would you like to …? introduces an invitation. Sorry, I am busy then declines that time. How about …? offers another idea. Works for me means the plan is suitable. Noon is twelve in the middle of the day.",
+    "examples":[["Friday","The first proposed day, which Kai cannot manage."],["busy","The word Kai uses to explain why Friday is not possible."],["Saturday","The day Kai suggests and Lina accepts."],["noon","The agreed time in one word, meaning midday."],["lunch","The meal Lina invites Kai to share."]],
+    "mistake":"The first date in a conversation may change. Find the reply that accepts a date.",
+    "tip":"Follow Friday → decline → Saturday → acceptance.",
+    "labs":[["Lina suggests lunch on Friday. Kai suggests Saturday. Which day did Lina propose first?","Friday","Friday is the original day.","Read the first invitation."],["Kai says Sorry, I am busy then. Which word explains why he cannot meet?","busy","Busy explains the refusal.","Find the word after am."]],
+    "check":["Kai asks How about Saturday? Lina says Saturday works for me. Which day is agreed?","Saturday","Both accept the second day."]
+  },
+  {
+    "id":"english-appointment","name":"Changing an appointment","title":"Reschedule a visit",
+    "meaning":"Identify the appointment that remains after a change.",
+    "story":"Desk: Your appointment is Tuesday at 09:00.\nAri: Could we move it to 11:30? I have a class.\nDesk: Yes. Tuesday at 11:30, Room 4. Please arrive ten minutes early.",
+    "source":"https://learnenglish.britishcouncil.org/free-resources/listening/a2/changing-meeting-time",
+    "intro":"Could we move it to …? requests a change. Wait for confirmation before updating your calendar. The desk agrees to a later time on the same day. The visit starts at 11:30; arriving ten minutes early means being there at 11:20.",
+    "examples":[["Tuesday","The weekday stays the same after the change."],["09:00","The original time, before Ari asks to move the visit."],["11:30","The confirmed start of the appointment."],["11:20","The arrival time, ten minutes before the confirmed start."],["4","The room number given by the desk."]],
+    "mistake":"The arrival time and appointment time are different. Check which one is requested.",
+    "tip":"Write clock times as HH:MM. Keep the first zero before 9.",
+    "labs":[["The desk confirms Tuesday at 11:30, Room 4. Type only the weekday.","Tuesday","The day does not change.","Look before at."],["Ari moves a visit from 09:00 to 11:30. Type the original time as HH:MM.","09:00","The original time follows from.","Keep both zeros after the colon."]],
+    "check":["The desk confirms 11:30 and asks Ari to arrive at 11:20. Type the appointment start as HH:MM.","11:30","The later time is the start, not the requested arrival."]
+  },
+  {
+    "id":"english-help","name":"Polite requests","title":"Ask for help at a station",
+    "meaning":"Ask someone to repeat information and confirm what you heard.",
+    "story":"Visitor: Excuse me. Could you repeat the platform number, please?\nStaff: Platform six.\nVisitor: Did you say six?\nStaff: Yes, six.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/requests",
+    "intro":"Use Excuse me to get attention. Could you + base verb asks someone to do something. Repeat means say it again. Add please for politeness. Check the number with Did you say …? before leaving.",
+    "examples":[["Excuse me","The two-word opening gets the staff member’s attention."],["repeat","The visitor asks the staff member to say the number again."],["please","The polite word at the end of the visitor’s request."],["six","The confirmed platform number in words."],["Did you say","The three words that begin the visitor’s confirmation question."]],
+    "mistake":"After Could you use repeat, not to repeat. Keep the question short.",
+    "tip":"For the opening, leave out the full stop. Use the words from the station exchange.",
+    "labs":[["Order the two words me / Excuse to get attention. Omit punctuation.","Excuse me","Excuse me opens the exchange.","Start with Excuse."],["Use the verb meaning say again: Could you ___ the platform number? Choose repeat or leave.","repeat","Repeat asks for the same information again.","Use a base verb after you."]],
+    "check":["Which polite word ends Could you repeat the platform number, please? Omit punctuation.","please","Please softens the request."]
+  },
+  {
+    "id":"english-email","name":"Informal email","title":"Change a plan with a friend",
+    "meaning":"Explain a problem, suggest a new plan and ask for a reply.",
+    "story":"Subject: A new day for lunch\nHi Noor,\nI cannot come today because I am working. Can we meet on Sunday instead? Please let me know.\nThanks,\nAlex",
+    "source":"https://learnenglish.britishcouncil.org/free-resources/writing/a2",
+    "intro":"Start with a short subject and a friendly greeting. Say what has changed. Use because to give the reason. Offer an alternative with Can we … instead? Ask for a reply before signing your name.",
+    "examples":[["Hi Noor","The greeting names the reader."],["Please let me know","This asks Noor to reply."],["because","This links the change to the reason I am working."],["Sunday","The alternative day Alex suggests."],["Alex","The name after Thanks identifies the writer."]],
+    "mistake":"A proposed day is not a confirmed appointment. Ask for a reply and wait for agreement.",
+    "tip":"Use the supplied words without punctuation in the guided exercises. Write freely in the workshop.",
+    "labs":[["Open an email to Noor. Order Noor / Hi without punctuation.","Hi Noor","The greeting comes before the reader’s name.","Start with Hi."],["Ask for a reply. Order know / me / Please / let without punctuation.","Please let me know","Let me know asks for an answer.","Start with Please let."]],
+    "check":["Join the reason with because or but: I cannot come today ___ I am working.","because","Because introduces the explanation."]
+  }
+]

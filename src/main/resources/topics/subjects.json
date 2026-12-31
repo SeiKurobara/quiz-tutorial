@@ -35,14 +35,17 @@
   },
   {
     "id":"english","title":"English",
-    "description":"Start with Pre-A1 signs and sounds. Build A1 sentences, shop, read a departure board and write a message.",
+    "description":"From Pre-A1 signs and sounds through A1 messages to A2 stories, everyday decisions and informal email.",
     "modules":[
       {"level":"Pre-A1","title":"Words and symbols","file":"english-start"},
       {"level":"Pre-A1","title":"Letters and sounds","file":"english-letters"},
       {"level":"Pre-A1","title":"A first day in class","file":"english-class"},
       {"level":"A1","title":"Building sentences","file":"english-a1-words"},
       {"level":"A1","title":"Daily life and questions","file":"english-a1-daily"},
-      {"level":"A1","title":"Out and about","file":"english-a1-town"}
+      {"level":"A1","title":"Out and about","file":"english-a1-town"},
+      {"level":"A2","title":"Stories and plans","file":"english-a2-time"},
+      {"level":"A2","title":"Everyday decisions","file":"english-a2-choices"},
+      {"level":"A2","title":"Making arrangements","file":"english-a2-plans"}
     ],
     "activities":[]
   }

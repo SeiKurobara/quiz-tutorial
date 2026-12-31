@@ -14,13 +14,13 @@ Choose **Next challenge**, solve the physical-path exercise, then use
 Next, experiment with `ls -a`
 and `ls -A`: which one hides the current and parent directory entries?
 
-- Five subjects with 38 modules, 169 lessons and 845 examples.
-  Search 169 entries in Reference, including command meanings,
+- Five subjects with 41 modules, 181 lessons and 905 examples.
+  Search 181 entries in Reference, including command meanings,
   trivia, history and clearly labeled memory aids.
 - Guided examples, common mistakes, tips, self-checks and resettable simulations.
-- 12 stateful labs, 326 short-answer challenges, 20 three-step projects and one visual checkpoint.
+- 12 stateful labs, 350 short-answer challenges, 20 three-step projects and one visual checkpoint.
   Recall and project inputs match scripted syntax; they are never executed.
-- Five foundation quizzes and 169 topic quizzes with 685 distinct prompts.
+- Five foundation quizzes and 181 topic quizzes with 733 distinct prompts.
   After submission choose **Review answers** for the relevant lesson text,
   worked example or lab evidence. **Review lesson** opens the source.
   Unanswered questions count as incorrect. Retry starts a fresh attempt.
@@ -93,6 +93,14 @@ on exit or confirmed progress reset. Only the separate guided exercises
 and quiz count towards the checkpoint. The writing score measures
 controlled tasks, not the quality of the free draft.
 See the [research bibliography and curriculum policy](docs/english-research.md).
+
+### A2 · Elementary English
+
+After the last A1 checkpoint, open **Tell a weekend story**. Three modules
+cover past events and plans, everyday choices and making arrangements.
+Compare prices, interpret rules, ask for help, confirm a changed appointment
+and draft an informal email. A1 and A2 keep separate in-memory drafts and
+self-review checklists. The A2 level review draws 25 items from all 12 topics.
 
 ## Adaptive study plan
 
