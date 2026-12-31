@@ -14,13 +14,13 @@ Choose **Next challenge**, solve the physical-path exercise, then use
 Next, experiment with `ls -a`
 and `ls -A`: which one hides the current and parent directory entries?
 
-- Five subjects with 41 modules, 181 lessons and 905 examples.
-  Search 181 entries in Reference, including command meanings,
+- Five subjects with 44 modules, 193 lessons and 965 examples.
+  Search 193 entries in Reference, including command meanings,
   trivia, history and clearly labeled memory aids.
 - Guided examples, common mistakes, tips, self-checks and resettable simulations.
-- 12 stateful labs, 350 short-answer challenges, 20 three-step projects and one visual checkpoint.
+- 12 stateful labs, 374 short-answer challenges, 20 three-step projects and one visual checkpoint.
   Recall and project inputs match scripted syntax; they are never executed.
-- Five foundation quizzes and 181 topic quizzes with 733 distinct prompts.
+- Five foundation quizzes and 193 topic quizzes with 793 distinct prompts.
   After submission choose **Review answers** for the relevant lesson text,
   worked example or lab evidence. **Review lesson** opens the source.
   Unanswered questions count as incorrect. Retry starts a fresh attempt.
@@ -101,6 +101,18 @@ cover past events and plans, everyday choices and making arrangements.
 Compare prices, interpret rules, ask for help, confirm a changed appointment
 and draft an informal email. A1 and A2 keep separate in-memory drafts and
 self-review checklists. The A2 level review draws 25 items from all 12 topics.
+
+### B1 · Intermediate English
+
+After A2, open **Give a project update**. Practise reporting events,
+connecting ideas and working together. Each B1 topic quiz includes a
+fifth question that applies a taught pattern to a different situation.
+Four correct answers out of five meet the quiz requirement. Complete
+the lesson and both exercises to clear the checkpoint.
+
+In **Confirm a task by email**, draft a reply about training slides.
+Check the deadline, request and closing against the model. The draft
+is for self-review and stays separate from your A1 and A2 work.
 
 ## Adaptive study plan
 

@@ -132,6 +132,8 @@ public record Curriculum(List<Course> courses, Map<String, Topic> reference,
                 var registry = JSON.readValue(in, EnglishResearch.class);
                 if (registry == null) throw new IOException("Empty English research registry");
                 registry.validate(courses.get("english"), reference);
+                for (var application : read(loader, "english-applications", ApplicationItem[].class))
+                    application.attach(reviews, reference);
                 english = Optional.of(registry);
             }
         }

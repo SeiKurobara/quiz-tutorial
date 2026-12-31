@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-relative","name":"Defining relative clauses","title":"Identify the right person",
+    "meaning":"Use a short clause to identify a person, thing or place.",
+    "story":"Find the guide who carries a yellow folder. The desk which has a lamp is hers. She is the guide whose name is on your ticket.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/relative-clauses-defining-and-non-defining",
+    "intro":"A defining clause tells us which one. Use who for a person, which for a thing and whose before a noun to show possession. That can replace who or which in many defining clauses. Where can introduce a place in which something happens. Do not surround essential identifying information with commas.",
+    "examples":[["who","The guide who carries a folder is waiting."],["which","The desk which has a lamp is hers."],["whose","The guide whose name is on the ticket owns the folder."],["that","A four-letter alternative to which in the book that fell."],["where","The room where we meet is upstairs. Where means in which here."]],
+    "mistake":"Whose shows a connection or possession. Who is alone cannot replace whose before name.",
+    "tip":"Look at the noun before the gap and the words immediately after it.",
+    "labs":[["Choose who or which: Find the guide ___ carries a yellow folder.","who","The guide is a person.","Use the person form."],["Choose who or which: The desk ___ has a lamp is hers.","which","The desk is a thing.","Use the thing form."]],
+    "check":["Choose who or whose: She is the guide ___ name is on the ticket.","whose","The name belongs to the guide."]
+  },
+  {
+    "id":"english-particle","name":"Multi-word verbs","title":"Follow a handover note",
+    "meaning":"Understand common verb combinations and place a pronoun correctly.",
+    "story":"Turn off the light. Pick up the keys. Look after the plants until I return.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/phrasal-verbs-and-multi-word-verbs",
+    "intro":"Read each group as a unit. Turn off means stop a device working. Pick up can mean collect. Both allow a noun between the words. With a short object pronoun put it between them: turn it off, pick them up. Look after means care for and stays together: look after them.",
+    "examples":[["turn off","Stop the light working: turn off the light."],["pick up","Collect the keys: pick up the keys."],["look after","Care for the plants: look after the plants."],["turn it off","Replace the light with it inside the three-word instruction."],["pick them up","When collecting several things, put them between pick and up."]],
+    "mistake":"Use look after them, not look them after. Different verb groups have different patterns.",
+    "tip":"For the note exercises use the exact two-word combinations from the story.",
+    "labs":[["Use the two words beginning with turn: ___ the light before leaving.","turn off","Turn off stops the light.","The second word is the opposite of on."],["Use the handover phrase for collect: ___ the keys. Begin with pick.","pick up","Pick up can mean collect.","Use two words."]],
+    "check":["Use the two-word phrase beginning with look meaning care for: ___ the plants.","look after","Look after stays together before the object."]
+  },
+  {
+    "id":"english-pattern","name":"Verb patterns","title":"Discuss interests and intentions",
+    "meaning":"Choose an ing form or a to-infinitive after a familiar verb.",
+    "story":"I enjoy reading. We decided to visit the library. We plan to meet at noon.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/verb-patterns-verb-infinitive-or-verb-ing",
+    "intro":"Learn the first verb with the form that follows it. Enjoy and avoid take an ing form when followed directly by a verb. Decide, plan and hope take to plus the base verb. These patterns do not apply to every verb.",
+    "examples":[["reading","I enjoy reading on the bus."],["to visit","We decided to visit the library."],["to meet","We plan to meet at noon."],["to learn","The pattern after hope in I hope ___ a new skill."],["waiting","We avoid waiting in long lines. Avoid takes an ing form."]],
+    "mistake":"Write enjoy reading, not enjoy to read. Learn the combination rather than translating each word.",
+    "tip":"Look immediately before the gap for the verb that controls the pattern.",
+    "labs":[["Use read after enjoy: I enjoy ___ on the bus.","reading","Enjoy takes the ing form.","Add ing to read."],["Use visit after decided: We decided ___ the library. Type two words.","to visit","Decide takes a to-infinitive.","Start with to."]],
+    "check":["Use meet after plan: We plan ___ at noon. Type two words.","to meet","Plan takes a to-infinitive."]
+  },
+  {
+    "id":"english-connect","name":"Reasons, results and contrast","title":"Explain a change of plan",
+    "meaning":"Link events into a short, connected explanation.",
+    "story":"We stayed inside because it rained. The room was small, but everyone fitted. Although the rain stopped, we stayed inside.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/conjunctions",
+    "intro":"Because introduces a reason. So introduces a result. But joins contrasting ideas. Although starts a clause with a surprising contrast. Use and to add another similar idea. Compare It rained, so we stayed inside with We stayed inside because it rained.",
+    "examples":[["because","We stayed inside because it rained. The second part gives the reason."],["but","The room was small, but everyone fitted. The second idea contrasts."],["although","Although the rain stopped, we stayed inside. The first clause sets up a surprise."],["and","The word that adds another item in We packed cups ___ plates."],["so","It rained, so we stayed inside. The second part is the result."]],
+    "mistake":"Use Although it rained, we went out or It rained, but we went out. Do not combine although and but for the same contrast.",
+    "tip":"Ask what the next part does: explain why, give the result or introduce a contrast.",
+    "labs":[["Choose because or so to introduce the reason: We stayed inside ___ it rained.","because","The rain is the reason.","Read the clause after the gap."],["Choose but or and to signal contrast: The room was small, ___ everyone fitted.","but","The outcome contrasts with the small room.","Use the three-letter contrast word."]],
+    "check":["Choose although or so to introduce a contrast: ___ the rain stopped, we stayed inside.","although","The opening clause contrasts with the decision."]
+  }
+]

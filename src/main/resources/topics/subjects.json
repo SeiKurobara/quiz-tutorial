@@ -35,7 +35,7 @@
   },
   {
     "id":"english","title":"English",
-    "description":"From Pre-A1 signs and sounds through A1 messages to A2 stories, everyday decisions and informal email.",
+    "description":"Start with Pre-A1 signs and sounds. Progress to practical conversations, stories and B1 workplace communication.",
     "modules":[
       {"level":"Pre-A1","title":"Words and symbols","file":"english-start"},
       {"level":"Pre-A1","title":"Letters and sounds","file":"english-letters"},
@@ -45,7 +45,10 @@
       {"level":"A1","title":"Out and about","file":"english-a1-town"},
       {"level":"A2","title":"Stories and plans","file":"english-a2-time"},
       {"level":"A2","title":"Everyday decisions","file":"english-a2-choices"},
-      {"level":"A2","title":"Making arrangements","file":"english-a2-plans"}
+      {"level":"A2","title":"Making arrangements","file":"english-a2-plans"},
+      {"level":"B1","title":"Reporting events","file":"english-b1-events"},
+      {"level":"B1","title":"Connecting ideas","file":"english-b1-links"},
+      {"level":"B1","title":"Working together","file":"english-b1-work"}
     ],
     "activities":[]
   }

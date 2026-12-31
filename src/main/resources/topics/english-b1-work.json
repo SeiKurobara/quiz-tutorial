@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-opinion","name":"Opinions and evidence","title":"Recommend a meeting time",
+    "meaning":"Separate an opinion from a recorded fact and explain a preference.",
+    "story":"Attendance log: Monday 8, Tuesday 12. In my opinion, Tuesday is better because more people attended. One week is not enough to prove that every Tuesday is better.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/opinion",
+    "intro":"A fact can be checked against the log. An opinion is a judgement. A reason explains why someone holds it. Use in my opinion to mark a judgement and because to introduce the reason. A number can support a choice without proving it is always right.",
+    "examples":[["8","The recorded Monday attendance in digits."],["12","The recorded Tuesday attendance in digits."],["because","This word links the preference to the attendance reason."],["fact","A claim you can check directly against the attendance record."],["opinion","A judgement about which option is best, rather than a count."]],
+    "mistake":"A higher count this week does not show what will happen every week. Limit your claim to the evidence.",
+    "tip":"Read the log before reading the recommendation.",
+    "labs":[["Log: Monday 8, Tuesday 12. How many attended on Monday? Use digits.","8","The first number is Monday’s attendance.","Read the label before the number."],["Log: Monday 8, Tuesday 12. How many attended on Tuesday? Use digits.","12","The second number belongs to Tuesday.","Read the second entry."]],
+    "check":["Choose because or but to give the reason: Tuesday is better ___ more people attended.","because","Because introduces the supporting reason."]
+  },
+  {
+    "id":"english-steps","name":"Sequencing instructions","title":"Follow a setup guide",
+    "meaning":"Identify the order of actions and check a condition before continuing.",
+    "story":"First, place the scanner on a desk. Next, connect the cable. Check that the green light is on. Finally, scan a page.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/imperative-clauses-be-quiet",
+    "intro":"An instruction often starts with a base verb such as place or connect. The reader is the understood subject. First, next and finally mark the order. A check can be a condition: in this fictional guide the light must be green before the last step.",
+    "examples":[["place","Place the scanner on a desk. This opening verb sets its position."],["cable","The item to connect after placing the scanner."],["finally","This signals the last action in the guide."],["green","The colour you must see before scanning."],["first","A sequence marker that introduces the opening step."]],
+    "mistake":"Do not treat Check as an optional comment. The guide says to wait for the green light.",
+    "tip":"Underline the action words mentally. Notice the check between connecting and scanning.",
+    "labs":[["In Place the scanner on a desk, which word is the instruction verb?","place","Place tells the reader what to do.","Read the first word."],["In Next, connect the cable, which item should you connect? Type the noun.","cable","Cable names the item.","Find the word after the."]],
+    "check":["Choose first or finally for the last instruction: ___, scan a page.","finally","Finally signals the end of the sequence."]
+  },
+  {
+    "id":"english-problem","name":"Requesting support","title":"Describe a fault clearly",
+    "meaning":"Distinguish an observed problem, an attempted fix and a request.",
+    "story":"The printer shows a paper error. I checked the tray, but the message remains. Could you inspect it before noon?",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/politeness",
+    "intro":"Name the device and the exact symptom. Explain what you already tried. Use Could you + base verb for a polite request. Say when help is needed. To offer help by stating your present ability directly, use I can + base verb. I could suggests a possible option more tentatively.",
+    "examples":[["printer","The device showing the error."],["tray","The part the writer already checked."],["could","Could you inspect it? This begins the polite request."],["noon","The time in the request to inspect it before midday."],["can","I can inspect it. The speaker offers help using can plus a base verb."]],
+    "mistake":"Do not state a guessed cause as a fact. The display shows an error; the cause is still unknown.",
+    "tip":"Find the device, the action already taken, and the action requested.",
+    "labs":[["The printer shows a paper error. Name the device, not the material.","printer","The printer displays the message.","Read the noun before shows."],["I checked the tray, but the message remains. Which part was checked?","tray","The tray was inspected.","Use the noun after the first the."]],
+    "check":["Choose could or must to ask politely rather than insist: ___ you inspect it before noon?","could","Could you introduces the request."]
+  },
+  {
+    "id":"english-reply","name":"Workplace correspondence","title":"Confirm a task by email",
+    "meaning":"Write a reply that names the task, the deadline and a question.",
+    "story":"Subject: Friday report\nHi Eli,\nThanks for your note. I will send the report by Friday. Could you confirm the file format?\nRegards,\nMia",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/requests",
+    "intro":"A clear reply acknowledges the message, states what you will deliver and asks for missing details. By Friday means no later than Friday. Before Friday excludes Friday itself. Use Could you confirm …? to ask for a detail rather than assume it.",
+    "examples":[["I will send the report","The commitment specifies the action and the item."],["file format","The missing detail Mia asks Eli to confirm."],["by","By Friday allows delivery on Friday."],["Regards","The closing before Mia signs her name."],["before","Before Friday means earlier than Friday, not on Friday."]],
+    "mistake":"Do not promise a date without saying what you will send. Include both action and item.",
+    "tip":"Use the model for the guided lines. In your own draft, choose a greeting and closing that suit the recipient.",
+    "labs":[["Rebuild the commitment starting with I: report / will / I / the / send. Omit punctuation.","I will send the report","Put will before the base verb send.","End with the report."],["In Could you confirm the file format? type the two words naming the missing detail.","file format","The sender asks about the type of file.","Look after the." ]],
+    "check":["Choose by or before if Friday itself is acceptable: Send it ___ Friday.","by","By allows the named day."]
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "id":"english-update","name":"Finished time or current result","title":"Give a project update",
+    "meaning":"Choose between a dated past event and news relevant now.",
+    "story":"Our team has finished the design. We started on Monday and finished yesterday. I have sent the file, so you can read it now.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/present-perfect-simple-or-past-simple",
+    "intro":"Tell the news with have or has plus a past participle. Give a finished past time with the past simple. Compare I have sent the file with I sent it at nine yesterday. With one person, use has. With we, use have. An unfinished period can include several events up to now.",
+    "examples":[["started","We started on Monday. The start belongs to a finished day."],["have sent","I have sent the file. The result matters now."],["has","Nia has finished. A singular name takes has."],["finished","The past simple of finish for a completed event yesterday."],["have finished","We have finished three jobs so far this week. The week is still in progress."]],
+    "mistake":"Do not attach yesterday to a present perfect in these updates. Separate the news from its date.",
+    "tip":"Check whether the question asks about a finished time or the result up to now.",
+    "labs":[["Use start in the past simple: We ___ the project last Monday.","started","The sentence gives a finished past time.","Add ed."],["Use send in the present perfect: I ___ the file. Type two words.","have sent","Send has the participle sent.","Use have after I."]],
+    "check":["Choose has or have: Nia ___ finished the design.","has","A singular name takes has."]
+  },
+  {
+    "id":"english-if","name":"Real and imagined conditions","title":"Make a backup plan",
+    "meaning":"Explain a possible consequence and imagine an alternative.",
+    "story":"If it rains tomorrow, we will move inside. If we had a larger hall, we would invite more people.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/conditionals-if",
+    "intro":"For a real future possibility, try if + present simple and will + base verb. To imagine a less likely situation now or later, try if + past simple and would + base verb. The past form here signals distance from reality, not past time.",
+    "examples":[["rains","If it rains tomorrow, we will move inside."],["will move","The planned result if the rain starts."],["would","We would invite more people in the imagined situation."],["had","The past form of have in the imaginary condition about a bigger hall."],["would move","If we had another room, we would move the meeting. This is an imagined result."]],
+    "mistake":"In the real possibility pattern use if it rains, not if it will rain.",
+    "tip":"Find the if clause first. The other clause describes the result.",
+    "labs":[["Use rain for a real possibility: If it ___ tomorrow, we will move inside.","rains","Use present simple after if in this pattern.","The subject is it."],["Use will and move: If it rains, we ___ inside. Type two words.","will move","The result uses will and a base verb.","Do not add to."]],
+    "check":["Use will or would for an imagined result: If we had a larger hall, we ___ invite more people.","would","The speaker imagines a different hall."]
+  },
+  {
+    "id":"english-passive","name":"Passive voice","title":"Report a delivery",
+    "meaning":"Focus a report on the item rather than the person doing the work.",
+    "story":"Ari sent the parcel. The parcel was sent by Ari. The boxes were checked before lunch.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/passive-forms",
+    "intro":"Move the object into subject position. Use be in the required tense and a past participle. The parcel was sent yesterday. The parcels were sent yesterday. Use by to mention the person responsible when it matters. For a recurring process use is or are.",
+    "examples":[["is checked","Each label is checked every day. One item, present time."],["were checked","The boxes were checked yesterday. Plural items, past time."],["was sent","The parcel was sent by Ari. Singular item, past time."],["by","This word introduces the sender in the passive report."],["are checked","All orders are checked daily. Use are for a present routine with a plural subject."]],
+    "mistake":"The parcel sent yesterday can be part of a longer phrase. The full passive report needs was.",
+    "tip":"Choose be from the time and number of items. Then use checked or sent.",
+    "labs":[["Use check in the present passive: Each label ___ every day. Type two words.","is checked","Each label is singular.","Start with is."],["Use check in the past passive: The boxes ___ yesterday. Type two words.","were checked","Boxes needs were in this past report.","End with checked."]],
+    "check":["Use send in the past passive: The parcel ___ by Ari yesterday. Type two words.","was sent","The parcel takes was and send becomes sent."]
+  },
+  {
+    "id":"english-report","name":"Reported speech","title":"Pass on a message",
+    "meaning":"Retell a past conversation from a different point of view.",
+    "story":"On Monday Lea said, “I am busy today.” On Tuesday I reported: Lea said she was busy that day.",
+    "source":"https://dictionary.cambridge.org/grammar/british-grammar/reported-speech-indirect-speech",
+    "intro":"Indirect speech reports meaning. In this later account I becomes she because Lea spoke. With a past reporting verb, backshift am to was and will to would. A changed time reference may require today → that day or tomorrow → the next day. Backshift is not automatic if the information is still true.",
+    "examples":[["she","Lea spoke about herself. The reporter uses she for Lea."],["that day","Today becomes that day when retelling the Monday message on Tuesday."],["was","Lea said she was busy. Here am shifts to was."],["the next day","A three-word replacement for tomorrow from a later viewpoint."],["would","He said he would call. In this backshifted report will becomes would."]],
+    "mistake":"Keep the person clear. Lea said I was busy would make the reporter busy instead of Lea.",
+    "tip":"For these exercises use the later viewpoint and the stated backshift pattern.",
+    "labs":[["Lea said I am busy. Use her subject pronoun: Lea said ___ was busy.","she","I referred to Lea.","Use the pronoun for Lea in the example."],["In the later Monday report, replace today with the two-word phrase starting with that.","that day","The reporter is speaking on a different day.","Keep the word day."]],
+    "check":["Backshift am in Lea’s message: Lea said she ___ busy that day.","was","Was is the past form for she."]
+  }
+]

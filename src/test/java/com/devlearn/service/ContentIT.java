@@ -35,7 +35,7 @@ class ContentIT {
                             .allMatch(s -> app.curriculum().foundations().contains(s.lessonId()));
                 }
             }
-            assertThat(prompts).hasSize(733);
+            assertThat(prompts).hasSize(793);
             assertThat(quizzes.assessments()).extracting(a -> a.id()).doesNotHaveDuplicates();
             for (var assessment : quizzes.assessments()) {
                 for (var q : assessment.quiz().questions()) {

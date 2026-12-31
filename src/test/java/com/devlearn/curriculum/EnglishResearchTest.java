@@ -9,6 +9,29 @@ import static com.devlearn.curriculum.EnglishResearch.*;
 import static org.assertj.core.api.Assertions.*;
 
 class EnglishResearchTest {
+    @Test void b1UsesAllFiveExamplesAndRejectsUntaughtAlternatives() throws Exception {
+        var curriculum = Curriculum.load(new JsonCourseRepository().load());
+        var registry = curriculum.english().orElseThrow();
+        var topics = registry.lessons().keySet().stream()
+                .filter(id -> registry.lessons().get(id).level() == Level.B1).toList();
+        assertThat(topics).hasSize(12);
+        for (String id : topics) {
+            var questions = curriculum.reviews().get(id).questions();
+            assertThat(questions).extracting(q -> q.answers().getFirst())
+                    .containsExactlyInAnyOrderElementsOf(curriculum.reference().get(id).examples()
+                            .stream().map(List::getFirst).toList());
+            assertThat(questions.getLast().id()).isEqualTo(id + "-apply");
+        }
+        var reviews = new HashMap<>(curriculum.reviews());
+        var quiz = reviews.get("english-reply");
+        reviews.put("english-reply", new com.devlearn.model.Quiz(quiz.courseId(), quiz.title(),
+                quiz.questions().subList(0, 4)));
+        var invalid = new ApplicationItem("english-reply", "Earlier than Friday?",
+                List.of("before", "until"), "before", "Before excludes Friday.");
+        assertThatIllegalArgumentException().isThrownBy(() -> invalid.attach(reviews, curriculum.reference()))
+                .withMessageContaining("english-reply");
+    }
+
     @Test void installedLevelsReviewEveryTopicWithoutCrossingLevels() throws Exception {
         var curriculum = Curriculum.load(new JsonCourseRepository().load());
         var registry = curriculum.english().orElseThrow();

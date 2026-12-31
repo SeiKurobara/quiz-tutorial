@@ -1,6 +1,11 @@
 {
   "reviewed":"2026-12-31",
   "workshops":{
+    "english-reply":{
+      "prompt":"Reply to Pat about a training session. Promise to send the slides no later than Wednesday. Ask how many people will attend.",
+      "checklist":["I used a clear subject and greeting.","I named the slides and promised to send them.","I said by Wednesday, not before Wednesday.","I asked for the number of attendees.","I used a suitable closing and signed the email."],
+      "model":"Subject: Training slides\nHi Pat,\nThanks for the update. I will send the slides by Wednesday. Could you confirm how many people will attend?\nRegards,\nLee"
+    },
     "english-message":{
       "prompt":"Write to Jo. You are 15 minutes late. Ask Jo to meet at the bus stop.",
       "checklist":["I greeted Jo and apologised.","I said I would be 15 minutes late.","I named the bus stop as the meeting point."],
@@ -23,6 +28,18 @@
     "english-be":{"prompt":"You and a friend arrive together. Which sentence includes both of you?","choices":["We are here","He is ready","I am ready"],"answer":"We are here"}
   },
   "lessons":{
+    "english-update":{"level":"B1","skill":"Grammar","descriptor":"Report progress and locate events in finished time.","refs":["cefr","past-perfect-choice","perfect","grammar","transfer-practice"]},
+    "english-if":{"level":"B1","skill":"Grammar","descriptor":"Discuss possible and imagined changes to plans.","refs":["cefr","conditions","grammar","transfer-practice"]},
+    "english-passive":{"level":"B1","skill":"Grammar","descriptor":"Describe a process with the affected item as subject.","refs":["cefr","passive","grammar","transfer-practice"]},
+    "english-report":{"level":"B1","skill":"Grammar","descriptor":"Relay the content of a short message from a later viewpoint.","refs":["cefr","reported","grammar","transfer-practice"]},
+    "english-relative":{"level":"B1","skill":"Grammar","descriptor":"Identify people, places and objects by essential details.","refs":["cefr","relative","grammar","transfer-practice"]},
+    "english-particle":{"level":"B1","skill":"Vocabulary","descriptor":"Interpret common multi-word instructions in a short handover.","refs":["cefr","multiword","spacing","transfer-practice"]},
+    "english-pattern":{"level":"B1","skill":"Grammar","descriptor":"Describe preferences and intentions with common verb combinations.","refs":["cefr","patterns","grammar","transfer-practice"]},
+    "english-connect":{"level":"B1","skill":"Grammar","descriptor":"Connect events with reasons, consequences and contrasts.","refs":["cefr","join","contrast","grammar","transfer-practice"]},
+    "english-opinion":{"level":"B1","skill":"Reading","descriptor":"Identify a judgement and the evidence offered in support.","refs":["cefr","opinions","join","transfer-practice"]},
+    "english-steps":{"level":"B1","skill":"Reading","descriptor":"Follow the steps and conditions of a short technical guide.","refs":["cefr","imperative","sequence","work","transfer-practice"]},
+    "english-problem":{"level":"B1","skill":"Vocabulary","descriptor":"Describe a problem and request assistance politely.","refs":["cefr","polite","can","work","transfer-practice"]},
+    "english-reply":{"level":"B1","skill":"Writing","descriptor":"Reconstruct a commitment and a clarification request. Review a free reply separately.","refs":["cefr","requests","deadline","before","work","self-review","transfer-practice"]},
     "english-past":{"level":"A2","skill":"Grammar","descriptor":"Narration · report completed weekend events.","refs":["cefr","past","irregular","grammar"]},
     "english-background":{"level":"A2","skill":"Grammar","descriptor":"Narration · place an event within a scene in progress.","refs":["cefr","past-progress","past","irregular","grammar"]},
     "english-future":{"level":"A2","skill":"Grammar","descriptor":"Describing intentions · distinguish a plan from an immediate offer.","refs":["cefr","going","will","grammar"]},
@@ -57,6 +74,21 @@
     "english-signs":{"level":"PRE_A1","skill":"Reading","descriptor":"Overall reading comprehension · recognize familiar labels supported by map symbols.","refs":["cefr","left","right","up","down","stop","spacing"]}
   },
   "sources":[
+    {"id":"transfer-practice","kind":"Research","citation":"Pan & Rickard (2018). Transfer of test-enhanced learning: Meta-analytic review and synthesis.","url":"https://doi.org/10.1037/bul0000151","finding":"Across 122 experiments, retrieval practice could support transfer to new contexts. This general learning research does not validate a language level."},
+    {"id":"past-perfect-choice","kind":"Language","citation":"Cambridge English Grammar Today. Past simple or present perfect?","url":"https://dictionary.cambridge.org/grammar/british-grammar/present-perfect-simple-or-past-simple","finding":"A definite finished time and time extending to now call for different choices."},
+    {"id":"conditions","kind":"Language","citation":"Cambridge English Grammar Today. Conditionals: if.","url":"https://dictionary.cambridge.org/grammar/british-grammar/conditionals-if","finding":"The choice of verb form can reflect whether a condition is considered real or imagined."},
+    {"id":"passive","kind":"Language","citation":"Cambridge English Grammar Today. Passive: forms.","url":"https://dictionary.cambridge.org/grammar/british-grammar/passive-forms","finding":"A common passive uses be and a past participle."},
+    {"id":"reported","kind":"Language","citation":"Cambridge English Grammar Today. Reported speech: indirect speech.","url":"https://dictionary.cambridge.org/grammar/british-grammar/reported-speech-indirect-speech","finding":"A reporting viewpoint can change verb forms, pronouns and time expressions."},
+    {"id":"relative","kind":"Language","citation":"Cambridge English Grammar Today. Defining and non-defining relative clauses.","url":"https://dictionary.cambridge.org/grammar/british-grammar/relative-clauses-defining-and-non-defining","finding":"A defining clause gives identifying information."},
+    {"id":"multiword","kind":"Language","citation":"Cambridge English Grammar Today. Phrasal verbs and multi-word verbs.","url":"https://dictionary.cambridge.org/grammar/british-grammar/phrasal-verbs-and-multi-word-verbs","finding":"Object position depends on the kind of multi-word verb."},
+    {"id":"patterns","kind":"Language","citation":"Cambridge English Grammar Today. Verb patterns: verb + infinitive or verb + -ing?","url":"https://dictionary.cambridge.org/grammar/british-grammar/verb-patterns-verb-infinitive-or-verb-ing","finding":"The preceding verb affects the choice between an infinitive and an ing form."},
+    {"id":"join","kind":"Language","citation":"Cambridge English Grammar Today. Conjunctions.","url":"https://dictionary.cambridge.org/grammar/british-grammar/conjunctions","finding":"Conjunctions link ideas and indicate relationships such as cause and result."},
+    {"id":"contrast","kind":"Language","citation":"Cambridge English Grammar Today. Although or though?","url":"https://dictionary.cambridge.org/grammar/british-grammar/although-or-though","finding":"Although can introduce a contrast with the main clause."},
+    {"id":"opinions","kind":"Language","citation":"Cambridge English Grammar Today. Opinion.","url":"https://dictionary.cambridge.org/grammar/british-grammar/opinion","finding":"An opinion expresses a belief or judgement."},
+    {"id":"imperative","kind":"Language","citation":"Cambridge English Grammar Today. Imperative clauses.","url":"https://dictionary.cambridge.org/grammar/british-grammar/imperative-clauses-be-quiet","finding":"Imperatives commonly give instructions using a base verb."},
+    {"id":"sequence","kind":"Language","citation":"Cambridge English Grammar Today. First, firstly or at first?","url":"https://dictionary.cambridge.org/grammar/british-grammar/first-firstly-or-at-first","finding":"First can mark the beginning of a sequence."},
+    {"id":"deadline","kind":"Language","citation":"Cambridge English Grammar Today. By.","url":"https://dictionary.cambridge.org/grammar/british-grammar/by","finding":"By with a deadline means not later than the stated time."},
+    {"id":"before","kind":"Language","citation":"Cambridge English Grammar Today. Before.","url":"https://dictionary.cambridge.org/grammar/british-grammar/before","finding":"Before specifies an earlier time."},
     {"id":"past","kind":"Language","citation":"Cambridge English Grammar Today. Past simple.","url":"https://dictionary.cambridge.org/grammar/british-grammar/past-simple-i-worked","finding":"Regular verbs take a past ending. Did takes the base verb."},
     {"id":"irregular","kind":"Language","citation":"Cambridge English Grammar Today. Table of irregular verbs.","url":"https://dictionary.cambridge.org/grammar/british-grammar/irregular-verbs","finding":"Past forms and participles can differ, as in saw and seen."},
     {"id":"past-progress","kind":"Language","citation":"Cambridge English Grammar Today. Past continuous.","url":"https://dictionary.cambridge.org/grammar/british-grammar/past-continuous-i-was-working","finding":"Was or were plus an ing form can describe past activity in progress."},

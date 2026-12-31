@@ -1,11 +1,11 @@
-# DevLearn 1.0.0-rc.13.3 acceptance walkthrough
+# DevLearn 1.0.0-rc.13.4 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
 
 ```powershell
 $profileDir = Join-Path $env:TEMP ("devlearn-uat-" + [guid]::NewGuid())
-java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.3.jar
+java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.4.jar
 ```
 
 Reuse the same `$profileDir` for the restart check. The first launch should
@@ -14,6 +14,8 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| After A2, complete Give a project update and its exercises. Select `have finished` for the repairs question. Pass with four of five correct. | The new context uses the unfinished week rule. Make a backup plan unlocks at 80%. |
+| Open Confirm a task by email. Compare a draft with the model, then change the deadline. | The model says `by Wednesday`. All five checks reset on edit. The draft earns no credit. |
 | Finish A1 and open Tell a weekend story. Complete the exercises and answer `did not`, `walked`, `went`, `go`. | The topic passes, with links to past forms. The optional A1 review is not a prerequisite. |
 | In Change a plan with a friend, write an email and check four details. Switch to the A1 message, then return. | Drafts and checklists stay separate. The free email earns no credit. Confirmed reset clears both drafts. |
 | Open Courses → English → Try the optional starter check. Answer `four`, `down`, then Not sure for the rest. | Submission requires all eight responses. The report gives evidence for uncertain topics. The suggested next action opens How many tickets? before the locked alphabet lesson. No grade or XP is awarded. |

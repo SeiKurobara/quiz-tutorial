@@ -100,6 +100,30 @@ appointments in the exercises are original examples.
   Learners read a rescheduling exchange, then practise their own written
   change of plan. Listening is not inferred from reading.
 
+## RC.13.4: B1 communication at work
+
+Each [application question](../src/main/resources/topics/english-applications.json)
+uses a new context with options from the same lesson. For example, learners
+move from a report due **by** Friday to a file required **before** Tuesday.
+[Pan & Rickard (2018)](https://doi.org/10.1037/bul0000151) found an average
+transfer benefit over re-exposure across 122 experiments, with substantial
+variation by task. Selecting a taught answer in a new context measures
+limited transfer, not independent workplace performance.
+
+- Reporting events: Cambridge [past or present perfect](https://dictionary.cambridge.org/grammar/british-grammar/present-perfect-simple-or-past-simple),
+  [conditionals](https://dictionary.cambridge.org/grammar/british-grammar/conditionals-if),
+  [passives](https://dictionary.cambridge.org/grammar/british-grammar/passive-forms)
+  and [reported speech](https://dictionary.cambridge.org/grammar/british-grammar/reported-speech-indirect-speech).
+- Connecting ideas: [relative clauses](https://dictionary.cambridge.org/grammar/british-grammar/relative-clauses-defining-and-non-defining),
+  [multi-word verbs](https://dictionary.cambridge.org/grammar/british-grammar/phrasal-verbs-and-multi-word-verbs),
+  [verb patterns](https://dictionary.cambridge.org/grammar/british-grammar/verb-patterns-verb-infinitive-or-verb-ing)
+  and [conjunctions](https://dictionary.cambridge.org/grammar/british-grammar/conjunctions).
+- Working together: [opinion](https://dictionary.cambridge.org/grammar/british-grammar/opinion),
+  [instructions](https://dictionary.cambridge.org/grammar/british-grammar/imperative-clauses-be-quiet),
+  [politeness](https://dictionary.cambridge.org/grammar/british-grammar/politeness)
+  and deadlines with [by](https://dictionary.cambridge.org/grammar/british-grammar/by)
+  and [before](https://dictionary.cambridge.org/grammar/british-grammar/before).
+
 ## Evidence for teaching decisions
 
 | Publication | Finding and scope |
