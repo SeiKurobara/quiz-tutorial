@@ -12,8 +12,16 @@ for `uat`; develop in sibling directories on distinct task branches from
 | `-local-content` | content | `gpt-oss:20b` | research, examples and lesson drafts |
 | `-local-qa` | qa | `qwen2.5-coder:7b` | boundary cases and regression tests |
 | `-local-ui` | ui | `qwen3:8b` | accessible layouts and feedback |
+| `-local-automation` | automation | `qwen2.5-coder:1.5b` | fixture transformations |
+| `-cloud-{review,research,editor,qa,validation,build,docs}` | lead-staged drafts | `tools/workers.json` | sanitized independent tasks only |
 
-Never use `qwen3-coder:30b`. Prefer local work in small batches. Run
+Exclude both `qwen3:30b` and `qwen3-coder:30b`. Use `python tools/team.py status`
+before and after batches. Route private work locally. Use `tools/team.py`
+for parallel dispatch (one local, up to three free cloud workers). Never
+launch cloud workers inside this project: child sessions inherit project
+instructions. Use only sanitized synthetic tasks or public evidence with
+no identifying metadata. No paid failover. Review every result and record
+acceptance or rejection. Prefer local work in small batches. Run
 `tools/local-task.ps1 -Role code -Task '...'` from the lead checkout to
 route a self-contained draft into a worker directory. Explicitly assign
 each agent its absolute directory, files and branch. Keep file ownership
@@ -27,5 +35,6 @@ citations, answers, old profile compatibility and simulator isolation.
 Only the lead integrates reviewed commits. Keep Java 21 Swing offline by
 default, I/O off the EDT and simulations in memory. Use a temporary profile
 for testing. Run `./mvnw -B -ntp clean verify` with a desktop or Xvfb.
-Check screenshots and CI before promoting the tested commit from `dev`
+Preserve existing screenshots and disable captures and visual review unless
+explicitly requested. Check CI before promoting the tested commit from `dev`
 to `uat`. See [worktree operations](docs/worktrees.md).

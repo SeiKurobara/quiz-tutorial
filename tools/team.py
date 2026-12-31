@@ -1,0 +1,241 @@
+"""Lead-only Windows dispatcher. Workers produce inert text, never Git operations."""
+import argparse
+import base64
+import concurrent.futures
+import datetime
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import uuid
+
+TOOLS = Path(__file__).resolve().parent
+ROLES = json.loads((TOOLS / "workers.json").read_text(encoding="utf8"))
+
+
+def git(directory, *args):
+    return subprocess.check_output(["git", "-C", directory, *args], text=True).strip()
+
+
+COMMON = Path(git(TOOLS, "rev-parse", "--path-format=absolute", "--git-common-dir"))
+STATE = COMMON / "devlearn-team"
+
+
+def checkout(worker):
+    path = Path(f"{COMMON.parent}-{worker}")
+    if (Path(git(path, "rev-parse", "--show-toplevel")) != path or
+            Path(git(path, "rev-parse", "--path-format=absolute", "--git-common-dir")) != COMMON):
+        raise ValueError("Wrong worktree")
+    return path, git(path, "branch", "--show-current"), git(path, "rev-parse", "HEAD")
+
+
+def validate(job):
+    worker = job["worker"]
+    if worker not in ROLES or not job["task"].strip() or "30b" in ROLES[worker]["model"].lower():
+        raise ValueError("Unknown worker or empty task")
+    if not re.fullmatch(r"(feature|enhancement|bugfix|docu)/[a-z0-9-]+", job["branch"]):
+        raise ValueError("Expected a task branch")
+    if worker.startswith("cloud-"):
+        text = job["task"]
+        if job.get("sanitized") is not True or len(text) > 4000 or re.search(
+                r"(?i)(?:[a-z]:[\\/]|\\\\|/home/|/users/|@|\.devlearn|devlearn|quiz-tutorial|"
+                r"ses_|github_pat_|ghp_|\bsk-|bearer\s|password|api[_-]?key|private key|token\s*[:=])", text):
+            raise ValueError("Cloud input requires a short, lead-sanitized task without private identifiers")
+    path, branch, head = checkout(worker)
+    if branch != job["branch"] or git(path, "status", "--porcelain"):
+        raise ValueError(f"Inspect {worker}: branch mismatch or dirty tree")
+    if git(path, "rev-list", "--count", "HEAD..dev") != "0":
+        raise ValueError(f"{worker} needs a fresh branch from dev")
+    return path, branch, head
+
+
+def cli():
+    exe = shutil.which("opencode.exe")
+    if not exe:
+        shim = shutil.which("opencode.cmd")
+        if not shim:
+            raise RuntimeError("OpenCode CLI unavailable")
+        exe = Path(shim).parent / "node_modules/@opencode/cli/bin/opencode.exe"
+    return exe
+
+
+class Deferred(Exception):
+    pass
+
+
+def free_models():
+    data = subprocess.check_output([cli(), "api", "get", "/api/model"], timeout=45)
+    return {m["modelID"] for m in json.loads(data)["data"]
+            if m["providerID"] == "opencode" and m["enabled"] and m["status"] == "active"
+            and m["cost"] and all(c["input"] == c["output"] == 0 and
+                                 c["cache"]["read"] == c["cache"]["write"] == 0 for c in m["cost"])}
+
+
+def parse_cloud(output):
+    parts, tokens = [], {}
+    for line in output.splitlines():
+        event = json.loads(line)
+        if event["type"] == "error":
+            error = event["error"]
+            if error.get("status") == 429 or error["type"] == "provider.free-limit":
+                raise Deferred(f"Free limit; retry after {error.get('retryAfterMs', 'unknown')} ms")
+            raise RuntimeError(error["type"])
+        part = event.get("part", {})
+        if event["type"] == "text":
+            parts.append(part["text"])
+        if event["type"] == "step_finish":
+            if part.get("reason") in ("length", "tool-calls", "error"):
+                raise RuntimeError("Incomplete cloud response")
+            tokens = part.get("tokens", {})
+    return "".join(parts).strip(), tokens
+
+
+def cloud(job, models):
+    agent = ROLES[job["worker"]]
+    model = agent["model"]
+    if model not in models:
+        raise Deferred("Model unavailable or zero price unconfirmed")
+    # A project subagent would inherit project instructions even with all tools denied.
+    base = Path(tempfile.gettempdir()) / "opencode"
+    base.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=base, ignore_cleanup_errors=True) as tmp:
+        for parent in Path(tmp).parents:
+            if any((parent / name).exists() for name in
+                   (".git", "AGENTS.md", "CLAUDE.md", "opencode.json", "opencode.jsonc")):
+                raise Deferred("Temporary directory inherits project configuration")
+            config_dir = parent / ".opencode"
+            if config_dir.exists() and any(child.name != "plan" for child in config_dir.iterdir()):
+                raise Deferred("Temporary directory inherits OpenCode extensions")
+        env = {k: os.environ[k] for k in ("SYSTEMROOT", "PATH", "COMSPEC", "PATHEXT", "TEMP", "TMP")}
+        env.update(dict.fromkeys(("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "XDG_CONFIG_HOME",
+                                  "XDG_STATE_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME"), tmp))
+        config = {"snapshots": False, "agents": {"worker": {
+            "mode": "primary", "steps": 1, "system": agent["role"] + " No tools. At most 200 words.",
+            "permissions": [{"action": "*", "resource": "*", "effect": "deny"}]}}}
+        Path(tmp, "opencode.json").write_text(json.dumps(config), encoding="utf8")
+        result = subprocess.run([cli(), "run", "--standalone", "--model", "opencode/" + model,
+                                 "--agent", "worker", "--format", "json", "--title", "Independent draft"],
+                                input=job["task"].encode(), cwd=tmp, env=env, capture_output=True, timeout=180)
+        reply = parse_cloud(result.stdout)
+        result.check_returncode()
+        return reply
+
+
+def local(job, path):
+    # Stdin keeps arbitrary prompt text out of PowerShell's command parser.
+    command = ("$task=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String([Console]::ReadLine())); "
+               "& ./local-task.ps1 -Role " + job["worker"][6:] + " -ExpectedBranch " + job["branch"] +
+               " -Task $task -Tokens 1024")
+    result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
+                            input=base64.b64encode(job["task"].encode()) + b"\n", cwd=TOOLS,
+                            capture_output=True, timeout=1020)
+    if b"Deferred:" in result.stderr:
+        raise Deferred("Local memory gate")
+    result.check_returncode()
+    lines = result.stdout.decode().splitlines()
+    file = Path(lines[-1])
+    if file.parent != path / "target/agent-drafts":
+        raise RuntimeError("Unexpected local output")
+    _, prompt, completion = lines[-2].split()
+    return file.read_text(encoding="utf8"), {"input": int(prompt), "output": int(completion)}
+
+
+def dispatch(job, models, fixture=False):
+    worker = job["worker"]
+    target = validate(job)
+    path, branch, head = target
+    key = uuid.uuid4().hex
+    state = {"id": key, "worker": worker, "branch": branch, "head": head,
+             "model": ROLES[worker]["model"], "fixture": fixture}
+
+    def report(status):
+        state.update(status=status, updated=datetime.datetime.now(datetime.timezone.utc).isoformat())
+        tmp = STATE / (key + ".tmp")
+        tmp.write_text(json.dumps(state), encoding="utf8")
+        tmp.replace(STATE / (key + ".json"))
+        print(worker, key, status, state.get("reason", ""), flush=True)
+
+    report("running")
+    try:
+        if fixture:
+            text, tokens = parse_cloud(b'{"type":"text","part":{"text":"OFFLINE FIXTURE ONLY"}}')
+        elif worker.startswith("local-"):
+            text, tokens = local(job, path)
+        else:
+            text, tokens = cloud(job, models)
+        if not text or validate(job) != target:
+            raise RuntimeError("Empty draft or changed checkout")
+        draft = path / "target/agent-drafts" / (key + ".txt")
+        draft.parent.mkdir(parents=True, exist_ok=True)
+        (STATE / draft.name).write_text(text, encoding="utf8")
+        draft.write_text(text, encoding="utf8")
+        state.update(tokens=tokens, draft=str(draft))
+        report("fixture" if fixture else "review")
+        return True
+    except Deferred as exc:
+        state["reason"] = str(exc)
+        report("deferred")
+    except Exception as exc:
+        state["reason"] = type(exc).__name__
+        report("failed")
+        raise
+    return False
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("action", choices=["status", "check", "run", "simulate", "accept", "reject"])
+    parser.add_argument("--id")
+    args = parser.parse_args()
+    if args.action == "status":
+        for worker in ROLES:
+            path, branch, head = checkout(worker)
+            print(worker, branch, head[:8], "dirty" if git(path, "status", "--porcelain") else "clean")
+        for file in sorted(STATE.glob("*.json"), key=lambda p: p.stat().st_mtime)[-24:]:
+            print(file.read_text(encoding="utf8"))
+        return
+    if args.action in ("accept", "reject"):
+        if not re.fullmatch("[a-f0-9]{32}", args.id or ""):
+            parser.error("Supply --id with a review job ID")
+        file = STATE / (args.id + ".json")
+        record = json.loads(file.read_text(encoding="utf8"))
+        if record["status"] != "review" or record["fixture"]:
+            parser.error("Only live drafts awaiting review can be marked")
+        record.update(status=args.action + "ed", updated=datetime.datetime.now(datetime.timezone.utc).isoformat())
+        tmp = file.with_suffix(".tmp")
+        tmp.write_text(json.dumps(record), encoding="utf8")
+        tmp.replace(file)
+        return
+    jobs = json.load(sys.stdin)
+    if not jobs or len({j["worker"] for j in jobs}) != len(jobs):
+        raise ValueError("Supply one task per participating worker")
+    for job in jobs:
+        print(job["worker"], *validate(job)[:2], "target/agent-drafts only")
+    if args.action == "check":
+        return
+    STATE.mkdir(exist_ok=True)
+    import msvcrt
+    with (STATE / "batch.lock").open("a+b") as lock:
+        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        online = args.action == "run" and any(j["worker"].startswith("cloud-") for j in jobs)
+        try:
+            models = free_models() if online else set()
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError):
+            print("Catalog lookup failed; cloud work deferred.", file=sys.stderr)
+            models = set()
+        with concurrent.futures.ThreadPoolExecutor(1) as device, concurrent.futures.ThreadPoolExecutor(3) as remote:
+            futures = []
+            for job in jobs:
+                is_cloud = job["worker"].startswith("cloud-")
+                pool = remote if is_cloud else device
+                futures.append(pool.submit(dispatch, job, models, is_cloud and not online))
+            if not all(f.result() for f in futures):
+                raise SystemExit(2)
+
+
+if __name__ == "__main__":
+    main()

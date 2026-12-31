@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('code','qa','content','ui')][string]$Role,
+    [ValidateSet('code','qa','content','ui','automation')][string]$Role,
     [string]$Branch,
     [string]$Task,
     [ValidateRange(128,4096)][int]$Tokens = 1400,
