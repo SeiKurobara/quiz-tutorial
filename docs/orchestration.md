@@ -113,3 +113,7 @@ explicit authorization, `screen` runs the full matched evaluation on a
 clean commit, grouped by model. It persists each result atomically; a rerun
 on the same revision reuses recorded tasks. `results --id <full-commit>`
 reads them offline. See [screen findings and limitations](local-screen.md).
+
+The separate [Phase 2 behavioral evaluation](local-qualification.md) uses
+`qualification-results --id <full-commit>` for offline audit. `qualify`
+is a live 270-trial batch requiring separate owner authorization.

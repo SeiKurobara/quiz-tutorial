@@ -85,3 +85,18 @@ class QualificationTests(unittest.TestCase):
             for r in rows:
                 self.assertEqual(r["passed"], r["strategy"] == "selective")
                 self.assertEqual(len(r["receipts"]), {"solo": 1, "fixed": 2, "selective": 4}[r["strategy"]])
+
+    def test_audit_rejects_a_modified_submission_even_if_behavior_is_equivalent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            original = dict(offset=1, factor=1, bias=0, divisor=250)
+            altered = dict(offset=1, factor=2, bias=0, divisor=500)
+            event = dict(model=q.PRIMARY, digest=ai.CONFIG["models"][q.PRIMARY]["digest"],
+                         accepted_shape=True, submission=ai.fingerprint([folder.name, "submit_repair", original]))
+            row = dict(ticket="probe-0-4096-0-0", key="a", revision=folder.name, events=[event],
+                       model=q.PRIMARY, phase="repair", rule="level", passed=True, artifact=altered,
+                       patch=altered, seed=200, predecessor=None, context=4096, structured=False,
+                       resident={q.PRIMARY: dict(context_length=4096)})
+            q.save(folder / "probe-0-4096-0-0-repair.json", row)
+            with self.assertRaisesRegex(ai.Blocked, "fingerprint"):
+                q.audit(folder, {"level": [1 + x // 250 for x in range(1001)]})
