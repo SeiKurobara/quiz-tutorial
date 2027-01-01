@@ -23,6 +23,37 @@ def git(directory, *args):
 
 COMMON = Path(git(TOOLS, "rev-parse", "--path-format=absolute", "--git-common-dir"))
 STATE = COMMON / "devlearn-team"
+LOCAL_MODELS = frozenset({"qwen2.5-coder:14b", "qwen2.5-coder:7b", "qwen2.5-coder:1.5b",
+                          "gpt-oss:20b", "qwen3:8b"})
+ENDPOINT = "https://opencode.ai/inference/openai/v1"
+CANDIDATES = {"cloud-review": "deepseek-v4.1-flash-free",
+              "cloud-validation": "hy4-flash-free", "cloud-build": "mimo-v2.6-flash-free"}
+# Only reviewed (provider, endpoint, model) tuples with an expiry date belong here.
+# No upstream zero-retention/no-training attestations verified as of 2027-01-01.
+APPROVALS = {}
+
+
+def remote(job):
+    # A worktree name never authorizes an external request.
+    worker = job["worker"]
+    route = job.get("route", "local")
+    if route not in ("local", "cloud") or set(job) - {"worker", "task", "branch", "route", "sanitized"}:
+        raise ValueError("Specify a valid route and no model or endpoint overrides")
+    if route == "cloud":
+        if worker not in CANDIDATES:
+            raise ValueError("Local-only role")
+        text = job["task"]
+        if job.get("sanitized") is not True or len(text) > 4000 or re.search(
+                r"(?i)(?:[a-z]:[\\/]|\\\\|/home/|/users/|@|\.devlearn|devlearn|quiz-tutorial|"
+                r"ses_|github_pat_|ghp_|\bsk-|bearer\s|password|api[_-]?key|private key|token\s*[:=])", text):
+            raise ValueError("Cloud input requires a short, lead-sanitized task without private identifiers")
+        return True
+    return False
+
+
+def approved(model):
+    expiry = APPROVALS.get(("opencode", ENDPOINT, model))
+    return model in CANDIDATES.values() and expiry is not None and datetime.date.today() < expiry
 
 
 def checkout(worker):
@@ -35,16 +66,11 @@ def checkout(worker):
 
 def validate(job):
     worker = job["worker"]
-    if worker not in ROLES or not job["task"].strip() or "30b" in ROLES[worker]["model"].lower():
+    if worker not in ROLES or not job["task"].strip() or ROLES[worker]["model"] not in LOCAL_MODELS:
         raise ValueError("Unknown worker or empty task")
     if not re.fullmatch(r"(feature|enhancement|bugfix|docu)/[a-z0-9-]+", job["branch"]):
         raise ValueError("Expected a task branch")
-    if worker.startswith("cloud-"):
-        text = job["task"]
-        if job.get("sanitized") is not True or len(text) > 4000 or re.search(
-                r"(?i)(?:[a-z]:[\\/]|\\\\|/home/|/users/|@|\.devlearn|devlearn|quiz-tutorial|"
-                r"ses_|github_pat_|ghp_|\bsk-|bearer\s|password|api[_-]?key|private key|token\s*[:=])", text):
-            raise ValueError("Cloud input requires a short, lead-sanitized task without private identifiers")
+    remote(job)
     path, branch, head = checkout(worker)
     if branch != job["branch"] or git(path, "status", "--porcelain"):
         raise ValueError(f"Inspect {worker}: branch mismatch or dirty tree")
@@ -68,9 +94,12 @@ class Deferred(Exception):
 
 
 def free_models():
+    if not any(map(approved, CANDIDATES.values())):
+        return set()
     data = subprocess.check_output([cli(), "api", "get", "/api/model"], timeout=45)
     return {m["modelID"] for m in json.loads(data)["data"]
-            if m["providerID"] == "opencode" and m["enabled"] and m["status"] == "active"
+            if m["providerID"] == "opencode" and approved(m["modelID"])
+            and m.get("settings", {}).get("baseURL") == ENDPOINT and m["enabled"] and m["status"] == "active"
             and m["cost"] and all(c["input"] == c["output"] == 0 and
                                  c["cache"]["read"] == c["cache"]["write"] == 0 for c in m["cost"])}
 
@@ -95,8 +124,10 @@ def parse_cloud(output):
 
 
 def cloud(job, models):
+    if not remote(job) or not approved(CANDIDATES[job["worker"]]):
+        raise Deferred("Strict privacy: no current endpoint approval")
     agent = ROLES[job["worker"]]
-    model = agent["model"]
+    model = CANDIDATES[job["worker"]]
     if model not in models:
         raise Deferred("Model unavailable or zero price unconfirmed")
     # A project subagent would inherit project instructions even with all tools denied.
@@ -128,7 +159,7 @@ def cloud(job, models):
 def local(job, path):
     # Stdin keeps arbitrary prompt text out of PowerShell's command parser.
     command = ("$task=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String([Console]::ReadLine())); "
-               "& ./local-task.ps1 -Role " + job["worker"][6:] + " -ExpectedBranch " + job["branch"] +
+               "& ./local-task.ps1 -Role " + job["worker"].removeprefix("local-") + " -ExpectedBranch " + job["branch"] +
                " -Task $task -Tokens 1024")
     result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
                             input=base64.b64encode(job["task"].encode()) + b"\n", cwd=TOOLS,
@@ -149,8 +180,10 @@ def dispatch(job, models, fixture=False):
     target = validate(job)
     path, branch, head = target
     key = uuid.uuid4().hex
+    is_cloud = remote(job)
     state = {"id": key, "worker": worker, "branch": branch, "head": head,
-             "model": ROLES[worker]["model"], "fixture": fixture}
+             "route": "cloud" if is_cloud else "local",
+             "model": CANDIDATES[worker] if is_cloud else ROLES[worker]["model"], "fixture": fixture}
 
     def report(status):
         state.update(status=status, updated=datetime.datetime.now(datetime.timezone.utc).isoformat())
@@ -163,7 +196,7 @@ def dispatch(job, models, fixture=False):
     try:
         if fixture:
             text, tokens = parse_cloud(b'{"type":"text","part":{"text":"OFFLINE FIXTURE ONLY"}}')
-        elif worker.startswith("local-"):
+        elif not is_cloud:
             text, tokens = local(job, path)
         else:
             text, tokens = cloud(job, models)
@@ -194,7 +227,8 @@ def main():
     if args.action == "status":
         for worker in ROLES:
             path, branch, head = checkout(worker)
-            print(worker, branch, head[:8], "dirty" if git(path, "status", "--porcelain") else "clean")
+            print(worker, branch, head[:8], "dirty" if git(path, "status", "--porcelain") else "clean",
+                  ROLES[worker]["model"], "cloud eligible" if approved(CANDIDATES.get(worker)) else "local only")
         for file in sorted(STATE.glob("*.json"), key=lambda p: p.stat().st_mtime)[-24:]:
             print(file.read_text(encoding="utf8"))
         return
@@ -214,24 +248,25 @@ def main():
     if not jobs or len({j["worker"] for j in jobs}) != len(jobs):
         raise ValueError("Supply one task per participating worker")
     for job in jobs:
-        print(job["worker"], *validate(job)[:2], "target/agent-drafts only")
+        print(job["worker"], *validate(job)[:2], "target/agent-drafts only",
+              ("cloud" if approved(CANDIDATES[job["worker"]]) else "cloud blocked") if remote(job) else "local")
     if args.action == "check":
         return
     STATE.mkdir(exist_ok=True)
     import msvcrt
     with (STATE / "batch.lock").open("a+b") as lock:
         msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-        online = args.action == "run" and any(j["worker"].startswith("cloud-") for j in jobs)
+        online = args.action == "run" and any(map(remote, jobs))
         try:
             models = free_models() if online else set()
         except (OSError, subprocess.SubprocessError, ValueError, KeyError):
             print("Catalog lookup failed; cloud work deferred.", file=sys.stderr)
             models = set()
-        with concurrent.futures.ThreadPoolExecutor(1) as device, concurrent.futures.ThreadPoolExecutor(3) as remote:
+        with concurrent.futures.ThreadPoolExecutor(1) as device, concurrent.futures.ThreadPoolExecutor(3) as cloud_pool:
             futures = []
             for job in jobs:
-                is_cloud = job["worker"].startswith("cloud-")
-                pool = remote if is_cloud else device
+                is_cloud = remote(job)
+                pool = cloud_pool if is_cloud else device
                 futures.append(pool.submit(dispatch, job, models, is_cloud and not online))
             if not all(f.result() for f in futures):
                 raise SystemExit(2)

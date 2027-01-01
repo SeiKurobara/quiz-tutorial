@@ -8,8 +8,18 @@ import team
 
 
 class DispatchTest(unittest.TestCase):
+    def test_cli_preflight_reports_route_without_inference(self):
+        jobs = [dict(worker="cloud-validation", branch="feature/demo", task="Synthetic"),
+                dict(worker="cloud-review", branch="feature/demo", task="Synthetic", route="cloud", sanitized=True)]
+        with patch.object(team.sys, "argv", ["team.py", "check"]), patch.object(team.sys, "stdin") as stdin, \
+                patch.object(team, "validate", return_value=("path", "branch", "head")), \
+                patch.dict(team.APPROVALS, {}, clear=True), patch("builtins.print") as output:
+            stdin.read.return_value = json.dumps(jobs)
+            team.main()
+            self.assertEqual([call.args[-1] for call in output.call_args_list], ["local", "cloud blocked"])
+
     def test_cloud_rejects_private_or_unreviewed_text_before_checkout(self):
-        job = dict(worker="cloud-editor", branch="feature/demo", task="Check wording.")
+        job = dict(worker="cloud-review", branch="feature/demo", route="cloud", task="Check wording.")
         with patch.object(team, "checkout") as checkout:
             with self.assertRaises(ValueError):
                 team.validate(job)
@@ -18,15 +28,45 @@ class DispatchTest(unittest.TestCase):
                     team.validate(dict(job, sanitized=True, task=text))
             checkout.assert_not_called()
 
-    def test_no_cloud_call_when_pricing_is_missing_or_nonzero(self):
-        free = dict(providerID="opencode", enabled=True, status="active", modelID="big-pickle",
+    def test_every_role_defaults_to_local_and_rejects_model_overrides(self):
+        self.assertEqual(len(team.ROLES), 12)
+        for worker, spec in team.ROLES.items():
+            self.assertIn(spec["model"], team.LOCAL_MODELS)
+            job = dict(worker=worker, task="Synthetic check", sanitized=True)
+            self.assertFalse(team.remote(job))
+            with self.assertRaises(ValueError):
+                team.remote(dict(job, model="other"))
+            if worker not in team.CANDIDATES:
+                with self.assertRaises(ValueError):
+                    team.remote(dict(job, route="cloud"))
+
+    def test_no_inference_or_catalog_lookup_without_privacy_clearance(self):
+        self.assertEqual(set(team.CANDIDATES.values()), {
+            "deepseek-v4.1-flash-free", "hy4-flash-free", "mimo-v2.6-flash-free"})
+        with patch.object(team, "cli") as cli, patch.dict(team.APPROVALS, {}, clear=True):
+            for worker, model in team.CANDIDATES.items():
+                job = dict(worker=worker, route="cloud", sanitized=True, task="Synthetic check")
+                with self.assertRaises(team.Deferred):
+                    team.cloud(job, {model})
+                team.APPROVALS[("opencode", team.ENDPOINT, model)] = team.datetime.date.today()
+                with self.assertRaises(team.Deferred):
+                    team.cloud(job, {model})
+            self.assertEqual(team.free_models(), set())
+            cli.assert_not_called()
+
+    def test_catalog_requires_matching_provider_price_and_endpoint(self):
+        model = team.CANDIDATES["cloud-validation"]
+        free = dict(providerID="opencode", enabled=True, status="active", modelID=model,
+                    settings=dict(baseURL=team.ENDPOINT),
                     cost=[dict(input=0, output=0, cache=dict(read=0, write=0))])
-        priced = dict(free, modelID="flint-v1.1-free", cost=[dict(input=0, output=1)])
-        with patch.object(team, "cli"), patch.object(team.subprocess, "check_output",
-                return_value=json.dumps({"data": [free, priced, dict(free, modelID="unknown", cost=[])]})):
-            self.assertEqual(team.free_models(), {"big-pickle"})
-            with self.assertRaises(team.Deferred):
-                team.cloud({"worker": "cloud-docs"}, team.free_models())
+        with patch.dict(team.APPROVALS, {("opencode", team.ENDPOINT, model): team.datetime.date.max}), \
+                patch.object(team, "cli"), patch.object(team.subprocess, "check_output") as catalog:
+            for change in [dict(cost=[dict(input=0, output=1)]), dict(cost=[]), dict(providerID="other"),
+                           dict(settings=dict(baseURL="https://example.org")), dict(modelID="unknown")]:
+                catalog.return_value = json.dumps({"data": [dict(free, **change)]})
+                self.assertEqual(team.free_models(), set())
+            catalog.return_value = json.dumps({"data": [free]})
+            self.assertEqual(team.free_models(), {model})
 
     def test_quota_error_discards_partial_text(self):
         with self.assertRaises(team.Deferred):
@@ -45,9 +85,12 @@ class DispatchTest(unittest.TestCase):
             self.assertEqual(agent["permissions"], [dict(action="*", resource="*", effect="deny")])
             return team.subprocess.CompletedProcess(command, 0, b'{"type":"text","part":{"text":"ok"}}')
 
-        with patch.dict(os.environ, dict.fromkeys(("SYSTEMROOT", "COMSPEC", "PATHEXT", "TEMP", "TMP"), "")), \
+        model = team.CANDIDATES["cloud-review"]
+        with patch.dict(team.APPROVALS, {("opencode", team.ENDPOINT, model): team.datetime.date.max}), \
+                patch.dict(os.environ, dict.fromkeys(("SYSTEMROOT", "COMSPEC", "PATHEXT", "TEMP", "TMP"), "")), \
                 patch.object(team, "cli", return_value="opencode"), patch.object(team.subprocess, "run", invoke):
-            result = team.cloud({"worker": "cloud-qa", "task": "Check a synthetic sample."}, {"big-pickle"})
+            result = team.cloud({"worker": "cloud-review", "task": "Check a synthetic sample.",
+                                 "route": "cloud", "sanitized": True}, {model})
             self.assertEqual(result[0], "ok")
 
 

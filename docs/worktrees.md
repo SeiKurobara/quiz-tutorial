@@ -2,14 +2,43 @@
 
 ## Lead dispatcher (Windows, Python 3.11+, OpenCode v2 and Ollama)
 
-Use the lead checkout. `tools/workers.json` defines five local and seven
-free-cloud roles. Each key corresponds to a sibling suffix. The dispatcher
-prints the absolute path, branch and output scope before starting a batch.
-Local agents use the existing Ollama mutex. Cloud roles are standalone,
-one-step OpenCode agents launched outside the repository with home/config
-directories redirected, no tool permissions and only the supplied task.
-The lead stages their text in separate `-cloud-*` worktrees. Never open
-a cloud agent directly inside a worktree: Git history is shared.
+Use the current lead checkout only. `tools/workers.json` assigns all 12
+roles to local models. The seven `cloud-*` names are historical staging
+directories, not network permissions. The dispatcher prints the absolute
+path, branch, output scope and route. Local agents share one Ollama mutex.
+Never open a cloud agent directly inside a worktree: Git history is shared.
+
+### Strict privacy review — 2027-01-01
+
+Only these three candidate routes may be considered. All remain blocked.
+
+| Staging role | Candidate model on `opencode` | Local default |
+| --- | --- | --- |
+| `cloud-review` | `deepseek-v4.1-flash-free` | Qwen2.5 Coder 14B |
+| `cloud-validation` | `hy4-flash-free` | Qwen2.5 Coder 7B |
+| `cloud-build` | `mimo-v2.6-flash-free` | Qwen2.5 Coder 14B |
+
+The [OpenCode privacy policy](https://opencode.ai/legal/privacy-policy)
+describes forwarding prompts to upstream providers. The
+[model directory and privacy exceptions](https://opencode.ai/docs/zen/#privacy)
+list the hosted OpenAI-compatible gateway and a general no-training,
+zero-retention policy. The installed catalog matched the three free IDs at
+`https://opencode.ai/inference/openai/v1`. Neither the catalog nor the
+general statement independently identifies and verifies each upstream
+processor's retention and training terms. No live prompt is needed to
+check catalog metadata.
+
+Before activation, document each actual upstream host, official terms,
+region, processing exceptions, security history and evidence of zero
+retention and no training for this exact free tier. Verify the isolated
+runner uses the identical endpoint without alternative routing. Only then
+add a reviewed `(provider, base URL, model)` entry with a short exclusive
+expiry date to `APPROVALS` in `tools/team.py`. Recheck before use and
+revoke on policy or routing changes. Never edit the registry to bypass
+the check. No other models or paid fallbacks. This restriction applies
+to this dispatcher; it does not change the lead's OpenCode account.
+
+### Dispatch
 
 Before dispatch, check `git worktree list`, `git status -sb`, `ollama ps`
 and available RAM. Prepare clean branches containing current `dev`.
@@ -20,15 +49,19 @@ python tools/team.py status
 $batch = @'
 [
   {"worker":"local-automation","branch":"feature/team-local-automation","task":"Draft a two-row fixture for counts zero and one."},
-  {"worker":"cloud-qa","branch":"feature/team-cloud-qa","sanitized":true,"task":"Give two boundary tests for an inclusive 80 percent threshold."}
+  {"worker":"cloud-qa","branch":"feature/team-cloud-qa","task":"Give two boundary tests for an inclusive 80 percent threshold."}
 ]
 '@
 $batch | python tools/team.py check
-$batch | python tools/team.py simulate
+$batch | python tools/team.py run
 ```
 
-`check` performs no inference. `simulate` runs **real local** tasks with
-offline cloud fixtures. For live jobs use `$batch | python tools/team.py run`.
+`check` performs no inference. `run` above executes both tasks locally.
+Only an explicit `"route":"cloud","sanitized":true` on a candidate role
+can request a remote job. Missing or expired approval defers it before
+catalog lookup or inference. `simulate` runs **real local** tasks with
+offline fixtures for explicit cloud jobs. If approved, cloud jobs use a
+one-step standalone agent outside the repository with tools denied.
 The lead must review cloud prompts before setting `sanitized`: synthetic
 cases or public evidence only, no identifying metadata, private code, logs,
 profiles or secrets. The pattern filter is a secondary check, not a redactor.
