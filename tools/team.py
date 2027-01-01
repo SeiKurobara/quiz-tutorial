@@ -1,6 +1,8 @@
 """Lead-only Windows dispatcher. Workers produce inert text, never Git operations."""
 import argparse
-import base64
+import hashlib
+import local_ai
+from local_ai import Deferred
 import concurrent.futures
 import datetime
 import json
@@ -15,7 +17,12 @@ import time
 import uuid
 
 TOOLS = Path(__file__).resolve().parent
-ROLES = json.loads((TOOLS / "workers.json").read_text(encoding="utf8"))
+ROLES = local_ai.strict_json((TOOLS / "workers.json").read_bytes())
+if set(ROLES) != set(local_ai.CONFIG["roles"]):
+    raise ValueError("Every worker needs a routing policy")
+for worker, spec in ROLES.items():
+    spec["capability"] = local_ai.CONFIG["roles"][worker]
+    spec["model"] = local_ai.CONFIG["routes"][spec["capability"]][0]
 
 
 def git(directory, *args):
@@ -24,8 +31,7 @@ def git(directory, *args):
 
 COMMON = Path(git(TOOLS, "rev-parse", "--path-format=absolute", "--git-common-dir"))
 STATE = COMMON / "devlearn-team"
-LOCAL_MODELS = frozenset({"qwen2.5-coder:14b", "qwen2.5-coder:7b", "qwen2.5-coder:1.5b",
-                          "gpt-oss:20b", "qwen3:8b"})
+LOCAL_MODELS = frozenset(local_ai.CONFIG["models"])
 ENDPOINT = "https://opencode.ai/inference/openai/v1"
 CANDIDATES = {"cloud-review": "deepseek-v4.1-flash-free",
               "cloud-validation": "hy4-flash-free", "cloud-build": "mimo-v2.6-flash-free"}
@@ -100,10 +106,6 @@ def cli():
     return exe
 
 
-class Deferred(Exception):
-    pass
-
-
 class FreeLimit(Deferred):
     def __init__(self, delay):
         self.delay = delay
@@ -173,23 +175,24 @@ def cloud(job, models):
         return reply
 
 
-def local(job, path):
-    # Stdin keeps arbitrary prompt text out of PowerShell's command parser.
-    command = ("$task=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String([Console]::ReadLine())); "
-               "& ./local-task.ps1 -Role " + job["worker"].removeprefix("local-") + " -ExpectedBranch " + job["branch"] +
-               " -Task $task -Tokens 1024")
-    result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
-                            input=base64.b64encode(job["task"].encode()) + b"\n", cwd=TOOLS,
-                            capture_output=True, timeout=1020)
-    if b"Deferred:" in result.stderr:
-        raise Deferred("Local memory gate")
-    result.check_returncode()
-    lines = result.stdout.decode().splitlines()
-    file = Path(lines[-1])
-    if file.parent != path / "target/agent-drafts":
-        raise RuntimeError("Unexpected local output")
-    _, prompt, completion = lines[-2].split()
-    return file.read_text(encoding="utf8"), {"input": int(prompt), "output": int(completion)}
+def local(job, path, state):
+    role = ROLES[job["worker"]]
+    route = role["capability"]
+    tool, example = {
+        "qa": ("submit_cases", {"cases": [{"input": "example", "expected": "expected result"}]}),
+        "review": ("submit_finding", {"input": "example", "expected": "expected", "hypothesis": "suspected defect"}),
+        "documentation": ("submit_documentation", {"summary": "behavior", "steps": "action", "expected": "result"}),
+    }.get(route, ("submit_draft", {"draft": "requested artifact"}))
+    target = path / "target/agent-drafts" / (state["id"] + ".txt")
+    task = (f"{role['role']} Directory: {path}. Branch: {state['branch']}. Revision: {state['head']}. "
+            f"Host saves inert draft only to {target}. No file access.\n{job['task']}")
+    events = state["events"] = []
+    with local_ai.slot():
+        result = local_ai.run(route, task, state["head"], tool, example, lambda args: None, events)
+    state["model"] = events[-1]["model"]
+    return result.get("draft", local_ai.canonical(result)), {
+        "input": sum(e.get("prompt_eval_count") or 0 for e in events),
+        "output": sum(e.get("eval_count") or 0 for e in events)}
 
 
 def dispatch(job, models, fixture=False):
@@ -217,7 +220,7 @@ def dispatch(job, models, fixture=False):
         if fixture:
             text, tokens = parse_cloud(b'{"type":"text","part":{"text":"OFFLINE FIXTURE ONLY"}}')
         elif not is_cloud:
-            text, tokens = local(job, path)
+            text, tokens = local(job, path, state)
         else:
             cooldown = STATE / (state["model"] + ".retry")
             if cooldown.exists() and time.time() < float(cooldown.read_text(encoding="ascii")):
@@ -229,9 +232,12 @@ def dispatch(job, models, fixture=False):
         draft.parent.mkdir(parents=True, exist_ok=True)
         (STATE / draft.name).write_text(text, encoding="utf8")
         draft.write_text(text, encoding="utf8")
-        state.update(tokens=tokens, draft=str(draft))
+        state.update(tokens=tokens, draft=str(draft), sha256=hashlib.sha256(draft.read_bytes()).hexdigest())
         report("fixture" if fixture else "review")
         return True
+    except local_ai.Blocked as exc:
+        state["reason"] = str(exc)
+        report("blocked")
     except Deferred as exc:
         if isinstance(exc, FreeLimit) and isinstance(exc.delay, int) and exc.delay > 0:
             cooldown.write_text(str(time.time() + exc.delay / 1000), encoding="ascii")
@@ -244,11 +250,35 @@ def dispatch(job, models, fixture=False):
     return False
 
 
+def evaluate(live, saved=None):
+    import screen
+    revision = git(TOOLS, "rev-parse", "HEAD")
+    if saved:
+        if live or not re.fullmatch("[a-f0-9]{40}", saved):
+            raise ValueError("Only results accepts a full saved revision")
+        revision = saved
+    workers = {}
+    if live:
+        if git(TOOLS, "status", "--porcelain"):
+            raise ValueError("Commit the screen and source before evaluation")
+        for route, worker in dict(development="local-code", debugging="cloud-build", integration="local-code",
+                                  ui="local-ui", qa="local-qa", review="cloud-review", content="local-content",
+                                  documentation="cloud-docs", lookup="local-automation", recovery="local-code").items():
+            branch = "feature/team-" + worker
+            workers[route] = validate(dict(worker=worker, branch=branch, task="Qualification"))
+            if git(TOOLS, "diff", "--name-only", workers[route][2], revision, "--", "src"):
+                raise ValueError("Stale evaluation sources")
+    screen.screen(STATE, revision, workers, live)
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["status", "check", "run", "simulate", "accept", "reject"])
+    parser.add_argument("action", choices=["status", "check", "run", "simulate", "accept", "reject", "screen", "results"])
     parser.add_argument("--id")
     args = parser.parse_args()
+    if args.action in ("screen", "results"):
+        evaluate(args.action == "screen", args.id)
+        return
     if args.action == "status":
         for worker in ROLES:
             path, branch, head = checkout(worker)
