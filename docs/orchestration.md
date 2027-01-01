@@ -1,0 +1,115 @@
+# Supervised local development
+
+`tools/team.py` is the lead entry point. The orchestrator is separate
+from the optional learner-facing experiment panel. Local requests use
+`127.0.0.1:11434/api/chat`, no proxy or redirects. Model outputs are inert
+data. Neither local nor cloud workers can invoke Git, a shell or a build.
+See [worktree setup and cloud restrictions](worktrees.md).
+
+## Before dispatch
+
+Use a clean lead task branch from `dev` and current worker branches. Check
+`git worktree list`, `git status -sb`, `ollama ps`, free RAM and
+`python -B tools/team.py status`. Repeat status after the batch.
+`check` validates job and repository scope without inference. `replay`
+exercises offline staging using placeholders. `simulate` retains its
+legacy behavior: live local tasks and offline cloud fixtures.
+
+Prefer deterministic checks and one small draft. `run` expects the existing
+JSON array on stdin, one job per worker. No model or endpoint overrides.
+`local-code` accepts `capability` of `development`, `debugging` or
+`integration`. QA defaults to one case; set `caseCount` (1–8) explicitly.
+Optional `oracle` checks booleans against committed `MathAnswer` or
+`EnglishAnswer` using `javac -proc:none` and a fixed Java probe. No model
+output becomes executable. Matching current behavior does not prove the
+expected specification. For example, pipe the following into `check`
+before an authorized `run`:
+
+```json
+[{"worker":"local-qa","branch":"feature/team-local-qa","task":"Cover a correct percentage and a zero denominator.","caseCount":2,"oracle":{"subject":"math","key":"1/2"}}]
+```
+
+The host rejects incomplete replies, multiple calls, incorrect tools,
+field types, counts and duplicate inputs. For general drafts it checks
+shape only; lead review is mandatory. Only the approved task and reviewed
+handoff excerpts are sent, not arbitrary file contents. Include relevant
+source excerpts and expected behavior in the task. A byte heuristic reserves
+context space; split large jobs. `--tokens` changes the output reserve
+within the context budget. The Windows mutex serializes requests across
+processes. No model is pulled or explicitly unloaded.
+
+## Tracked local handoffs
+
+Use the following shape on stdin with `python -B tools/team.py plan`.
+This creates a durable assignment list without inference:
+
+```json
+{
+  "ticket": "MATH-42",
+  "owner": "local-code",
+  "scope": ["src/main/java/com/devlearn/model/MathAnswer.java", "src/test/java/com/devlearn/curriculum/MathematicsTest.java"],
+  "task": "For the supplied bug, propose the smallest fix. Include the exact failing input, expected and actual behavior in this task before dispatch.",
+  "regression": "MathematicsTest#newFailingCase"
+}
+```
+
+Use real test names. `regression` is optional for features; supply it
+for a bug requiring red/green evidence. `docs: true` appends a documentation
+draft. The queue is an ordered owner → local QA → optional docs chain,
+deduplicated by worker. It cannot contain cycles. Do not create a repair
+workflow for an already green task.
+
+1. `advance --id MATH-42` issues at most one live local assignment.
+   Repeat while a draft awaits review to inspect its state without
+   redispatch. `inspect --id MATH-42` reads the stored task without inference.
+2. Review the referenced job's draft and run `accept --id <job-id>` or
+   `reject --id <job-id>`. Acceptance checks the job base and both artifact
+   hashes. Keep the worker draft until reviewed. Acceptance never applies code.
+3. Repeat `advance` for dependent proposals. Handoffs include the task,
+   source revision, prior receipt IDs, hashes and bounded draft excerpts.
+   QA here proposes regression cases. Host verification follows integration.
+4. At `awaiting-integration`, the lead integrates reviewed material and
+   commits on the same clean lead branch. `verify --id MATH-42` checks
+   the exact changed-file allowlist, runs offline Python tests and builds a
+   disposable archive of the approved commit. With `regression`, the
+   nominated test must first fail against the original production sources
+   with the new tests. The final Maven run must pass with both Surefire
+   and Failsafe evidence and JaCoCo output. The receipt includes revision,
+   report hashes, files and observed test counts. Rechecking `inspect` on
+   a changed checkout shows stale evidence. This is a local verification
+   gate; CI and release promotion remain lead responsibilities.
+5. If interrupted, inspect existing records before retrying. An ambiguous
+   execution stops. Resolve any uncertain state before `repair --id MATH-42`.
+   This explicit action starts a new cycle with the last error and scope;
+   two cycles maximum. A memory deferral before inference may be advanced
+   again when capacity is available. Existing tickets are never overwritten.
+
+All commands above use `python -B tools/team.py` as their prefix. The common
+Git directory holds `devlearn-team/workflows.db`, JSON receipts, drafts and
+evaluation data. Old standalone job files remain readable. `local-queue.ps1`
+is for independent legacy drafts only. On interruption it stops rather
+than silently issuing duplicate work.
+
+## Policy and evaluation
+
+`tools/config/local.json` records pinned digests, quantization, conservative
+RAM floors, benchmark totals, role mapping, candidate order and prompts.
+`tools/workers.json` supplies narrow instructions. The initial RAM floors
+are operating policy, not measured peak memory. A changed build is ineligible
+until reviewed and pinned. Add future approved models by profile and route,
+review the allowlist, run offline tests, then qualify on a fresh commit.
+Never grant inference rights by importing a benchmark snapshot. The
+pre-upgrade configuration and dispatcher are retained in Git at `48cd46f`;
+roll back the tools together on a reviewed branch, preserving job records.
+
+The default budget is 8 responses per phase, 2 corrections per candidate,
+one transient retry and one local fallback. A repeated rejected submission
+is suppressed. There is no automatic network escalation. Job events record
+model digest, request fingerprint, token counts, loading and generation
+durations in nanoseconds, errors, elapsed milliseconds and fallback index.
+
+`python -B -m unittest discover -s tools` uses no live inference. Only with
+explicit authorization, `screen` runs the full matched evaluation on a
+clean commit, grouped by model. It persists each result atomically; a rerun
+on the same revision reuses recorded tasks. `results --id <full-commit>`
+reads them offline. See [screen findings and limitations](local-screen.md).

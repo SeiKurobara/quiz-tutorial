@@ -18,7 +18,7 @@
     },
     "gemma4-android:e4b": {
       "digest": "93ec1f67a4354b27191f098c6349d326b3eab4bca3c1c02cb818f690ce4e4386",
-      "quant": "Q4_0", "ram": 8, "passed": 80,
+      "quant": "Q4_0", "ram": 8, "passed": 80, "warm_only": true,
       "prompt": "Do this single operation only. Follow the example shape exactly. Never repeat unchanged rejected arguments."
     }
   },
@@ -27,11 +27,11 @@
     "debugging": ["gemma4-android:12b", "qwen3.5:9b"],
     "integration": ["gemma4-android:12b", "qwen3.5:9b"],
     "ui": ["gemma4-android:12b", "qwen3.5:9b"],
-    "review": ["gemma4-android:e4b", "gemma4-android:12b"],
+    "review": ["gemma4-android:12b"],
     "qa": ["gemma4-android:12b"],
     "documentation": ["gemma4-android:12b"],
     "content": ["gemma4-android:12b"],
-    "lookup": ["gemma4-android:e4b", "gemma4-android:12b"]
+    "lookup": ["gemma4-android:12b", "qwen3.5:9b", "gemma4-android:e4b"]
   },
   "prefer_loaded": ["review", "lookup"],
   "roles": {

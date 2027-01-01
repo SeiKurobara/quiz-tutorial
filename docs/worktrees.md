@@ -2,8 +2,10 @@
 
 ## Lead dispatcher (Windows, Python 3.11+, OpenCode v2 and Ollama)
 
-Use the current lead checkout only. `tools/workers.json` assigns all 12
-roles to local models. The seven `cloud-*` names are historical staging
+Use the current lead checkout only. `tools/workers.json` defines the 12
+roles. `tools/config/local.json` maps capabilities to pinned local builds.
+See [local orchestration](orchestration.md) and the [90-trial results](local-screen.md).
+The seven `cloud-*` names are historical staging
 directories, not network permissions. The dispatcher prints the absolute
 path, branch, output scope and route. Local agents share one Ollama mutex.
 Never open a cloud agent directly inside a worktree: Git history is shared.
@@ -15,9 +17,9 @@ cloud tasks with current repository-local consent.
 
 | Staging role | Candidate model on `opencode` | Local default |
 | --- | --- | --- |
-| `cloud-review` | `deepseek-v4.1-flash-free` | Qwen2.5 Coder 14B |
-| `cloud-validation` | `hy4-flash-free` | Qwen2.5 Coder 7B |
-| `cloud-build` | `mimo-v2.6-flash-free` | Qwen2.5 Coder 14B |
+| `cloud-review` | `deepseek-v4.1-flash-free` | Gemma 12B |
+| `cloud-validation` | `hy4-flash-free` | Gemma 12B |
+| `cloud-build` | `mimo-v2.6-flash-free` | Gemma 12B |
 
 The [OpenCode privacy policy](https://opencode.ai/legal/privacy-policy)
 describes forwarding prompts to upstream providers. The
@@ -49,14 +51,15 @@ python tools/team.py status
 $batch = @'
 [
   {"worker":"local-automation","branch":"feature/team-local-automation","task":"Draft a two-row fixture for counts zero and one."},
-  {"worker":"cloud-qa","branch":"feature/team-cloud-qa","task":"Give two boundary tests for an inclusive 80 percent threshold."}
+  {"worker":"local-qa","branch":"feature/team-local-qa","caseCount":2,"task":"Give two boundary tests for an inclusive 80 percent threshold."}
 ]
 '@
 $batch | python tools/team.py check
 $batch | python tools/team.py run
 ```
 
-`check` performs no inference. `run` above executes both tasks locally.
+`check` performs no inference. `replay` records offline placeholders for
+all workers, never eligible for acceptance. `run` above executes both tasks locally.
 Only an explicit `"route":"cloud","sanitized":true` on a candidate role
 can request a remote job. Missing or expired approval defers it before
 catalog lookup or inference. `simulate` runs **real local** tasks with
@@ -80,7 +83,7 @@ to record a decision. This never applies changes. Check the current branch
 and diff against the recorded base before manually integrating. If interrupted,
 inspect any stale `running` entry before redispatching. End each release with
 a short handoff (commit, checks, blockers, pending jobs, usage) in a fresh
-session. Use `python -B tools/test_team.py` for offline routing checks.
+session. Use `python -B -m unittest discover -s tools` for offline checks.
 
 From the primary checkout, fetch and verify `dev` first. To create a missing
 worker use `git worktree add -b feature/<task> ../quiz-tutorial-local-code dev`.
@@ -110,10 +113,11 @@ Queue only independent assignments on a prepared worker branch. Example:
 .\tools\local-queue.ps1
 ```
 
-`-Run` processes a snapshot of pending work. Run it again after interruption
-or a low-memory deferral. The queue keeps job metadata and inert draft copies
+`-Run` processes a snapshot of pending work through the same Python adapter.
+An interrupted job is blocked. Reconcile its receipt before resubmitting.
+The compatibility queue keeps job metadata and inert draft copies
 in `devlearn-drafts` under the common Git directory, outside Maven `target`.
-Each job has two attempts; failures are isolated. A completed draft stops at
+Each invocation uses the dispatcher's bounded retry budget. A completed draft stops at
 `review` and is never applied. Review actual text against primary sources and
 recompute examples before assigning dependent work. See [the baseline
 review](llm-validation.md). After integrating reviewed edits run

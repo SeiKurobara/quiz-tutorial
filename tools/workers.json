@@ -1,14 +1,14 @@
 {
-  "local-code":       {"model":"qwen2.5-coder:14b", "role":"Draft isolated Java components and services.", "ram":13},
-  "local-content":    {"model":"gpt-oss:20b", "role":"Draft original lessons from verified source notes.", "ram":16},
-  "local-ui":         {"model":"qwen3:8b", "role":"Draft accessible Swing layouts and keyboard workflows.", "ram":9},
-  "local-qa":         {"model":"qwen2.5-coder:7b", "role":"Draft JUnit regression tests and boundary cases.", "ram":8},
-  "local-automation": {"model":"qwen2.5-coder:1.5b", "role":"Transform small fixtures and draft boilerplate.", "ram":5},
-  "cloud-review":     {"model":"qwen2.5-coder:14b", "ram":13, "role":"Review isolated algorithm examples for defects and suggest tests."},
-  "cloud-research":   {"model":"gpt-oss:20b", "ram":16, "role":"Evaluate supplied public research evidence; flag unsupported claims."},
-  "cloud-editor":     {"model":"gpt-oss:20b", "ram":16, "role":"Check educational wording, meaning and distractors."},
-  "cloud-qa":         {"model":"qwen2.5-coder:7b", "ram":8, "role":"Identify independent acceptance tests and boundary conditions."},
-  "cloud-validation": {"model":"qwen2.5-coder:7b", "ram":8, "role":"Validate synthetic structured data and return requested JSON."},
-  "cloud-build":      {"model":"qwen2.5-coder:14b", "ram":13, "role":"Triage sanitized build errors. Separate facts from hypotheses."},
-  "cloud-docs":       {"model":"qwen3:8b", "ram":9, "role":"Draft concise learner instructions and acceptance steps."}
+  "local-code": {"role":"Draft only the requested Java unit. Preserve the given interface and identify the relevant invariant."},
+  "local-content": {"role":"Draft original lesson material using only supplied evidence. Preserve source IDs. Flag missing support."},
+  "local-ui": {"role":"Draft the assigned Swing component. Keep IO off the EDT; preserve keyboard access and accessible names."},
+  "local-qa": {"role":"Propose distinct regression cases. Use the exact requested case count. Each input and expected result is a string."},
+  "local-automation": {"role":"Extract only the requested fixture fields, exactly as supplied."},
+  "cloud-review": {"role":"Suggest one reproducible counterexample. Distinguish expected behavior from a suspected defect."},
+  "cloud-research": {"role":"Evaluate supplied public research evidence. Identify source IDs and unsupported claims."},
+  "cloud-editor": {"role":"Check educational wording, meaning and distractors against the supplied lesson."},
+  "cloud-qa": {"role":"Propose one boundary counterexample, its expected outcome and a failure hypothesis."},
+  "cloud-validation": {"role":"Supply the requested synthetic validation cases using distinct inputs and expected result strings."},
+  "cloud-build": {"role":"Triage supplied build errors. Separate observed facts from hypotheses and propose a minimal fix."},
+  "cloud-docs": {"role":"Draft concise learner instructions and acceptance steps using only supplied evidence."}
 }

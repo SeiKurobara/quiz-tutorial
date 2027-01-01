@@ -3,7 +3,7 @@ param(
     [ValidateSet('code','qa','content','ui','automation')][string]$Role,
     [string]$Branch,
     [string]$Task,
-    [ValidateRange(128,4096)][int]$Tokens = 1400,
+    [ValidateRange(128,4096)][int]$Tokens = 512,
     [switch]$Run
 )
 $ErrorActionPreference = 'Stop'
@@ -28,8 +28,13 @@ $lock = [IO.File]::Open((Join-Path $queue 'worker.lock'), 'OpenOrCreate', 'ReadW
 try {
     foreach ($file in Get-ChildItem $queue -Filter '*.json' | Sort-Object CreationTimeUtc) {
         $job = [IO.File]::ReadAllText($file.FullName) | ConvertFrom-Json
-        if ($Run -and $job.state -in 'pending','running','deferred') {
-            while ($job.attempts -lt 2) {
+        if ($Run -and $job.state -eq 'running') {
+            $job.state = 'blocked'
+            $job.error = 'Interrupted. Reconcile the dispatcher receipt before resubmitting.'
+            Save-JobState $job $file.FullName
+        }
+        if ($Run -and $job.state -in 'pending','deferred') {
+            if ($job.attempts -lt 2) {
                 $job.state = 'running'
                 $job.attempts++
                 Save-JobState $job $file.FullName
@@ -42,13 +47,10 @@ try {
                     [IO.File]::Copy($draft, $job.draft, $true)
                     $job.state = 'review'
                     $job.error = ''
-                    break
                 } catch {
                     $job.error = $_.Exception.Message
                     if ($job.error -like 'Deferred:*') {
-                        $job.attempts--
-                        $job.state = 'deferred'
-                        break
+                        $job.state = 'blocked'
                     }
                 }
             }

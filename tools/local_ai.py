@@ -45,6 +45,9 @@ def policy(data):
                 or model in ("qwen3:30b", "qwen3-coder:30b")
                 or not re.fullmatch("[a-f0-9]{64}", profile["digest"]) or profile["ram"] < 5):
             raise ValueError("Invalid model profile")
+    if set(data["routes"]) != {"development", "debugging", "integration", "review", "qa",
+                              "documentation", "ui", "content", "lookup"}:
+        raise ValueError("Missing or unimplemented route")
     for route in data["routes"].values():
         if not route or len(set(route)) != len(route) or set(route) - data["models"].keys():
             raise ValueError("Invalid candidates")
@@ -124,6 +127,8 @@ def candidates(route, trial=None):
         names.sort(key=lambda m: m not in loaded)
     for name in names:
         spec, tag = CONFIG["models"][name], tags.get(name, {})
+        if not trial and spec.get("warm_only") and name not in loaded:
+            continue
         if (tag.get("digest") != spec["digest"] or not tag.get("size")
                 or tag.get("details", {}).get("quantization_level") != spec["quant"]
                 or tag.get("remote_model") or tag.get("remote_host")):
@@ -134,6 +139,10 @@ def candidates(route, trial=None):
             continue
         current = {m["name"]: m for m in api("ps")["models"]}
         warm = name in current
+        if not trial and spec.get("warm_only") and not warm:
+            continue
+        if warm and current[name].get("digest") != spec["digest"]:
+            continue
         free = available_ram()
         if free < (5 if warm else spec["ram"]):
             raise Deferred(f"Memory gate: {free:.1f} GiB free")
@@ -202,6 +211,8 @@ def run(route, task, revision, tool, example, check, events, *, trial=None, seed
         if tokens is not None:
             options["num_predict"] = tokens
         system = CONFIG["base"] + " " + spec["prompt"]
+        if not trial:
+            system += " For any failure, provide only the missing artifact. Do not guess the result of a test."
         errors = 0
         while attempts < limits["responses"] and errors <= limits["corrections"]:
             messages = [{"role": "system", "content": system}, {"role": "user", "content": task}]
@@ -218,12 +229,18 @@ def run(route, task, revision, tool, example, check, events, *, trial=None, seed
             events.append(event)
             before = time.monotonic()
             identity = None
+            reply = None
             try:
                 reply = transport("chat", payload)
                 if not isinstance(reply, dict):
                     raise ValueError("Expected a JSON object")
-                for key in ("load_duration", "eval_duration", "prompt_eval_count", "eval_count", "done_reason"):
+                for key in ("load_duration", "eval_duration", "prompt_eval_count", "eval_count"):
+                    if key in reply and (type(reply[key]) is not int or reply[key] < 0):
+                        raise ValueError("Invalid response metric: " + key)
                     event[key] = reply.get(key)
+                event["done_reason"] = str(reply.get("done_reason"))[:32]
+                if (reply.get("prompt_eval_count", 0) + reply.get("eval_count", 0)) >= options["num_ctx"]:
+                    raise Blocked("Context full; split assignment")
                 args = extract(reply, name, tool)
                 identity = fingerprint([revision, tool, args])
                 event["submission"] = identity
@@ -242,6 +259,17 @@ def run(route, task, revision, tool, example, check, events, *, trial=None, seed
             except ValueError as exc:
                 if identity:
                     seen.add(identity)
+                elif isinstance(reply, dict) and reply.get("model") == name and reply.get("done_reason") == "stop":
+                    msg = reply.get("message")
+                    if isinstance(msg, dict):
+                        calls = msg.get("tool_calls")
+                        if isinstance(calls, list):
+                            calls = [c.get("function") if isinstance(c, dict) else c for c in calls]
+                        invalid = fingerprint([revision, calls, msg.get("content", "")])
+                        if invalid in seen:
+                            event["error"] = "duplicate malformed response"
+                            break
+                        seen.add(invalid)
                 event["error"] = str(exc)[:200]
                 correction = ("Rejected: " + event["error"] + ". Correct only this operation. "
                               "Use the tool example's field types. Remaining calls: " + str(limits["responses"] - attempts))

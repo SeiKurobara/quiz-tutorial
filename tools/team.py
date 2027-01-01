@@ -1,6 +1,8 @@
 """Lead-only Windows dispatcher. Workers produce inert text, never Git operations."""
 import argparse
+import contextlib
 import hashlib
+import io
 import local_ai
 from local_ai import Deferred
 import concurrent.futures
@@ -53,7 +55,10 @@ def remote(job):
     # A worktree name never authorizes an external request.
     worker = job["worker"]
     route = job.get("route", "local")
-    if route not in ("local", "cloud") or set(job) - {"worker", "task", "branch", "route", "sanitized"}:
+    allowed = {"worker", "task", "branch", "route", "sanitized"}
+    if route == "local":
+        allowed.update({"caseCount", "capability", "oracle"})
+    if route not in ("local", "cloud") or set(job) - allowed:
         raise ValueError("Specify a valid route and no model or endpoint overrides")
     if route == "cloud":
         if worker not in CANDIDATES:
@@ -88,6 +93,18 @@ def validate(job):
     if not re.fullmatch(r"(feature|enhancement|bugfix|docu)/[a-z0-9-]+", job["branch"]):
         raise ValueError("Expected a task branch")
     remote(job)
+    if "capability" in job and (worker != "local-code" or job["capability"] not in
+                                 ("development", "integration", "debugging")):
+        raise ValueError("Only code workers can specialize in integration and debugging")
+    if "caseCount" in job and (ROLES[worker]["capability"] != "qa" or type(job["caseCount"]) is not int
+                                or not 1 <= job["caseCount"] <= 8):
+        raise ValueError("Expected 1–8 cases on a QA route")
+    if "oracle" in job:
+        oracle = job["oracle"]
+        local_ai.validate_shape(oracle, {"subject": "math", "key": "1/2"})
+        if (ROLES[worker]["capability"] != "qa" or len(oracle["key"]) > 64
+                or not re.fullmatch(r"math|english-[a-z0-9-]+", oracle["subject"])):
+            raise ValueError("Use a known grading family on a QA worker")
     path, branch, head = checkout(worker)
     if branch != job["branch"] or git(path, "status", "--porcelain"):
         raise ValueError(f"Inspect {worker}: branch mismatch or dirty tree")
@@ -175,31 +192,68 @@ def cloud(job, models):
         return reply
 
 
-def local(job, path, state):
+def local(job, path, state, tokens=None):
     role = ROLES[job["worker"]]
-    route = role["capability"]
+    route = job.get("capability", role["capability"])
+    state["capability"] = route
     tool, example = {
-        "qa": ("submit_cases", {"cases": [{"input": "example", "expected": "expected result"}]}),
+        "qa": ("submit_cases", {"cases": [{"input": f"case {i+1}", "expected": "expected result"}
+                                          for i in range(job.get("caseCount", 1))]}),
         "review": ("submit_finding", {"input": "example", "expected": "expected", "hypothesis": "suspected defect"}),
         "documentation": ("submit_documentation", {"summary": "behavior", "steps": "action", "expected": "result"}),
     }.get(route, ("submit_draft", {"draft": "requested artifact"}))
     target = path / "target/agent-drafts" / (state["id"] + ".txt")
-    task = (f"{role['role']} Directory: {path}. Branch: {state['branch']}. Revision: {state['head']}. "
+    task = (f"{role['role']} Capability: {route}. Directory: {path}. Branch: {state['branch']}. Revision: {state['head']}. "
             f"Host saves inert draft only to {target}. No file access.\n{job['task']}")
     events = state["events"] = []
-    with local_ai.slot():
-        result = local_ai.run(route, task, state["head"], tool, example, lambda args: None, events)
+    with contextlib.ExitStack() as stack:
+        def check(args):
+            if "draft" in args and args["draft"].strip().lower().rstrip(".!") in {
+                    "done", "passed", "complete", "completed", "tests passed", "all tests passed"}:
+                raise ValueError("Missing actual draft; a completion assertion is not an artifact")
+        if "oracle" in job:
+            import screen
+            source = git(TOOLS, "rev-parse", "HEAD")
+            if git(TOOLS, "status", "--porcelain") or git(TOOLS, "diff", "--name-only", state["head"], source,
+                                                          "--", "src/main/java/com/devlearn/model"):
+                raise local_ai.Blocked("Grading sources changed")
+            target_dir = stack.enter_context(tempfile.TemporaryDirectory())
+            screen.compile_probe(target_dir)
+            oracle = job["oracle"]
+            subject, key = oracle["subject"], oracle["key"]
+            if not screen.observe(target_dir, subject, key, [key])[0]:
+                raise local_ai.Blocked("Invalid canonical answer")
+            example = {"cases": [{"input": f"input {i+1}", "matches": False}
+                                 for i in range(job.get("caseCount", 1))]}
+            task = (f"Give exactly {len(example['cases'])} distinct learner inputs for {subject}, key {key!r}. "
+                    f"matches is a JSON boolean. Directory: {path}. Branch: {state['branch']}. Revision: {source}. "
+                    f"Inert artifact: {target}.\n{job['task']}")
+            def check(args):
+                inputs = [case["input"] for case in args["cases"]]
+                if any(len(value) > 64 for value in inputs):
+                    raise ValueError("input: limit to 64 characters")
+                actual = screen.observe(target_dir, subject, key, inputs)
+                for i, case in enumerate(args["cases"]):
+                    if actual[i] != case["matches"]:
+                        raise ValueError(f"cases[{i}].matches disagrees with the installed grader")
+                if git(TOOLS, "rev-parse", "HEAD") != source or git(TOOLS, "status", "--porcelain"):
+                    raise local_ai.Blocked("Stale grading result")
+                state["observation"] = {"revision": source, "oracle": oracle, "matches": actual}
+        stack.enter_context(local_ai.slot())
+        result = local_ai.run(route, task, state["head"], tool, example, check, events, tokens=tokens)
     state["model"] = events[-1]["model"]
     return result.get("draft", local_ai.canonical(result)), {
         "input": sum(e.get("prompt_eval_count") or 0 for e in events),
         "output": sum(e.get("eval_count") or 0 for e in events)}
 
 
-def dispatch(job, models, fixture=False):
+def dispatch(job, models, fixture=False, *, key=None, tokens=None):
     worker = job["worker"]
     target = validate(job)
     path, branch, head = target
-    key = uuid.uuid4().hex
+    key = key or uuid.uuid4().hex
+    if (STATE / (key + ".json")).exists():
+        raise local_ai.Blocked("Existing job; reconcile the recorded outcome first")
     is_cloud = remote(job)
     state = {"id": key, "worker": worker, "branch": branch, "head": head,
              "route": "cloud" if is_cloud else "local",
@@ -210,6 +264,10 @@ def dispatch(job, models, fixture=False):
     def report(status):
         state["elapsed_ms"] = round((time.monotonic() - start) * 1000)
         state.update(status=status, updated=datetime.datetime.now(datetime.timezone.utc).isoformat())
+        if state.get("events"):
+            state["model"] = state["events"][-1]["model"]
+            state["retries"] = len(state["events"]) - 1
+            state["tool_errors"] = sum("error" in e for e in state["events"])
         tmp = STATE / (key + ".tmp")
         tmp.write_text(json.dumps(state), encoding="utf8")
         tmp.replace(STATE / (key + ".json"))
@@ -218,9 +276,9 @@ def dispatch(job, models, fixture=False):
     report("running")
     try:
         if fixture:
-            text, tokens = parse_cloud(b'{"type":"text","part":{"text":"OFFLINE FIXTURE ONLY"}}')
+            text, tokens = "OFFLINE FIXTURE ONLY", {}
         elif not is_cloud:
-            text, tokens = local(job, path, state)
+            text, tokens = local(job, path, state, tokens)
         else:
             cooldown = STATE / (state["model"] + ".retry")
             if cooldown.exists() and time.time() < float(cooldown.read_text(encoding="ascii")):
@@ -230,10 +288,14 @@ def dispatch(job, models, fixture=False):
             raise RuntimeError("Empty draft or changed checkout")
         draft = path / "target/agent-drafts" / (key + ".txt")
         draft.parent.mkdir(parents=True, exist_ok=True)
-        (STATE / draft.name).write_text(text, encoding="utf8")
-        draft.write_text(text, encoding="utf8")
+        for destination in (STATE / draft.name, draft):
+            with destination.open("xb") as handle:
+                handle.write(text.encode("utf8"))
         state.update(tokens=tokens, draft=str(draft), sha256=hashlib.sha256(draft.read_bytes()).hexdigest())
         report("fixture" if fixture else "review")
+        if not is_cloud and not fixture:
+            print("Usage:", tokens["input"], tokens["output"])
+            print(draft, flush=True)
         return True
     except local_ai.Blocked as exc:
         state["reason"] = str(exc)
@@ -271,11 +333,37 @@ def evaluate(live, saved=None):
     screen.screen(STATE, revision, workers, live)
 
 
+def review(action, key):
+    if not re.fullmatch("[a-f0-9]{32}", key or ""):
+        raise ValueError("Supply a review job ID")
+    file = STATE / (key + ".json")
+    record = local_ai.strict_json(file.read_bytes())
+    if record["status"] != "review" or record["fixture"] or record["id"] != key:
+        raise ValueError("Only live drafts awaiting review can be marked")
+    if action == "accept":
+        target = validate(dict(worker=record["worker"], branch=record["branch"], task="Review"))
+        if target[2] != record["head"]:
+            raise ValueError("Stale draft")
+        if "sha256" in record:
+            for draft in [STATE / (key + ".txt"), Path(record["draft"])]:
+                if hashlib.sha256(draft.read_bytes()).hexdigest() != record["sha256"]:
+                    raise ValueError("Changed draft")
+    record.update(status=action + "ed", updated=datetime.datetime.now(datetime.timezone.utc).isoformat())
+    tmp = file.with_suffix(".tmp")
+    tmp.write_text(json.dumps(record), encoding="utf8")
+    tmp.replace(file)
+
+
 def main():
+    workflows = ["plan", "inspect", "advance", "verify", "repair"]
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["status", "check", "run", "simulate", "accept", "reject", "screen", "results"])
+    parser.add_argument("action", choices=["status", "check", "run", "simulate", "replay", "accept", "reject",
+                                           "screen", "results", *workflows])
     parser.add_argument("--id")
+    parser.add_argument("--tokens", type=int)
     args = parser.parse_args()
+    if args.tokens is not None and not 128 <= args.tokens <= 4096:
+        parser.error("Expected 128 to 4096 tokens")
     if args.action in ("screen", "results"):
         evaluate(args.action == "screen", args.id)
         return
@@ -283,25 +371,30 @@ def main():
         for worker in ROLES:
             path, branch, head = checkout(worker)
             print(worker, branch, head[:8], "dirty" if git(path, "status", "--porcelain") else "clean",
-                  ROLES[worker]["model"], "cloud eligible: " + CANDIDATES[worker]
+                  ROLES[worker]["capability"], ROLES[worker]["model"], "cloud eligible: " + CANDIDATES[worker]
                   if approved(CANDIDATES.get(worker)) else "local only")
         for file in sorted(STATE.glob("*.json"), key=lambda p: p.stat().st_mtime)[-24:]:
-            print(file.read_text(encoding="utf8"))
+            record = local_ai.strict_json(file.read_bytes())
+            record.pop("events", None)
+            record.pop("observation", None)
+            print(json.dumps(record))
         return
-    if args.action in ("accept", "reject"):
-        if not re.fullmatch("[a-f0-9]{32}", args.id or ""):
-            parser.error("Supply --id with a review job ID")
-        file = STATE / (args.id + ".json")
-        record = json.loads(file.read_text(encoding="utf8"))
-        if record["status"] != "review" or record["fixture"]:
-            parser.error("Only live drafts awaiting review can be marked")
-        record.update(status=args.action + "ed", updated=datetime.datetime.now(datetime.timezone.utc).isoformat())
-        tmp = file.with_suffix(".tmp")
-        tmp.write_text(json.dumps(record), encoding="utf8")
-        tmp.replace(file)
+    if args.action in (*workflows, "accept", "reject"):
+        import workflow
+        import msvcrt
+        STATE.mkdir(exist_ok=True)
+        with (STATE / "batch.lock").open("a+b") as lock:
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            if args.action in workflows:
+                workflow.command(sys.modules[__name__], args.action, args.id)
+            else:
+                review(args.action, args.id)
         return
-    jobs = json.load(sys.stdin)
-    if not jobs or len({j["worker"] for j in jobs}) != len(jobs):
+    jobs = local_ai.strict_json(sys.stdin.buffer.read() if isinstance(sys.stdin, io.TextIOWrapper)
+                                else sys.stdin.read())
+    if (not isinstance(jobs, list) or not jobs or not all(isinstance(j, dict) and isinstance(j.get("worker"), str)
+            and isinstance(j.get("task"), str) and isinstance(j.get("branch"), str) for j in jobs)
+            or len({j["worker"] for j in jobs}) != len(jobs)):
         raise ValueError("Supply one task per participating worker")
     for job in jobs:
         print(job["worker"], *validate(job)[:2], "target/agent-drafts only",
@@ -320,10 +413,11 @@ def main():
             models = set()
         with concurrent.futures.ThreadPoolExecutor(1) as device, concurrent.futures.ThreadPoolExecutor(3) as cloud_pool:
             futures = []
-            for job in jobs:
+            for job in sorted(jobs, key=lambda j: ROLES[j["worker"]]["model"]):
                 is_cloud = remote(job)
                 pool = cloud_pool if is_cloud else device
-                futures.append(pool.submit(dispatch, job, models, is_cloud and not online))
+                futures.append(pool.submit(dispatch, job, models, args.action == "replay" or is_cloud and not online,
+                                           tokens=args.tokens))
             if not all(f.result() for f in futures):
                 raise SystemExit(2)
 

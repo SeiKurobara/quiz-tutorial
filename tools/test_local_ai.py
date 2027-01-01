@@ -53,6 +53,44 @@ class TestLocal(unittest.TestCase):
         self.assertRaises(ai.Deferred, self.phase, [TimeoutError(), TimeoutError()])
         self.assertEqual(len(self.events), 2)
 
+    def test_duplicate_prose_stops_and_fallback_keeps_context(self):
+        answers = []
+        def transport(op, body):
+            answers.append(body)
+            if body["model"] == self.first:
+                return dict(model=self.first, done=True, done_reason="stop",
+                            message={"role": "assistant", "content": "completed"})
+            return reply(self.second, {"answer": "artifact"})
+        ai.run("development", "keep me", "base", "submit", {"answer": "example"}, lambda a: None,
+               self.events, pool=self.pool, transport=transport)
+        self.assertEqual(len(answers), 3)
+        self.assertEqual(answers[-1]["messages"][1]["content"], "keep me")
+        self.assertIn("Expected exactly one tool call", answers[-1]["messages"][-1]["content"])
+        self.assertEqual(self.events[1]["error"], "duplicate malformed response")
+
+    def test_warm_lookup_only_and_no_cold_e4b_load(self):
+        names = ai.CONFIG["routes"]["lookup"]
+        small = "gemma4-android:e4b"
+        tags = [dict(name=n, size=1, digest=ai.CONFIG["models"][n]["digest"],
+                     details={"quantization_level": ai.CONFIG["models"][n]["quant"]}) for n in names]
+        loaded = []
+        def transport(op, *args):
+            return {"ps": {"models": loaded}, "tags": {"models": tags},
+                    "show": {"model_info": {"general.architecture": "x"}, "capabilities": ["tools"]}}[op]
+        with patch.object(ai, "api", side_effect=transport), patch.object(ai, "available_ram", return_value=20):
+            self.assertNotIn(small, dict(ai.candidates("lookup")))
+            loaded.extend(t for t in tags if t["name"] == small)
+            self.assertEqual(next(ai.candidates("lookup"))[0], small)
+            self.assertNotIn(small, dict(ai.candidates("review")))
+            with patch.object(ai, "available_ram", return_value=3):
+                self.assertRaises(ai.Deferred, next, ai.candidates("lookup"))
+
+    def test_large_task_stops_before_transport(self):
+        with patch.object(ai, "api") as transport:
+            self.assertRaises(ai.Blocked, ai.run, "development", "x" * 10000, "base", "submit",
+                              {"answer": "example"}, lambda a: None, self.events, pool=self.pool, transport=transport)
+            transport.assert_not_called()
+
     def test_exact_case_count_types_and_unique_inputs(self):
         sample = [{"input": "a", "matches": True}] * 3
         for data in [sample, sample[:1], sample * 2, [{"input": "a", "matches": 1}] * 3]:

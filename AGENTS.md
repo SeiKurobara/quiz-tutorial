@@ -8,12 +8,19 @@ for `uat`; develop in sibling directories on distinct task branches from
 | Sibling suffix | Owner | Model | Typical scope |
 | --- | --- | --- | --- |
 | `-lead` | lead | session model | architecture, integration, verification |
-| `-local-code` | code | `qwen2.5-coder:14b` | isolated Java components |
-| `-local-content` | content | `gpt-oss:20b` | research, examples and lesson drafts |
-| `-local-qa` | qa | `qwen2.5-coder:7b` | boundary cases and regression tests |
-| `-local-ui` | ui | `qwen3:8b` | accessible layouts and feedback |
-| `-local-automation` | automation | `qwen2.5-coder:1.5b` | fixture transformations |
-| `-cloud-{review,research,editor,qa,validation,build,docs}` | lead-staged drafts | local by default, see `tools/workers.json` | independent checks and drafts |
+| `-local-code` | code | Gemma 12B, Qwen 9B fallback | scoped Java drafts |
+| `-local-content` | content | Gemma 12B | research, examples and lesson drafts |
+| `-local-qa` | qa | Gemma 12B | boundary cases and regression proposals |
+| `-local-ui` | ui | Gemma 12B, Qwen 9B fallback | accessible layouts and feedback |
+| `-local-automation` | automation | warm lookup candidate | fixture field extraction |
+| `-cloud-{review,research,editor,qa,validation,build,docs}` | lead-staged drafts | local by default, see `tools/config/local.json` | independent checks and drafts |
+
+Use deterministic checks first. The [local screen](docs/local-screen.md)
+qualifies no model for unattended integration. E4B is warm lookup only.
+Use `check` or `replay` for offline work; `simulate` still runs local inference.
+Run `python -B -m unittest discover -s tools` before live qualification.
+The 90-trial `screen` is explicit, never automatic. No additional live
+evaluation batches without owner authorization.
 
 Exclude both `qwen3:30b` and `qwen3-coder:30b`. Use `python tools/team.py status`
 before and after batches. All 12 roles default to local Ollama; a worktree
