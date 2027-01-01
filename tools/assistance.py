@@ -206,7 +206,60 @@ def matrix(folder, live, worker, vectors):
     return stats
 
 
-def evaluate(state, revision, workers, live):
+def joint_scale(rule, examples):
+    """Intersect bounds on bias for each possible positive denominator, keeping the original scale."""
+    if rule.family != "scale":
+        return None
+    factor = rule.broken["factor"]
+    for divisor in range(1, 65):
+        # y = floor((factor*x + bias)/divisor), with offset folded into bias.
+        low, high = -10000, 10000
+        for x, y in examples:
+            low = max(low, y*divisor - factor*x)
+            high = min(high, (y+1)*divisor - factor*x - 1)
+            if low > high:
+                break
+        if low <= high:
+            for preferred in (0, divisor//2, low):
+                if low <= preferred <= high:
+                    return dict(offset=0, factor=factor, divisor=divisor, bias=preferred)
+    return None
+
+
+def retrospective(folder, vectors):
+    """Post-run analysis. No inference, changes to the recorded arms or withheld feedback."""
+    frozen = []
+    for rep in range(3):
+        for rule in RULES:
+            ticket = f"{rep}-{rule.name}"
+            row = ai.strict_json((folder / f"{ticket}-repair.json").read_bytes())
+            examples = split(rule, vectors[rule.name])
+            proposals = row.get("proposals", [])
+            first = []
+            if proposals and row["events"][0].get("submission") == ai.fingerprint(
+                    [folder.name, "submit_repair", proposals[0]]):
+                first = proposals[:1]
+            def choose(inputs):
+                for patch in inputs:
+                    try:
+                        if not mismatch(rule, patch, examples):
+                            return patch
+                    except ValueError:
+                        continue
+                return search(rule, inputs, examples)["patch"] or joint_scale(rule, examples)
+            frozen.append((rule, dict(host=choose([]), first=choose(first), all=choose(proposals))))
+    counts = Counter()
+    for rule, choices in frozen:
+        for strategy, patch in choices.items():
+            result = deliver(rule, vectors[rule.name], patch)
+            counts[strategy, result["status"]] += 1
+    print("Exploratory offline replay only:", counts)
+    return counts
+
+
+def evaluate(state, revision, workers, live, replay=False):
+    if live and replay:
+        raise ai.Blocked("Retrospective analysis is offline only")
     if live:
         subprocess.run(["git", "diff", "--quiet", "48cd46f0834f456f050eb55dc0419d56b92779a9",
                         revision, "--", "src/main", "pom.xml"], cwd=q.TOOLS.parent, check=True)
@@ -222,3 +275,5 @@ def evaluate(state, revision, workers, live):
         else:
             worker = ai.strict_json((folder / "worker.json").read_bytes())
         matrix(folder, live, worker, vectors)
+        if replay:
+            retrospective(folder, vectors)

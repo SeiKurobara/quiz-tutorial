@@ -10,6 +10,15 @@ import local_ai as ai
 
 
 class AssistanceTests(unittest.TestCase):
+    def test_joint_scale_handles_two_wrong_fields_and_inconsistent_evidence(self):
+        rule = a.RULES[5]
+        values = [(x, (100*x+300)//21) for x in range(33)]
+        self.assertIsNone(a.search(rule, [], values)["patch"])
+        patch_data = a.joint_scale(rule, values[::2])
+        self.assertIsNone(a.mismatch(rule, patch_data, values))
+        self.assertIsNone(a.joint_scale(rule, [(1, 2), (1, 3)]))
+        self.assertIsNone(a.joint_scale(a.RULES[0], values))
+
     def test_hidden_outputs_cannot_change_search_or_trigger_repair(self):
         rule = a.RULES[0]
         values = [int(x >= 2) for x in range(17)]

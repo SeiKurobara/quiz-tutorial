@@ -312,7 +312,7 @@ def dispatch(job, models, fixture=False, *, key=None, tokens=None):
     return False
 
 
-def evaluate(live, saved=None, phase2=False, phase3=False, review=None, hybrid=False, assist=False):
+def evaluate(live, saved=None, phase2=False, phase3=False, review=None, hybrid=False, assist=None):
     import screen
     revision = git(TOOLS, "rev-parse", "HEAD")
     if saved:
@@ -332,7 +332,7 @@ def evaluate(live, saved=None, phase2=False, phase3=False, review=None, hybrid=F
                 raise ValueError("Stale evaluation sources")
     if assist:
         import assistance
-        assistance.evaluate(STATE, revision, workers, live)
+        assistance.evaluate(STATE, revision, workers, live, replay=assist == "assist-replay")
     elif hybrid:
         import hybrid as experiment
         experiment.evaluate(STATE, revision, workers, live)
@@ -373,15 +373,15 @@ def main():
     parser.add_argument("action", choices=["status", "check", "run", "simulate", "replay", "accept", "reject",
                                            "screen", "results", "qualify", "qualification-results",
                                            "reliability", "reliability-results", "hybrid", "hybrid-results",
-                                           "hybrid-check", "assist", "assist-results", *workflows])
+                                           "hybrid-check", "assist", "assist-results", "assist-replay", *workflows])
     parser.add_argument("--reviewed")
     parser.add_argument("--id")
     parser.add_argument("--tokens", type=int)
     args = parser.parse_args()
     if args.reviewed and args.action != "reliability-results":
         parser.error("Only offline reliability-results accepts a review fingerprint")
-    if args.action in ("assist", "assist-results"):
-        evaluate(args.action == "assist", args.id, assist=True)
+    if args.action in ("assist", "assist-results", "assist-replay"):
+        evaluate(args.action == "assist", args.id, assist=args.action)
         return
     if args.action == "hybrid-check":
         import hybrid

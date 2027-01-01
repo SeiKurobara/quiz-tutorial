@@ -122,3 +122,7 @@ offline audit and lead-reviewed Java replay.
 The [Phase 4 comparison](hybrid.md) adds an offline `hybrid-check`
 command for generating regression cases and documentation from a verified
 candidate. `hybrid` is a live comparison requiring new owner authorization.
+The [Phase 5 report](repair-assistance.md) compares bounded repair search,
+selective fallback and a no-model control on withheld Java inputs. `assist`
+requires separate owner authorization; `assist-results` and `assist-replay`
+are offline.
