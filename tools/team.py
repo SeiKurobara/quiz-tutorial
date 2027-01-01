@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import uuid
 
 TOOLS = Path(__file__).resolve().parent
@@ -28,9 +29,18 @@ LOCAL_MODELS = frozenset({"qwen2.5-coder:14b", "qwen2.5-coder:7b", "qwen2.5-code
 ENDPOINT = "https://opencode.ai/inference/openai/v1"
 CANDIDATES = {"cloud-review": "deepseek-v4.1-flash-free",
               "cloud-validation": "hy4-flash-free", "cloud-build": "mimo-v2.6-flash-free"}
-# Only reviewed (provider, endpoint, model) tuples with an expiry date belong here.
-# No upstream zero-retention/no-training attestations verified as of 2027-01-01.
-APPROVALS = {}
+# Explicit owner exception for sanitized tasks, not an upstream privacy attestation.
+# Stored outside the checkout: a clone or CI run never inherits authorization.
+def reviewed_routes():
+    consent = subprocess.run(["git", "-C", TOOLS, "config", "--local", "--get", "devlearn.cloudReview"],
+                             capture_output=True, text=True)
+    if consent.returncode or consent.stdout.strip() != "sanitized-free-2027-01":
+        return {}
+    return {("opencode", "https://opencode.ai/inference/openai/v1", model): datetime.date(2027, 2, 1)
+            for model in ("deepseek-v4.1-flash-free", "hy4-flash-free", "mimo-v2.6-flash-free")}
+
+
+APPROVALS = reviewed_routes()
 
 
 def remote(job):
@@ -45,7 +55,8 @@ def remote(job):
         text = job["task"]
         if job.get("sanitized") is not True or len(text) > 4000 or re.search(
                 r"(?i)(?:[a-z]:[\\/]|\\\\|/home/|/users/|@|\.devlearn|devlearn|quiz-tutorial|"
-                r"ses_|github_pat_|ghp_|\bsk-|bearer\s|password|api[_-]?key|private key|token\s*[:=])", text):
+                r"ses_|github_pat_|ghp_|\bsk-|bearer\s|password|api[_-]?key|private key|token\s*[:=]|"
+                r"https?://|/mnt/|/var/|/tmp/|\.git\b|ssh-|```|authorization:|secret\s*[:=])", text):
             raise ValueError("Cloud input requires a short, lead-sanitized task without private identifiers")
         return True
     return False
@@ -93,6 +104,12 @@ class Deferred(Exception):
     pass
 
 
+class FreeLimit(Deferred):
+    def __init__(self, delay):
+        self.delay = delay
+        super().__init__(f"Free limit; retry after {delay} ms")
+
+
 def free_models():
     if not any(map(approved, CANDIDATES.values())):
         return set()
@@ -111,7 +128,7 @@ def parse_cloud(output):
         if event["type"] == "error":
             error = event["error"]
             if error.get("status") == 429 or error["type"] == "provider.free-limit":
-                raise Deferred(f"Free limit; retry after {error.get('retryAfterMs', 'unknown')} ms")
+                raise FreeLimit(error.get("retryAfterMs", "unknown"))
             raise RuntimeError(error["type"])
         part = event.get("part", {})
         if event["type"] == "text":
@@ -185,7 +202,10 @@ def dispatch(job, models, fixture=False):
              "route": "cloud" if is_cloud else "local",
              "model": CANDIDATES[worker] if is_cloud else ROLES[worker]["model"], "fixture": fixture}
 
+    start = time.monotonic()
+
     def report(status):
+        state["elapsed_ms"] = round((time.monotonic() - start) * 1000)
         state.update(status=status, updated=datetime.datetime.now(datetime.timezone.utc).isoformat())
         tmp = STATE / (key + ".tmp")
         tmp.write_text(json.dumps(state), encoding="utf8")
@@ -199,6 +219,9 @@ def dispatch(job, models, fixture=False):
         elif not is_cloud:
             text, tokens = local(job, path)
         else:
+            cooldown = STATE / (state["model"] + ".retry")
+            if cooldown.exists() and time.time() < float(cooldown.read_text(encoding="ascii")):
+                raise Deferred("Free provider retry window is still active")
             text, tokens = cloud(job, models)
         if not text or validate(job) != target:
             raise RuntimeError("Empty draft or changed checkout")
@@ -210,6 +233,8 @@ def dispatch(job, models, fixture=False):
         report("fixture" if fixture else "review")
         return True
     except Deferred as exc:
+        if isinstance(exc, FreeLimit) and isinstance(exc.delay, int) and exc.delay > 0:
+            cooldown.write_text(str(time.time() + exc.delay / 1000), encoding="ascii")
         state["reason"] = str(exc)
         report("deferred")
     except Exception as exc:
@@ -228,7 +253,8 @@ def main():
         for worker in ROLES:
             path, branch, head = checkout(worker)
             print(worker, branch, head[:8], "dirty" if git(path, "status", "--porcelain") else "clean",
-                  ROLES[worker]["model"], "cloud eligible" if approved(CANDIDATES.get(worker)) else "local only")
+                  ROLES[worker]["model"], "cloud eligible: " + CANDIDATES[worker]
+                  if approved(CANDIDATES.get(worker)) else "local only")
         for file in sorted(STATE.glob("*.json"), key=lambda p: p.stat().st_mtime)[-24:]:
             print(file.read_text(encoding="utf8"))
         return

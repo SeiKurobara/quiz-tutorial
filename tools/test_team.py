@@ -8,6 +8,17 @@ import team
 
 
 class DispatchTest(unittest.TestCase):
+    def test_consent_is_repository_local_and_limited_to_reviewed_models(self):
+        with patch.object(team.subprocess, "run") as read:
+            read.return_value.returncode = 0
+            for value in ["", "yes", "sanitized-free-2027-02"]:
+                read.return_value.stdout = value
+                self.assertEqual(team.reviewed_routes(), {})
+            read.return_value.stdout = "sanitized-free-2027-01\n"
+            self.assertEqual(set(team.reviewed_routes()), {
+                ("opencode", team.ENDPOINT, model) for model in team.CANDIDATES.values()})
+            self.assertIn("--local", read.call_args.args[0])
+
     def test_cli_preflight_reports_route_without_inference(self):
         jobs = [dict(worker="cloud-validation", branch="feature/demo", task="Synthetic"),
                 dict(worker="cloud-review", branch="feature/demo", task="Synthetic", route="cloud", sanitized=True)]
@@ -23,7 +34,8 @@ class DispatchTest(unittest.TestCase):
         with patch.object(team, "checkout") as checkout:
             with self.assertRaises(ValueError):
                 team.validate(job)
-            for text in [r"C:\Users\Example", "x@example.com", "Bearer abc", "profile .devlearn"]:
+            for text in [r"C:\Users\Example", "x@example.com", "Bearer abc", "profile .devlearn",
+                         "https://example.org", "```java", "/tmp/private", "secret=123"]:
                 with self.assertRaises(ValueError):
                     team.validate(dict(job, sanitized=True, task=text))
             checkout.assert_not_called()
@@ -72,6 +84,21 @@ class DispatchTest(unittest.TestCase):
         with self.assertRaises(team.Deferred):
             team.parse_cloud(b'{"type":"text","part":{"text":"partial"}}\n'
                              b'{"type":"error","error":{"type":"provider.free-limit","status":429}}')
+
+    def test_rate_limit_blocks_repeat_inference_until_retry_time(self):
+        job = dict(worker="cloud-review", branch="feature/demo", route="cloud", sanitized=True, task="Synthetic")
+        with team.tempfile.TemporaryDirectory() as tmp, patch.object(team, "STATE", team.Path(tmp)), \
+                patch.object(team, "validate", return_value=(team.Path(tmp), job["branch"], "head")), \
+                patch.object(team.time, "time") as clock, patch("builtins.print"), \
+                patch.object(team, "cloud", side_effect=[team.FreeLimit(5000), ("ok", {})]) as run:
+            clock.return_value = 100
+            self.assertFalse(team.dispatch(job, set()))
+            clock.return_value = 104
+            self.assertFalse(team.dispatch(job, set()))
+            self.assertEqual(run.call_count, 1)
+            clock.return_value = 105
+            self.assertTrue(team.dispatch(job, set()))
+            self.assertEqual(run.call_count, 2)
 
     def test_task_is_stdin_only_in_empty_standalone_workspace(self):
         def invoke(command, **kwargs):

@@ -10,7 +10,8 @@ Never open a cloud agent directly inside a worktree: Git history is shared.
 
 ### Strict privacy review — 2027-01-01
 
-Only these three candidate routes may be considered. All remain blocked.
+Nine roles are local only. These three also allow explicitly requested
+cloud tasks with current repository-local consent.
 
 | Staging role | Candidate model on `opencode` | Local default |
 | --- | --- | --- |
@@ -28,15 +29,14 @@ general statement independently identifies and verifies each upstream
 processor's retention and training terms. No live prompt is needed to
 check catalog metadata.
 
-Before activation, document each actual upstream host, official terms,
-region, processing exceptions, security history and evidence of zero
-retention and no training for this exact free tier. Verify the isolated
-runner uses the identical endpoint without alternative routing. Only then
-add a reviewed `(provider, base URL, model)` entry with a short exclusive
-expiry date to `APPROVALS` in `tools/team.py`. Recheck before use and
-revoke on policy or routing changes. Never edit the registry to bypass
-the check. No other models or paid fallbacks. This restriction applies
-to this dispatcher; it does not change the lead's OpenCode account.
+The owner explicitly accepted the unverified upstream terms for these
+three routes on 2027-01-01 for synthetic or public tasks only. The local
+Git setting `devlearn.cloudReview` records this exception as
+`sanitized-free-2027-01`. It expires before 2027-02-01 and is not cloned.
+Revoke with `git config --local --unset devlearn.cloudReview` before the
+next batch. Review current terms, routing and prices again before renewal
+or on any provider change. No substitute model or paid failover.
+This applies to worker dispatch, not the lead's account.
 
 ### Dispatch
 
@@ -66,12 +66,13 @@ The lead must review cloud prompts before setting `sanitized`: synthetic
 cases or public evidence only, no identifying metadata, private code, logs,
 profiles or secrets. The pattern filter is a secondary check, not a redactor.
 The dispatcher checks free pricing at launch and excludes paid fallback.
-Rate limits defer work (exit 2). Respect the retry window. Retry a failed
+Rate limits defer work (exit 2). A numeric retry delay is stored per model
+in the common Git directory and checked before another inference. Retry a failed
 assignment once with a narrower task, then reroute locally or escalate.
 One batch at a time, one local inference and up to three free workers.
 
 Run `python tools/team.py status` for branch health and the latest 24 jobs.
-Each job records its base commit, status, model and available token counts
+Each job records its base commit, status, model, elapsed milliseconds and available token counts
 under the common Git directory's `devlearn-team/`. The lead reviews the
 inert `.txt` draft there or in the worker's ignored `target/agent-drafts/`.
 Use `python tools/team.py accept --id <job-id>` or `reject --id <job-id>`

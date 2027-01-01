@@ -18,8 +18,9 @@ for `uat`; develop in sibling directories on distinct task branches from
 Exclude both `qwen3:30b` and `qwen3-coder:30b`. Use `python tools/team.py status`
 before and after batches. All 12 roles default to local Ollama; a worktree
 name does not authorize network inference. Use the current lead dispatcher
-only. See `docs/worktrees.md` for the three candidate routes and mandatory
-upstream privacy review. No cloud inference until verified. Never
+only. See `docs/worktrees.md` for the three reviewed free routes. The
+owner permits sanitized jobs on these routes despite unverified upstream
+terms only while the repository-local authorization is current. Never
 launch cloud workers inside this project: child sessions inherit project
 instructions. Use only sanitized synthetic tasks or public evidence with
 no identifying metadata. No paid failover. Review every result and record
