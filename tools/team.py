@@ -312,7 +312,7 @@ def dispatch(job, models, fixture=False, *, key=None, tokens=None):
     return False
 
 
-def evaluate(live, saved=None, phase2=False, phase3=False, review=None, hybrid=False, assist=None):
+def evaluate(live, saved=None, phase2=False, phase3=False, review=None, hybrid=False, assist=None, independent=False):
     import screen
     revision = git(TOOLS, "rev-parse", "HEAD")
     if saved:
@@ -330,7 +330,10 @@ def evaluate(live, saved=None, phase2=False, phase3=False, review=None, hybrid=F
             workers[route] = validate(dict(worker=worker, branch=branch, task="Qualification"))
             if git(TOOLS, "diff", "--name-only", workers[route][2], revision, "--", "src"):
                 raise ValueError("Stale evaluation sources")
-    if assist:
+    if independent:
+        import independent as experiment
+        experiment.evaluate(STATE, revision, workers, live)
+    elif assist:
         import assistance
         assistance.evaluate(STATE, revision, workers, live, replay=assist == "assist-replay")
     elif hybrid:
@@ -373,13 +376,17 @@ def main():
     parser.add_argument("action", choices=["status", "check", "run", "simulate", "replay", "accept", "reject",
                                            "screen", "results", "qualify", "qualification-results",
                                            "reliability", "reliability-results", "hybrid", "hybrid-results",
-                                           "hybrid-check", "assist", "assist-results", "assist-replay", *workflows])
+                                           "hybrid-check", "assist", "assist-results", "assist-replay",
+                                           "independent", "independent-results", *workflows])
     parser.add_argument("--reviewed")
     parser.add_argument("--id")
     parser.add_argument("--tokens", type=int)
     args = parser.parse_args()
     if args.reviewed and args.action != "reliability-results":
         parser.error("Only offline reliability-results accepts a review fingerprint")
+    if args.action in ("independent", "independent-results"):
+        evaluate(args.action == "independent", args.id, independent=True)
+        return
     if args.action in ("assist", "assist-results", "assist-replay"):
         evaluate(args.action == "assist", args.id, assist=args.action)
         return

@@ -203,11 +203,13 @@ def extract(reply, name, tool):
 
 
 def run(route, task, revision, tool, example, check, events, *, trial=None, seed=None, transport=api,
-        pool=None, tokens=None, context=None, structured=False):
+        pool=None, tokens=None, context=None, structured=False, single=False):
     """One bounded phase. `check` is a pure host validator; no model-selected IO."""
     limits = CONFIG["limits"]
-    if (context is not None or structured) and not trial:
+    if (context is not None or structured or single) and not trial:
         raise ValueError("Experimental settings require a pinned evaluation candidate")
+    if single:
+        limits = dict(limits, responses=1, transient=0, corrections=0, fallbacks=0)
     if context is not None and context not in (4096, 8192, 16384):
         raise ValueError("Unsupported evaluation context")
     definition = contract(tool, example, "Submit only this artifact. Shape example: " + canonical(example))

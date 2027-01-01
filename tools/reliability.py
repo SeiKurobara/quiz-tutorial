@@ -103,7 +103,7 @@ def stage(folder, live, ticket, rule, values, phase, model, seed, guided, previo
 
 
 def submit(folder, live, ticket, values, phase, model, seed, previous, worker, task, example, validate,
-           *, retain=False):
+           *, retain=False, single=False):
     path = folder / f"{ticket}-{phase}.json"
     tool = "submit_" + phase
     task = f"Read-only assignment: {worker}. Host stores {folder}/*-{phase}.json.\n" + task
@@ -118,9 +118,9 @@ def submit(folder, live, ticket, values, phase, model, seed, previous, worker, t
             validate(data)
         try:
             route_name = {"repair": "debugging", "qa": "qa", "docs": "documentation",
-                          "explanation": "documentation", "diagnosis": "debugging"}[phase]
+                           "explanation": "documentation", "diagnosis": "debugging", "java": "development"}[phase]
             data = ai.run(route_name, task, folder.name, tool, example,
-                          checked, row["events"], trial=model, seed=seed)
+                          checked, row["events"], trial=model, seed=seed, **({"single": True} if single else {}))
             row.update(passed=True, data=data)
         except ai.Blocked:
             if not row["events"] or not row["events"][-1].get("error"):
@@ -128,6 +128,8 @@ def submit(folder, live, ticket, values, phase, model, seed, previous, worker, t
         q.save(path, row)
     row = ai.strict_json(path.read_bytes())
     events = row["events"]
+    if single and (len(events) != 1 or events[0]["fallback"] != 0):
+        raise ai.Blocked("Expected one response without fallback")
     if retain:
         proposals = row.get("proposals", [])
         observed = [e.get("submission") for e in events]
