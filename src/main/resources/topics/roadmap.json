@@ -1,4 +1,5 @@
 [
+  {"subjectId":"math","mode":"SEQUENTIAL","nodes":[]},
   {"subjectId":"english","mode":"SEQUENTIAL","nodes":[]},
   {"subjectId":"linux","mode":"SEQUENTIAL","nodes":[]},
   {"subjectId":"git","mode":"SEQUENTIAL","nodes":[

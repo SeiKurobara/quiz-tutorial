@@ -2,6 +2,7 @@ package com.devlearn.quiz;
 
 import com.devlearn.model.Question;
 import com.devlearn.model.EnglishAnswer;
+import com.devlearn.model.MathAnswer;
 import com.devlearn.model.QuestionType;
 import com.devlearn.model.Quiz;
 
@@ -52,6 +53,8 @@ public final class QuizEvaluator {
         }
         if (response.size() != 1) return false;
         String value = response.getFirst().strip();
+        if (question.type() == QuestionType.FILL_IN_THE_BLANK && question.id().startsWith("math-"))
+            return question.answers().stream().anyMatch(key -> MathAnswer.matches(key, response.getFirst()));
         if (question.answers().contains(value)) return true;
         if (question.type() == QuestionType.COMMAND) {
             // Never collapse quoted spaces, escapes or tabs that could change an argument.

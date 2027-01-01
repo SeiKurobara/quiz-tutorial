@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 
 /** A snapshot derived solely from the installed catalog and saved results. */
 public record Mastery(List<Track> tracks, int xp, List<Badge> badges) {
@@ -85,7 +86,7 @@ public record Mastery(List<Track> tracks, int xp, List<Badge> badges) {
         int passed = (int) tracks.stream().filter(Track::passed).count();
         int mastered = (int) tracks.stream().filter(Track::mastered).count();
         // Preserve the original badge when an independent subject is installed.
-        var technical = tracks.stream().filter(t -> !t.course().id().equals("english")).toList();
+        var technical = tracks.stream().filter(t -> !Set.of("english", "math").contains(t.course().id())).toList();
         var badges = new java.util.ArrayList<>(List.of(
                 new Badge("First steps", "Finish a lesson", lessons > 0),
                 new Badge("Hands on", "Solve a lab", labs > 0),

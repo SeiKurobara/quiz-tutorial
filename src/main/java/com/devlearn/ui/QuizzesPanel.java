@@ -190,7 +190,8 @@ public final class QuizzesPanel extends JPanel {
             case TRUE_FALSE -> "True or false";
             case MULTIPLE_SELECT -> "Select all that apply";
             case COMMAND -> "Match the example syntax";
-            case FILL_IN_THE_BLANK -> question.id().startsWith("english-alphabet-")
+            case FILL_IN_THE_BLANK -> question.id().startsWith("math-") ? "Number, fraction, decimal or percent"
+                    : question.id().startsWith("english-alphabet-")
                     ? "Type a small letter · Case matters" : "Fill in the blank";
         };
         card.add(new JLabel((reviewing ? "Review " : "Question ") + (index + 1) + " of " + count

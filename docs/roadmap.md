@@ -28,6 +28,8 @@ RC.13.10 adds eight optional Business English scenarios linked to
 Pre-A1 through B2 lessons. RC.13.11 adds eight Technical English
 scenarios with independent drafts. RC.13.12 checks English answer evidence,
 assessment prerequisites and skill coverage across the seven levels.
+RC.14.0 starts [Mathematics](mathematics.md) with eight arithmetic lessons,
+an interactive fraction strip and exact numeric grading.
 The following are release targets, not claims of completion.
 
 | Phase | Scope | Target |

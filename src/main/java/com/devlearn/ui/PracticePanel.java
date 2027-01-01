@@ -28,6 +28,8 @@ public final class PracticePanel extends JPanel {
     private final JLabel status = new JLabel();
     private final JTextArea output = new JTextArea(6, 25);
     private final JTextField input = new JTextField(16);
+    private final JLabel inputPrefix = new JLabel("$");
+    private final JButton submitAnswer;
     private PracticeSession session;
     private int hints;
     private boolean assisted;
@@ -92,7 +94,8 @@ public final class PracticePanel extends JPanel {
         input.setFont(mono);
         input.addActionListener(e -> run());
         var actions = new JPanel(new GridLayout(1, 3, 6, 0));
-        actions.add(button("Run", this::run));
+        submitAnswer = button("Run", this::run);
+        actions.add(submitAnswer);
         actions.add(button("Hint", () -> {
             if (selected() == null) return;
             assisted = true;
@@ -103,7 +106,7 @@ public final class PracticePanel extends JPanel {
         actions.add(button("Reset", this::reset));
         launch.setName("practice.visual");
         launch.addActionListener(e -> openVisual());
-        bottom.add(new JLabel("$"), BorderLayout.WEST);
+        bottom.add(inputPrefix, BorderLayout.WEST);
         bottom.add(input);
         bottom.add(actions, BorderLayout.EAST);
         var content = new JPanel(new BorderLayout(0, SM));
@@ -277,9 +280,13 @@ public final class PracticePanel extends JPanel {
         updateBanner();
         boolean visual = selected().engine().equals("decoder");
         boolean english = selected().lessonId().startsWith("english-");
-        terminalTitle.setText(english ? "  English practice" : "  ›_   Simulated terminal");
-        input.getAccessibleContext().setAccessibleName(english ? "English answer" : "Command");
-        input.putClientProperty("JTextField.placeholderText", english ? "Type your answer" : "Enter a command");
+        boolean math = selected().engine().equals("math");
+        inputPrefix.setVisible(!math && !english);
+        submitAnswer.setText(math || english ? "Check" : "Run");
+        terminalTitle.setText(math ? "  Mathematics practice" : english ? "  English practice" : "  ›_   Simulated terminal");
+        output.getAccessibleContext().setAccessibleName(math ? "Mathematics feedback" : "Simulated terminal output");
+        input.getAccessibleContext().setAccessibleName(math ? "Numeric answer" : english ? "English answer" : "Command");
+        input.putClientProperty("JTextField.placeholderText", english || math ? "Type your answer" : "Enter a command");
         bottom.setVisible(!visual);
         launch.setVisible(visual);
         updateNext();
@@ -291,6 +298,7 @@ public final class PracticePanel extends JPanel {
         status.setText(progress.current().exercises().contains(selected().id()) ? "Completed" : "Ready");
         input.setText("");
         output.setText(switch (selected().engine()) {
+            case "math" -> com.devlearn.model.MathAnswer.FORMAT + "\n";
             case "decoder" -> "Interactive model · A small, hand-built example, not a trained LLM.\n";
             case "challenge" -> "Recall challenge  ·  Match the lesson example. Input is never executed.\n";
             case "project" -> "Scripted project  ·  One command per step. Hint twice for syntax.\n";

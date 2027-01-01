@@ -16,6 +16,7 @@ final class CourseBanner extends JPanel {
             case "docker" -> new Palette(0x0365B8, 0x69DAFF, 0x074981);
             case "llm" -> new Palette(0x6D35BC, 0xD2ADFF, 0x4F288B);
             case "english" -> new Palette(0x9F2354, 0xFFAFCD, 0x751D42);
+            case "math" -> new Palette(0x00645D, 0x84F2DC, 0x004D47);
             default -> new Palette(0x2455BA, 0x90BFFF, 0x233E75);
         };
     }
@@ -155,6 +156,11 @@ final class CourseBanner extends JPanel {
                     for (int[] point : new int[][]{{16,13},{16,33},{30,20}}) g.fillOval(point[0]-4, point[1]-4, 8, 8);
                 }
                 case "docker" -> cube(g, 23, 10, 12);
+                case "math" -> {
+                    g.drawLine(12, 23, 34, 23);
+                    g.fillOval(20, 12, 6, 6);
+                    g.fillOval(20, 28, 6, 6);
+                }
                 case "llm" -> {
                     for (int i = 0; i < 3; i++) {
                         g.rotate(Math.PI / 3, 23, 23);
@@ -170,6 +176,11 @@ final class CourseBanner extends JPanel {
         for (int x = 8; x < 280; x += 16)
             for (int y = 6; y < 88; y += 16) g.fillOval(x, y, 2, 2);
         switch (id) {
+            case "math" -> {
+                g.drawLine(16, 48, 256, 48);
+                for (int x = 16; x <= 256; x += 30) g.drawLine(x, 38, x, 58);
+                node(g, 196, 48, 6);
+            }
             case "linux" -> {
                 g.drawRoundRect(28, 12, 117, 66, 10, 10);
                 g.drawLine(28, 29, 145, 29);

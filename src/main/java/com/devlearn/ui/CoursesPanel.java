@@ -334,6 +334,13 @@ public final class CoursesPanel extends JPanel {
             intro.add(body(topic.story()));
         }
         page.add(intro);
+        if (java.util.Set.of("math-parts", "math-equivalent", "math-decimals", "math-percent").contains(lesson.id())) {
+            var explore = card();
+            explore.add(accent("Explore a fraction"));
+            explore.add(body("Use the arrow keys to change each count. Compare 1/2 with 2/4. What stays the same?"));
+            explore.add(new FractionStrip(fontSize));
+            page.add(explore);
+        }
         page.add(heading("Worked examples"));
         int number = 0;
         for (Example example : lesson.examples()) {
@@ -342,7 +349,7 @@ public final class CoursesPanel extends JPanel {
             copy.putClientProperty("FlatLaf.style", "margin: 3,10,3,10");
             copy.addActionListener(event -> copyCommand(copy, example.command()));
             sample.add(actions(accent("Example " + ++number), copy));
-            sample.add(new CommandPane(example.command(), fontSize));
+            sample.add(course.id().equals("math") ? accent(example.command()) : new CommandPane(example.command(), fontSize));
             sample.add(body(example.explanation()));
             page.add(sample);
         }
@@ -372,6 +379,12 @@ public final class CoursesPanel extends JPanel {
             });
             notes.add(toggle);
             notes.add(sources);
+        }
+        if (course.id().equals("math") && topic != null) {
+            notes.add(accent("Source · OpenStax, Prealgebra 2e"));
+            notes.add(body(topic.source()));
+            if (lesson.id().equals("math-change"))
+                notes.add(body("https://openstax.org/books/prealgebra-2e/pages/1-2-add-whole-numbers"));
         }
         page.add(notes);
         if (english != null && english.workshops().containsKey(lesson.id())) {

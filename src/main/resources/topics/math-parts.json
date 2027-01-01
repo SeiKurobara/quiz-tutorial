@@ -1,0 +1,86 @@
+[
+  {
+    "id":"math-parts","name":"Fraction size","title":"Locate a fraction on a number line",
+    "meaning":"Read a fraction as a number of equal steps from zero.",
+    "story":"A ribbon one metre long is marked in quarters. The third mark after zero is three quarters of a metre from the start.",
+    "source":"https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions",
+    "intro":"In 3/4, the bottom number (denominator) divides one whole into four equal intervals. The top number (numerator) counts three of those intervals. The slash means division.\n\n1. Mark 0 and 1.\n2. Split the distance into four equal steps.\n3. Count from zero: 1/4, 2/4, 3/4, 4/4. The last point is 1.\n4. Stop at the third step to reach 3/4.",
+    "examples":[
+      ["1/4","One of four equal lengths: the first mark after zero."],
+      ["1/2","One of two equal lengths: the midpoint between 0 and 1."],
+      ["3/4","Three of four equal steps from zero: one quarter short of 1."],
+      ["1/3","A whole cut into three equal pieces: one piece is one third."],
+      ["1","Four quarters fill the whole: 4/4 = 1."]
+    ],
+    "mistake":"Four intervals have five end marks including zero. Count the spaces, not the marks. A denominator cannot be zero.",
+    "tip":"Set the number of equal parts first. Then count how many are shaded.",
+    "labs":[
+      ["A ribbon is split into 4 equal lengths. What fraction is one length?","1/4","One selected part out of four is 1/4.","The denominator counts all four equal lengths."],
+      ["What value is halfway between 0 and 1?","1/2","Two equal steps fill the whole. One step is 1/2.","Split one whole into two equal lengths and take one."]
+    ],
+    "check":["What fraction of a whole is reached after 3 of 4 equal steps from zero?","3/4","The step size is 1/4. Three such steps reach 3/4."]
+  },
+  {
+    "id":"math-equivalent","name":"Equivalent fractions","title":"Rename a fraction without changing its size",
+    "meaning":"Scale both parts of a fraction by the same nonzero factor.",
+    "story":"Half a sheet covers the same area as two quarters of that sheet. The pieces are smaller, but twice as many are selected.",
+    "source":"https://openstax.org/books/prealgebra-2e/pages/4-2-multiply-and-divide-fractions",
+    "intro":"Equivalent fractions land at the same point on a number line.\n\n1. Start with 2/3 of a strip.\n2. Split each third in two. The whole now has 6 pieces and the selected area has 4.\n3. So 2/3 = 4/6. Divide both 4 and 6 by 2 to go back.\n4. Check by comparing products: 2 × 6 = 3 × 4 = 12.",
+    "examples":[
+      ["1/2","Divide both parts of 2/4 by 2: 2 ÷ 2 = 1 and 4 ÷ 2 = 2."],
+      ["3/5","Divide both parts of 6/10 by 2 to get three fifths."],
+      ["2/3","Four sixths and two thirds mark the same point: 4/6 = 2/3."],
+      ["1/4","Divide the numerator and denominator of 3/12 by 3."],
+      ["3/4","Six eighths cover three quarters: divide both numbers by 2."]
+    ],
+    "mistake":"Adding the same number to both parts changes the value in general. For example, 1/2 is not 2/3.",
+    "tip":"Compare two fractions by multiplying each top number by the other bottom number. Equal products mean equal values.",
+    "labs":[
+      ["What value is represented by 2 shaded parts out of 4 equal parts?","1/2","2/4 = 1/2 because both counts can be halved.","Compare the midpoint on strips with two and four parts."],
+      ["Six of ten equal sections are blue. What fraction is blue?","3/5","6/10 = 3/5. Group the sections in pairs.","Divide both counts by two."]
+    ],
+    "check":["Four of six equal sections are filled. What fraction is filled?","2/3","4/6 and 2/3 are equivalent: 4 × 3 = 6 × 2."]
+  },
+  {
+    "id":"math-decimals","name":"Decimal place value","title":"Read tenths and hundredths",
+    "meaning":"Connect places to the right of the decimal point with fractions.",
+    "story":"A metre is 100 centimetres. Eight centimetres is eight hundredths of a metre, written 0.08 m.",
+    "source":"https://openstax.org/books/prealgebra-2e/pages/5-1-decimals",
+    "intro":"The first place after the decimal point counts tenths. The second counts hundredths.\n\n1. Write 0.35 as 3 tenths and 5 hundredths.\n2. Three tenths are 30 hundredths.\n3. Combine: 30/100 + 5/100 = 35/100.\n4. A trailing zero does not change the value: 0.5 = 0.50.",
+    "examples":[
+      ["0.5","Five tenths: 5/10 = 1/2 = 0.5."],
+      ["0.35","Three tenths and five hundredths: 0.30 + 0.05 = 0.35."],
+      ["0.08","Eight hundredths: no tenths and eight hundredths."],
+      ["0.8","Eight tenths: the digit 8 is in the first place after the point."],
+      ["0.25","One quarter: 1/4 = 25/100 = 0.25."]
+    ],
+    "mistake":"0.8 and 0.08 differ by a factor of ten. The zero immediately after the point holds the tenths place.",
+    "tip":"Write hundredths with two places after the point. Align the decimal points before comparing.",
+    "labs":[
+      ["What number is five tenths?","0.5","5/10 = 0.5, halfway from zero to one.","Use the first place after the decimal point."],
+      ["Combine 3 tenths and 5 hundredths. Enter the total.","0.35","3 tenths = 30 hundredths. Add 5 to get 35 hundredths.","Use the same size pieces before adding."]
+    ],
+    "check":["A length is 8 hundredths of a metre. Enter its value in metres without units.","0.08","8/100 = 0.08. The tenths digit is zero."]
+  },
+  {
+    "id":"math-percent","name":"Percent","title":"Connect percentages to the whole",
+    "meaning":"Express a share as a fraction, decimal or percent of the same whole.",
+    "story":"A class fills three of four equal display panels. Three quarters of the space is in use: 75 out of every 100 equal parts.",
+    "source":"https://openstax.org/books/prealgebra-2e/pages/6-1-understand-percent",
+    "intro":"Percent means per hundred. The % sign divides the written number by 100.\n\n1. Start with 3/4.\n2. Multiply both counts by 25: 3/4 = 75/100.\n3. Write 75/100 as 0.75 or 75%.\n4. Check: the remaining 1/4 is 25%, and 75% + 25% = 100%.",
+    "examples":[
+      ["50%","One half: 1/2 = 50/100 = 0.50 = 50%."],
+      ["20%","One fifth: 1/5 = 20/100 = 0.20 = 20%."],
+      ["75%","Three quarters: 3/4 = 75/100 = 75%."],
+      ["5%","Five out of one hundred: express 0.05 as a percentage."],
+      ["100%","All of the whole: 100/100 = 1 = 100%."]
+    ],
+    "mistake":"75 is seventy-five wholes. 75% is seventy-five hundredths. Keep the % sign when using percent notation.",
+    "tip":"Compare the share with one half. More than half means more than 50%.",
+    "labs":[
+      ["One of two equal panels is filled. Enter the share, including % if using percent notation.","50%","1/2 = 50/100 = 50%.","Multiply both counts by 50."],
+      ["One of five equal panels is filled. What share is filled?","20%","1/5 = 20/100 = 20%.","How many groups of five make one hundred?"]
+    ],
+    "check":["Three of four equal panels are filled. Enter the share as a fraction, decimal or percent with %.","75%","3/4 = 75/100 = 0.75 = 75%."]
+  }
+]

@@ -1,11 +1,11 @@
-# DevLearn 1.0.0-rc.13.12 acceptance walkthrough
+# DevLearn 1.0.0-rc.14.0 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
 
 ```powershell
 $profileDir = Join-Path $env:TEMP ("devlearn-uat-" + [guid]::NewGuid())
-java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.12.jar
+java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.14.0.jar
 ```
 
 Reuse the same `$profileDir` for the restart check. The first launch should
@@ -14,6 +14,9 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| Open Mathematics on a new profile. Complete place value, both exercises and the topic quiz. | The first lesson is available immediately. With 4/4 correct the next lesson unlocks. |
+| After division, use the sliders in Fraction size. Compare 2/4 and 1/2, then try 1/3. | The first two points coincide at 50%. The third displays ≈. Moving sliders earns no credit. |
+| In the first fraction exercise try `1/0`, `4/1`, then `25%`. Restart with the same profile. | Feedback distinguishes zero denominator and reversed parts. The final response earns credit that survives restart. |
 | Open Mastery → English skills. Compare Pre-A1, A2 and B1. | The report shows 32, 48 and 60 topic questions respectively, plus the required number correct. |
 | Unlock Read a name badge. Try `A`, then `a` in the first exercise. In its topic quiz, try `M` for the small form. | Only `a` solves the exercise. The quiz identifies case as significant and shows `m` in the review. |
 | With B2 conditions unlocked, review the alarm question after submitting. | The correct answer is `if`. The explanation compares the lesson's `unless` example. |

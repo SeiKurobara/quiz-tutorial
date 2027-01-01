@@ -1,7 +1,7 @@
 # DevLearn
 
 DevLearn is an offline-first desktop learning platform for Linux CLI, Docker,
-Git, large language models and English. The application uses Java 21, Swing, FlatLaf, Jackson and Maven.
+Git, large language models, English and Mathematics. The application uses Java 21, Swing, FlatLaf, Jackson and Maven.
 All content is free. No account, server, Docker daemon or shell installation
 is required.
 
@@ -14,13 +14,13 @@ Choose **Next challenge**, solve the physical-path exercise, then use
 Next, experiment with `ls -a`
 and `ls -A`: which one hides the current and parent directory entries?
 
-- Five subjects with 53 modules, 229 lessons and 1,145 examples.
-  Search 229 entries in Reference, including command meanings,
+- Six subjects with 55 modules, 237 lessons and 1,185 examples.
+  Search 237 entries in Reference, including command meanings,
   trivia, history and clearly labeled memory aids.
 - Guided examples, common mistakes, tips, self-checks and resettable simulations.
-- 12 stateful labs, 446 short-answer challenges, 20 three-step projects and one visual checkpoint.
+- 12 stateful labs, 446 recall challenges, 16 numeric exercises, 20 three-step projects and one visual checkpoint.
   Recall and project inputs match scripted syntax; they are never executed.
-- Five foundation quizzes and 229 topic quizzes with 973 distinct prompts.
+- Six foundation quizzes and 237 topic quizzes with 1,009 distinct prompts.
   After submission choose **Review answers** for the relevant lesson text,
   worked example or lab evidence. **Review lesson** opens the source.
   Unanswered questions count as incorrect. Retry starts a fresh attempt.
@@ -28,6 +28,17 @@ and `ls -A`: which one hides the current and parent directory entries?
   completed checkpoints. They count in quiz history but do not gate lessons.
 - Resume suggestions, XP, badges, review recommendations and flashcards.
 - Keyboard navigation, light and dark themes and adjustable text.
+
+## Mathematics · Arithmetic
+
+Open **Courses → Mathematics** to start with place value. Work through
+addition, subtraction, multiplication and division, then explore fractions,
+decimals and percentages. Use the arrow keys on the fraction strip to
+compare two quarters with one half. The dot stays at the same point.
+
+Typed answers accept equivalent values such as `2/4`, `.5` and `50%`.
+For repeating decimals, enter an exact fraction: `1/3` rather than `0.3333`.
+The symbol ≈ marks an approximation. See the [lesson sources and progression](docs/mathematics.md).
 
 Explore **Attention heads** and **KV cache** in the visual learning lab.
 These offline examples show calculated values, not measured model performance.

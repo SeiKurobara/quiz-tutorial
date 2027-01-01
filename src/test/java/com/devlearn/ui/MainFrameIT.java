@@ -483,6 +483,37 @@ class MainFrameIT {
         return image;
     }
 
+    @Test void fractionExplorerAndPracticeShareTheSameWholeWithoutGrantingProgress() throws Exception {
+        for (String id : java.util.List.of("math-place", "math-change", "math-groups", "math-share"))
+            completeCheckpoint(id);
+        disposeFrame();
+        showFrame();
+        onEdt(() -> {
+            click("nav.COURSES");
+            click("course.math");
+            click("lesson.math-parts");
+            var parts = component("math.parts", javax.swing.JSlider.class);
+            var count = component("math.selected", javax.swing.JSlider.class);
+            var value = component("math.value", javax.swing.JLabel.class);
+            assertThat(value.getText()).isEqualTo("2/4 = 0.5 = 50%");
+            parts.setValue(3);
+            count.setValue(1);
+            assertThat(value.getText()).startsWith("1/3 ≈ 0.3333");
+            count.setValue(3);
+            parts.setValue(2);
+            assertThat(value.getText()).isEqualTo("2/2 = 1 = 100%");
+            click("lesson.practice");
+            var input = component("practice.input", JTextField.class);
+            input.setText("4/1");
+            input.postActionEvent();
+            assertThat(component("practice.output", javax.swing.JTextArea.class).getText()).contains("Check the order");
+            assertThat(context.progress().current().exercises()).doesNotContain("math-parts-lab-1");
+            input.setText("25%");
+            input.postActionEvent();
+            assertThat(context.progress().current().exercises()).contains("math-parts-lab-1");
+        });
+    }
+
     @Test void separateWritingTasksKeepIndependentDraftsAndFeedback() throws Exception {
         var english = context.courses().stream().filter(c -> c.id().equals("english")).findFirst().orElseThrow();
         for (var lesson : english.lessons()) {

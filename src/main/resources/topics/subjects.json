@@ -60,5 +60,14 @@
       {"level":"C2","title":"Editorial judgement","file":"english-c2-editing"}
     ],
     "activities":[]
+  },
+  {
+    "id":"math","title":"Mathematics",
+    "description":"Build number sense with whole numbers, equal groups, fractions, decimals and percentages. Work through each example, then check your reasoning.",
+    "modules":[
+      {"level":"Arithmetic","title":"Whole numbers and operations","file":"math-whole"},
+      {"level":"Arithmetic","title":"Parts of a whole","file":"math-parts"}
+    ],
+    "activities":[]
   }
 ]

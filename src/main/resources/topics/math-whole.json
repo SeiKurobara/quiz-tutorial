@@ -1,0 +1,86 @@
+[
+  {
+    "id":"math-place","name":"Place value","title":"Build a number from groups of ten",
+    "meaning":"Read hundreds, tens and ones, including a zero in the middle.",
+    "story":"A store packs pencils in bundles of 10. Ten bundles fill a box of 100. Three boxes and five loose pencils make 305 pencils.",
+    "source":"https://openstax.org/books/prealgebra-2e/pages/1-1-introduction-to-whole-numbers",
+    "intro":"Start on the right. The first digit counts ones, the next counts tens and the next counts hundreds. Zero means none in that position. The sign + joins amounts. The sign = means both sides have the same value.\n\n1. Two bundles are 10 + 10 = 20.\n2. Add four loose pencils: 20 + 4 = 24.\n3. Check: the 2 is in the tens position; the 4 is in the ones position.",
+    "examples":[
+      ["24","Two tens and four ones: 20 + 4 = 24."],
+      ["60","The 6 in 64 is six tens. Count 10, 20, 30, 40, 50, 60."],
+      ["305","Three hundreds, no tens and five ones: 300 + 0 + 5 = 305."],
+      ["42","Four bundles and two singles: combine 40 and 2."],
+      ["207","Two boxes and seven singles: combine 200 and 7 with no tens."]
+    ],
+    "mistake":"Writing 35 for three hundreds and five ones changes the 3 into three tens. Keep the zero.",
+    "tip":"Make three columns: hundreds | tens | ones. Put one digit in each column.",
+    "labs":[
+      ["A tray holds two bundles of ten and four loose pencils. How many pencils?","24","10 + 10 + 4 = 24 pencils.","Count each bundle as ten, then add the loose pencils."],
+      ["What value does the digit 6 represent in 64?","60","The 6 is in the tens place: six tens are 60.","The 4 counts ones. The digit to its left counts groups of ten."]
+    ],
+    "check":["Which number has 3 hundreds, 0 tens and 5 ones?","305","A zero in the tens place keeps the 3 in the hundreds place."]
+  },
+  {
+    "id":"math-change","name":"Addition and subtraction","title":"Track a changing quantity",
+    "meaning":"Choose addition for an increase and subtraction for a decrease, then check by reversing the change.",
+    "story":"A shelf starts with 9 books. Six arrive. The shelf now holds 15. Seven are borrowed, leaving 8.",
+    "source":"https://openstax.org/books/prealgebra-2e/pages/1-3-subtract-whole-numbers",
+    "intro":"Move right on a number line to add. Move left to subtract (−). Count moves, not the starting point.\n\n1. To add 6 to 9, split 6 into 1 and 5.\n2. Make ten: 9 + 1 = 10. Then 10 + 5 = 15.\n3. To subtract 7, step back 5 to ten, then back 2 to eight.\n4. Check: 8 + 7 = 15.",
+    "examples":[
+      ["15","9 + 6 = 9 + 1 + 5 = 15. Split the second amount to make ten."],
+      ["7","12 − 5 = 12 − 2 − 3 = 7. Check: 7 + 5 = 12."],
+      ["8","15 − 7 = 10 − 2 = 8 books left."],
+      ["13","Add four to nine: make ten first, then add three."],
+      ["0","All six tickets are used. Find the number left: 6 − 6."]
+    ],
+    "mistake":"Counting the starting point as a move gives one too few steps. From 9 the first step forward lands on 10.",
+    "tip":"Undo subtraction with addition. The amount left plus the amount removed should equal the start.",
+    "labs":[
+      ["Start with 9 books and receive 6 more. How many now?","15","Add one to reach ten, then add the remaining five: 15.","Split 6 into 1 and 5."],
+      ["A pack has 12 cards. Remove 5. How many remain?","7","12 − 2 = 10, then 10 − 3 = 7.","Move left two steps to ten. How many of the five steps remain?"]
+    ],
+    "check":["Seven books leave a shelf of 15. How many are left?","8","15 − 7 = 8. Adding seven back gives fifteen."]
+  },
+  {
+    "id":"math-groups","name":"Multiplication","title":"Count equal rows",
+    "meaning":"Use multiplication to find a total when every group has the same size.",
+    "story":"Three rows of four seats can be counted as 4 + 4 + 4. The shorter notation is 3 × 4.",
+    "source":"https://openstax.org/books/prealgebra-2e/pages/1-4-multiply-whole-numbers",
+    "intro":"The symbol × means times. Read 3 × 4 as three groups of four.\n\n1. Count the rows: 3.\n2. Count seats in one row: 4.\n3. Add four three times: 4 + 4 + 4 = 12.\n4. Check by counting four columns of three. The total is still 12.",
+    "examples":[
+      ["12","Three rows of four seats: 4 + 4 + 4 = 12."],
+      ["20","Four packets of five: 5 + 5 + 5 + 5 = 20."],
+      ["24","Six crates of four: three crates hold 12, so six hold 12 + 12 = 24."],
+      ["18","Total books on two shelves with nine books each: 9 + 9."],
+      ["16","Total seats in a square of four rows and four columns: 4 × 4."]
+    ],
+    "mistake":"Adding the number of groups to the group size counts neither the objects nor the rows correctly.",
+    "tip":"Draw one row, then repeat it once per group. Check that the rows have equal lengths.",
+    "labs":[
+      ["There are 3 rows with 4 seats in each. Find the total.","12","Three groups of four give 4 + 4 + 4 = 12.","Add the row size once for each row."],
+      ["Four packets each contain 5 counters. How many counters altogether?","20","Two packets give 10. Double that to get 20.","Count in fives four times."]
+    ],
+    "check":["Each of 6 crates holds 4 bottles. How many bottles in total?","24","6 × 4 = 24. Doubling three groups of four gives the same result."]
+  },
+  {
+    "id":"math-share","name":"Division","title":"Share equally and check the result",
+    "meaning":"Distinguish the size of a group from the number of groups.",
+    "story":"Share 12 cards equally among 3 people, or put 12 cards into packs of 3. Both use 12 ÷ 3, but the first answer counts cards per person and the second counts packs.",
+    "source":"https://openstax.org/books/prealgebra-2e/pages/1-5-divide-whole-numbers",
+    "intro":"The symbol ÷ means divide. Here every share is a whole number.\n\n1. Start with 12 cards and 3 people.\n2. Give each person one card per round. After each round the pile has 9, 6, 3, then 0 cards.\n3. Four rounds give 4 cards each.\n4. Check by multiplication: 3 × 4 = 12. Never divide by zero.",
+    "examples":[
+      ["4","Twelve cards shared by three people: 12 ÷ 3 = 4 each."],
+      ["5","Twenty counters in groups of four: 20 ÷ 4 = 5 groups."],
+      ["7","Twenty-one pencils shared among three tables: 21 ÷ 3 = 7 per table."],
+      ["6","Number of bags for eighteen apples in bags of three: 18 ÷ 3."],
+      ["1","Tickets per guest when eight tickets are shared equally among eight guests: 8 ÷ 8."]
+    ],
+    "mistake":"For 20 counters in groups of 4, four is the group size, not the number of groups.",
+    "tip":"Multiply your answer by the known group size or count. You should get the starting total.",
+    "labs":[
+      ["Share 12 cards equally among 3 people. How many cards per person?","4","3 × 4 = 12, so each person gets 4.","Which number multiplied by three gives twelve?"],
+      ["Make groups of 4 from 20 counters. How many groups?","5","4 × 5 = 20. There are 5 groups.","Count how many fours fit into twenty."]
+    ],
+    "check":["Share 21 pencils equally among 3 tables. How many per table?","7","Three groups of seven account for all 21 pencils."]
+  }
+]

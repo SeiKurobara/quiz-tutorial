@@ -2,6 +2,7 @@ package com.devlearn.curriculum;
 
 import com.devlearn.model.Example;
 import com.devlearn.model.Lesson;
+import com.devlearn.model.MathAnswer;
 import com.devlearn.model.Question;
 import com.devlearn.model.QuestionType;
 import com.devlearn.practice.PracticeService.Exercise;
@@ -23,6 +24,18 @@ public record Topic(String id, String name, String title, String meaning, String
         examples = rows(examples, 2);
         labs = rows(labs, 4);
         check = rows(List.of(check), 3).getFirst();
+        if (id.startsWith("math-")) {
+            var values = new ArrayList<String>();
+            for (var example : examples) {
+                String value = example.getFirst();
+                if (!MathAnswer.matches(value, value) || values.stream().anyMatch(other -> MathAnswer.matches(other, value)))
+                    throw new IllegalArgumentException("Invalid or equivalent math options: " + id);
+                values.add(value);
+            }
+            var keys = Stream.concat(labs.stream(), Stream.of(check)).map(row -> row.get(1)).toList();
+            if (!values.containsAll(keys) || keys.stream().distinct().count() != keys.size())
+                throw new IllegalArgumentException("Missing or repeated math evidence: " + id);
+        }
     }
 
     private static List<List<String>> rows(List<List<String>> values, int width) {
@@ -45,7 +58,7 @@ public record Topic(String id, String name, String title, String meaning, String
             var row = labs.get(i);
             int number = i + (foundation ? 2 : 1);
             result.add(new Exercise(id + "-lab-" + number, id, subject + " · " + name + " · " + number,
-                    row.get(0), row.get(3), "challenge", List.of(row.get(1)), row.get(2)));
+                    row.get(0), row.get(3), id.startsWith("math-") ? "math" : "challenge", List.of(row.get(1)), row.get(2)));
         }
         return result;
     }
@@ -57,7 +70,8 @@ public record Topic(String id, String name, String title, String meaning, String
                 check.get(0), binary ? List.of("yes", "no") : List.of(), List.of(check.get(1)), check.get(2)));
         for (var lab : labs) {
             result.add(new Question(id + "-recall-" + result.size(),
-                    id.startsWith("llm-") || id.startsWith("english-") ? QuestionType.FILL_IN_THE_BLANK : QuestionType.COMMAND,
+                    id.startsWith("llm-") || id.startsWith("english-") || id.startsWith("math-")
+                            ? QuestionType.FILL_IN_THE_BLANK : QuestionType.COMMAND,
                     lab.get(0), List.of(), List.of(lab.get(1)), lab.get(2) + " " + lab.get(3)));
         }
         result.add(match(lesson, false));
@@ -68,7 +82,7 @@ public record Topic(String id, String name, String title, String meaning, String
     Question match(Lesson lesson, boolean foundation) {
         var samples = lesson.examples();
         var unused = samples.stream()
-                .filter(e -> !id.startsWith("english-") || !check.get(1).equals(e.command()))
+                .filter(e -> !(id.startsWith("english-") || id.startsWith("math-")) || !check.get(1).equals(e.command()))
                 .filter(e -> labs.stream().noneMatch(l -> l.get(1).equals(e.command()))).toList();
         if (unused.size() < (foundation ? 2 : 1)) throw new IllegalArgumentException("Missing distinct example: " + id);
         var target = foundation ? unused.getLast() : unused.getFirst();
@@ -78,7 +92,8 @@ public record Topic(String id, String name, String title, String meaning, String
         var contrast = choices.stream().filter(e -> !e.equals(target))
                 .map(e -> e.command() + " — " + e.explanation()).collect(java.util.stream.Collectors.joining("\n"));
         return new Question(id + (foundation ? "-foundation" : "-match"), QuestionType.MULTIPLE_CHOICE,
-                "Which example was paired with this explanation?\n" + target.explanation(),
+                (id.startsWith("math-") ? "Which value matches this example?\n" :
+                        "Which example was paired with this explanation?\n") + target.explanation(),
                 choices.stream().map(Example::command).toList(), List.of(target.command()),
                 "Compare the other examples:\n" + contrast);
     }
