@@ -117,3 +117,5 @@ reads them offline. See [screen findings and limitations](local-screen.md).
 The separate [Phase 2 behavioral evaluation](local-qualification.md) uses
 `qualification-results --id <full-commit>` for offline audit. `qualify`
 is a live 270-trial batch requiring separate owner authorization.
+See [Phase 3](local-reliability.md) for the separate 60-workflow comparison,
+offline audit and lead-reviewed Java replay.
