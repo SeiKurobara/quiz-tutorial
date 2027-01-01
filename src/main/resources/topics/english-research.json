@@ -1,5 +1,79 @@
 {
   "reviewed":"2027-01-01",
+  "technical":[
+    {
+      "lesson":"english-count","title":"Status labels · Count files",
+      "guide":"A file is one saved item. Match the number to the word: 1 file, 2 files, 3 files, 4 files, 5 files. A status label tells you what is happening. Saved means the work is stored. Waiting means it is not done yet.",
+      "decision":{"prompt":"The screen says Saved: ● ● ●. Which label gives the same count?","choices":["1 file","3 files","5 files"],"answer":"3 files"},
+      "feedback":"Count each dot once. Three dots mean three saved files. Use files for more than one.",
+      "task":{"prompt":"Write two short status labels. Saved: ● ●. Waiting: ●. Use digits and the word file or files.",
+        "checklist":["I wrote 2 files for Saved.","I wrote 1 file for Waiting.","I kept the two states separate."],"model":"Saved: 2 files\nWaiting: 1 file"},
+      "refs":["numbers","tech-numbers","self-review"]
+    },
+    {
+      "lesson":"english-signs","title":"Interface help · Name a button",
+      "guide":"Use the exact words on the button. In this example, Open shows an existing file. Save keeps your changes. Cancel stops the current action. Start a short instruction with a verb: Select Save.",
+      "decision":{"prompt":"You changed a note and want to keep the change. Which button do you need?","choices":["Open","Cancel","Save"],"answer":"Save"},
+      "feedback":"Save keeps the change. Open shows a file. Cancel stops the action.",
+      "task":{"prompt":"A reader wants to see an existing file. Tell them which button to select and what they will see.",
+        "checklist":["I started with an action.","I used the exact label Open.","I said what appears."],"model":"Select Open. The file appears."},
+      "refs":["tech-ui","tech-steps","self-review"]
+    },
+    {
+      "lesson":"english-message","title":"Support chat · Ask for details",
+      "guide":"A symptom is what someone notices. An error message is the exact text on screen. A guess is an idea that has not been checked. Ask for the action just before the symptom and the exact message. Leave out private information.",
+      "decision":{"prompt":"A colleague writes: The app says “No paper”. What is the quoted text?","choices":["An error message","A guess","A repair"],"answer":"An error message"},
+      "feedback":"“No paper” is the text the app displayed. The message alone does not establish why printing stopped.",
+      "task":{"prompt":"A teammate writes: My export failed. Reply politely. Ask what they selected just before it failed and what the message said. Ask only for non-personal details.",
+        "checklist":["I asked about the last action.","I requested the exact message.","I excluded personal details."],"model":"Hi, what did you select just before the export failed? Could you share the exact message, leaving out any personal details?"},
+      "refs":["requests","tech-bugs","work"]
+    },
+    {
+      "lesson":"english-modals","title":"Requirements · State a rule",
+      "guide":"This fictional specification uses the RFC 2119 and 8174 convention for uppercase words. MUST means required. SHOULD means recommended, with a valid exception possible after considering the consequences. MAY means optional. State the condition and a result someone can check.",
+      "decision":{"prompt":"Every empty title has to be rejected, without exceptions. Which word states that rule?","choices":["SHOULD","MAY","MUST"],"answer":"MUST"},
+      "feedback":"Only MUST makes rejection mandatory. SHOULD leaves room for an exception and MAY allows a choice.",
+      "task":{"prompt":"Write a required rule for a form: if the title is empty, show “Title required”. A preview is optional. Give one test for the required rule.",
+        "checklist":["I used MUST for the message.","I stated the empty-title condition.","I used MAY for the preview.","I gave a test with an expected result."],"model":"If the title is empty, the form MUST display “Title required”. The form MAY offer a preview.\nTest: Submit an empty title. Expect “Title required”."},
+      "refs":["tech-rules","tech-upper","self-review"]
+    },
+    {
+      "lesson":"english-help","title":"Bug reports · Reproduce a problem",
+      "guide":"Write a short summary and name the version. Steps are actions another person can repeat. Expected describes what should happen. Actual describes what you observed. Keep guesses about causes separate from the observations.",
+      "decision":{"prompt":"The guide says a saved title should remain. You reopen the file and the title is blank. Which heading fits “The title is blank”?","choices":["Steps","Actual","Expected"],"answer":"Actual"},
+      "feedback":"The blank title is the observation. Keeping the title is the expected behaviour. Reopening the file is a step.",
+      "task":{"prompt":"In fictional Notes 2.1, type Lake as a title, select Save and reopen the note. Lake should remain, but you see Untitled. Write a report another person can repeat.",
+        "checklist":["I named the problem and version.","I gave the steps in order.","I separated expected and actual titles.","I avoided guessing the cause."],"model":"Title changes after reopening in Notes 2.1\nSteps: Enter Lake as the title. Select Save. Reopen the note.\nExpected: The title is Lake.\nActual: The title is Untitled."},
+      "refs":["tech-bugs","tech-steps","work"]
+    },
+    {
+      "lesson":"english-steps","title":"Documentation · Write a procedure",
+      "guide":"Name the starting condition before the actions. Give numbered steps in order. Start each with an imperative verb such as Select or Enter. End with a visible result so the reader can check success. A prerequisite is something needed before the first step.",
+      "decision":{"prompt":"The file must already be open. What is this starting condition called?","choices":["A prerequisite","A result","A warning"],"answer":"A prerequisite"},
+      "feedback":"An open file is needed before the procedure begins. A result comes after the action.",
+      "task":{"prompt":"Document this fictional export: start with a report open, select Export, choose PDF, then select Create. The screen displays “PDF ready”. Use numbered steps.",
+        "checklist":["I stated the starting condition.","I numbered the actions in order.","I kept the labels unchanged.","I included the visible result."],"model":"Before you start, open a report.\n1. Select Export.\n2. Choose PDF.\n3. Select Create.\nThe screen displays “PDF ready”."},
+      "refs":["tech-steps","tech-ui","work"]
+    },
+    {
+      "lesson":"english-problem","title":"Code review · Explain a concern",
+      "guide":"Focus on the change rather than the author. Describe what the code does, explain the effect and suggest a specific test. A boundary is the point where the rule changes. For a minimum of 3, “greater than 3” rejects 3, but “at least 3” accepts it.",
+      "decision":{"prompt":"A name may have exactly three letters. Which wording includes the boundary?","choices":["greater than 3","fewer than 3","at least 3"],"answer":"at least 3"},
+      "feedback":"At least includes the stated number. Greater than excludes it.",
+      "task":{"prompt":"Review a limit of at most 5 files. The proposed check accepts fewer than 5, so it rejects 5. Explain the effect politely, suggest a correction and propose tests at 5 and 6.",
+        "checklist":["I described the check, not the author.","I explained the effect at 5.","I suggested an inclusive limit.","I stated the two test outcomes."],"model":"The current check rejects five files, although the limit allows five. Could we accept up to and including five? Please test that five are accepted and six are rejected."},
+      "refs":["tech-review","review-study"]
+    },
+    {
+      "lesson":"english-hedge","title":"Troubleshooting · Give an incident update",
+      "guide":"Report the impact and time first. An observation is something you can verify. A hypothesis is a possible explanation to test. May signals uncertainty. A next check gathers evidence. Give the next update time without promising a fix.",
+      "decision":{"prompt":"A chart stopped updating after a settings change. Which word avoids claiming an unproven cause? The change ___ be involved.","choices":["Must","May","Will"],"answer":"May"},
+      "feedback":"May marks a possibility. The order of two events does not establish a cause.",
+      "task":{"prompt":"At 09:10 three of ten displays stopped refreshing. A schedule changed at 09:00. The team will compare the schedules of working and affected displays. Write a brief update due now and promise more information at 09:30.",
+        "checklist":["I gave the time and scope.","I labelled the schedule link as uncertain.","I described the comparison.","I promised an update, not a repair."],"model":"At 09:10, three of ten displays stopped refreshing. The 09:00 schedule change may be related. We will compare schedules on working and affected displays. Our next update is at 09:30."},
+      "refs":["tech-troubleshooting","tech-incident","work"]
+    }
+  ],
   "business":[
     {
       "lesson":"english-count","title":"Workplace conversation · Supply desk",
@@ -314,6 +388,16 @@
     {"id":"listening","kind":"Research","citation":"Birulés-Muntané & Soto-Faraco (2016). Watching Subtitled Films Can Help Learning Foreign Languages.","url":"https://doi.org/10.1371/journal.pone.0158409","finding":"Intermediate Spanish learners improved listening more with English subtitles. Vocabulary differences were inconclusive."},
     {"id":"speech","kind":"Research","citation":"Saito (2021). What Characterizes Comprehensible and Native-Like Pronunciation among English-as-a-Second-Language Speakers?","url":"https://eric.ed.gov/?id=EJ1316182","finding":"Training benefited comprehensibility more than native-like pronunciation."},
     {"id":"transfer","kind":"Research","citation":"Tanpoco, Rillo & Alieto (2019). Filipino to English Transfer Errors in Writing among College Students.","url":"https://eric.ed.gov/?id=ED604324","finding":"Verb, pronoun and preposition errors appeared in this college sample. Assess each learner individually."},
+    {"id":"tech-numbers","kind":"Language","citation":"Google developer documentation style guide. Numbers.","url":"https://developers.google.com/style/numbers","finding":"Use numerals for technical quantities."},
+    {"id":"tech-ui","kind":"Language","citation":"Google developer documentation style guide. UI elements.","url":"https://developers.google.com/style/ui-elements","finding":"Refer to controls by their visible labels so readers can locate them."},
+    {"id":"tech-steps","kind":"Language","citation":"Google developer documentation style guide. Procedures.","url":"https://developers.google.com/style/procedures","finding":"Use ordered steps and parallel instructions with imperative verbs."},
+    {"id":"tech-bugs","kind":"Language","citation":"Mozilla. Bug writing guidelines.","url":"https://bugzilla.mozilla.org/page.cgi?id=bug-writing.html","finding":"Give reproducible steps and distinguish expected results, observations and speculation."},
+    {"id":"tech-rules","kind":"Language","citation":"Bradner (1997). RFC 2119. Key words for use in RFCs to Indicate Requirement Levels.","url":"https://www.rfc-editor.org/rfc/rfc2119.txt","finding":"MUST, SHOULD and MAY distinguish obligations, recommendations and options."},
+    {"id":"tech-upper","kind":"Language","citation":"Leiba (2017). RFC 8174. Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words.","url":"https://www.rfc-editor.org/rfc/rfc8174.txt","finding":"The special meanings apply to uppercase uses in specifications adopting this convention."},
+    {"id":"tech-review","kind":"Language","citation":"Google Engineering Practices. How to write code review comments.","url":"https://google.github.io/eng-practices/review/reviewer/comments.html","finding":"Address the code respectfully and explain why the change matters."},
+    {"id":"review-study","kind":"Research","citation":"Bacchelli & Bird (2013). Expectations, outcomes, and challenges of modern code review.","url":"https://doi.org/10.1109/ICSE.2013.6606617","finding":"Across teams at Microsoft, reviewers reported knowledge sharing and better awareness alongside defect detection."},
+    {"id":"tech-troubleshooting","kind":"Language","citation":"Google Site Reliability Engineering. Effective Troubleshooting.","url":"https://sre.google/sre-book/effective-troubleshooting/","finding":"Use observations to form possible explanations and choose a test that distinguishes them."},
+    {"id":"tech-incident","kind":"Language","citation":"Google Site Reliability Engineering. Managing Incidents.","url":"https://sre.google/sre-book/managing-incidents/","finding":"Assign responsibility for regular incident communication while investigation proceeds."},
     {"id":"business-email","kind":"Language","citation":"British Council LearnEnglish. English for emails.","url":"https://learnenglish.britishcouncil.org/business-english/english-emails","finding":"Practise organising enquiries and arrangements, choosing openings and closings, and checking the message."},
     {"id":"star","kind":"Language","citation":"National Careers Service. The STAR method.","url":"https://nationalcareers.service.gov.uk/careers-advice/interview-advice/the-star-method","finding":"Use a brief situation, task, action and result to show a skill in an interview."},
     {"id":"work","kind":"Research","citation":"Spence & Liu (2013). Engineering English and the High-Tech Industry.","url":"https://doi.org/10.1016/j.esp.2012.11.003","finding":"Engineers at one Taiwanese company used email, reports, meetings and presentations."}

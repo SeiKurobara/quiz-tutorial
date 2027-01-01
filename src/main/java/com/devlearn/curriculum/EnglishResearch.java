@@ -9,14 +9,33 @@ import java.util.*;
 /** Bundled evidence. A skill is credited only for a task explicitly assessing it. */
 public record EnglishResearch(String reviewed, List<Source> sources, Map<String, Alignment> lessons,
                               Map<String, Probe> diagnostic, Map<String, Workshop> workshops,
-                              List<BusinessCase> business) {
-    public record BusinessCase(String lesson, String title, String guide, Probe decision,
+                              List<PracticeCase> business, List<PracticeCase> technical) {
+    public enum Track {
+        BUSINESS("business", "Business English"), TECHNICAL("technical", "Technical English");
+
+        public final String id;
+        public final String title;
+
+        Track(String id, String title) {
+            this.id = id;
+            this.title = title;
+        }
+    }
+
+    public List<PracticeCase> cases(Track track) {
+        return switch (track) {
+            case BUSINESS -> business;
+            case TECHNICAL -> technical;
+        };
+    }
+
+    public record PracticeCase(String lesson, String title, String guide, Probe decision,
                                String feedback, Workshop task, List<String> refs) {
-        public BusinessCase {
+        public PracticeCase {
             refs = List.copyOf(refs);
             if (title.isBlank() || guide.isBlank() || feedback.isBlank() || decision == null || task == null
                     || !guide.contains(decision.answer()) || Set.copyOf(refs).size() != refs.size())
-                throw new IllegalArgumentException("Invalid business case: " + title);
+                throw new IllegalArgumentException("Invalid practice case: " + title);
         }
     }
     public record Workshop(String prompt, List<String> checklist, String model) {
@@ -71,7 +90,8 @@ public record EnglishResearch(String reviewed, List<Source> sources, Map<String,
         diagnostic = Map.copyOf(diagnostic);
         workshops = Map.copyOf(workshops);
         business = List.copyOf(business);
-        if (business.isEmpty()) throw new IllegalArgumentException("Missing business practice");
+        technical = List.copyOf(technical);
+        if (business.isEmpty() || technical.isEmpty()) throw new IllegalArgumentException("Missing English practice track");
         for (String id : workshops.keySet()) {
             if (!lessons.containsKey(id) || lessons.get(id).skill() != Skill.Writing)
                 throw new IllegalArgumentException("Unlinked writing workshop: " + id);
@@ -84,11 +104,11 @@ public record EnglishResearch(String reviewed, List<Source> sources, Map<String,
                 throw new IllegalArgumentException("Duplicate English source: " + source.id());
         }
         var titles = new HashSet<String>();
-        for (var item : business) {
+        for (var track : List.of(business, technical)) for (var item : track) {
             if (!titles.add(item.title()) || !lessons.containsKey(item.lesson())
                     || !index.keySet().containsAll(item.refs())
                     || !item.refs().stream().map(index::get).toList().containsAll(List.of(Kind.Language, Kind.Research)))
-                throw new IllegalArgumentException("Unverified business case: " + item.title());
+                throw new IllegalArgumentException("Unverified practice case: " + item.title());
         }
         for (var lesson : lessons.values()) {
             if (!index.keySet().containsAll(lesson.refs()) ||

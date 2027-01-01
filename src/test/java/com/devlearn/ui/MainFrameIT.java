@@ -554,6 +554,47 @@ class MainFrameIT {
         });
     }
 
+    @Test void technicalPracticeIsIndependentOfBusinessEvenForTheSameLesson() throws Exception {
+        onEdt(() -> {
+            click("nav.COURSES");
+            click("course.english");
+            var before = context.progress().current();
+            var drafts = new java.util.ArrayList<javax.swing.JTextArea>();
+            labDialog("course.technical", dialog -> {
+                var choice = (JComboBox<?>)find(dialog, "technical.choice");
+                choice.setSelectedIndex(0);
+                assertThat(choice.getAccessibleContext().getAccessibleDescription()).contains("Try again");
+                choice.setSelectedIndex(1);
+                assertThat(choice.getAccessibleContext().getAccessibleDescription()).contains("Correct");
+                var draft = (javax.swing.JTextArea)find(dialog, "writing.draft");
+                drafts.add(draft);
+                draft.setText("Saved: 2 files");
+                ((AbstractButton)find(dialog, "writing.compare")).doClick(0);
+                assertThat(((javax.swing.JTextArea)find(dialog, "writing.model")).getText()).contains("Waiting: 1 file");
+                ((JComboBox<?>)find(dialog, "technical.case")).setSelectedIndex(7);
+                assertThat(find(dialog, "technical.locked")).isNotNull();
+                assertThat(find(dialog, "writing.draft")).isNull();
+            });
+            labDialog("course.business", dialog -> {
+                assertThat(((JComboBox<?>)find(dialog, "business.case")).getSelectedIndex()).isZero();
+                var draft = (javax.swing.JTextArea)find(dialog, "writing.draft");
+                assertThat(draft.getText()).isEmpty();
+                drafts.add(draft);
+                draft.setText("Three boxes");
+            });
+            labDialog("course.technical", dialog -> {
+                var picker = (JComboBox<?>)find(dialog, "technical.case");
+                assertThat(picker.getSelectedIndex()).isEqualTo(7);
+                picker.setSelectedIndex(0);
+                assertThat(((javax.swing.JTextArea)find(dialog, "writing.draft")).getText()).isEqualTo("Saved: 2 files");
+            });
+            assertThat(context.progress().current()).isEqualTo(before);
+            click("openSettings");
+            confirmReset(javax.swing.JOptionPane.YES_OPTION);
+            assertThat(drafts).allSatisfy(draft -> assertThat(draft.getText()).isEmpty());
+        });
+    }
+
     @Test void businessPracticeRespectsPrerequisitesAndKeepsDraftsSeparateFromGrades() throws Exception {
         onEdt(() -> {
             click("nav.COURSES");

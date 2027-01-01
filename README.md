@@ -155,6 +155,14 @@ rehearse an answer. Compare with a model and revise using a checklist.
 Each scenario opens with its linked English lesson. Drafts stay in this
 window; practice does not change course grades or checkpoints.
 
+**Courses → English → Technical English** offers eight more scenarios.
+Start with file counts and button labels, then practise support replies,
+requirements, bug reports, procedures, review comments and incident updates.
+Each scenario includes a guide, an ungraded question, a writing prompt,
+a checklist, a model response and sources. Business and Technical English
+keep separate drafts and remember the selected scenario in this window.
+Only English lesson prerequisites apply.
+
 ### English skill labs
 
 Open **Courses → English → Practise unlocked English skills**. Choose

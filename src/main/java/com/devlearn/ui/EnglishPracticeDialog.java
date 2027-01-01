@@ -1,7 +1,8 @@
 package com.devlearn.ui;
 
 import com.devlearn.curriculum.EnglishResearch;
-import com.devlearn.curriculum.EnglishResearch.BusinessCase;
+import com.devlearn.curriculum.EnglishResearch.PracticeCase;
+import com.devlearn.curriculum.EnglishResearch.Track;
 import com.devlearn.mastery.LearningPath;
 import com.devlearn.ui.learning.ReadingPage;
 import javax.swing.*;
@@ -10,11 +11,14 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** Optional workplace practice follows the same lesson gates as the English course. */
-final class BusinessDialog extends JDialog {
+/** Optional tracks share the course's lesson gates, but never each other's drafts. */
+final class EnglishPracticeDialog extends JDialog {
     static final class Session {
-        private final Map<BusinessCase, MessageWorkshop> drafts = new HashMap<>();
+        private final Track track;
+        private final Map<PracticeCase, MessageWorkshop> drafts = new HashMap<>();
         private int index;
+
+        Session(Track track) { this.track = track; }
 
         void clear() {
             drafts.values().forEach(MessageWorkshop::clearDraft);
@@ -27,19 +31,22 @@ final class BusinessDialog extends JDialog {
     private final JScrollPane scroll = new JScrollPane(page);
     private final JButton lesson = new JButton();
     private final Font font;
+    private final String prefix;
 
-    BusinessDialog(Window owner, EnglishResearch registry, LearningPath path, Session session,
+    EnglishPracticeDialog(Window owner, EnglishResearch registry, LearningPath path, Session session,
                    int size, Consumer<String> open) {
-        super(owner, "Business English · Optional practice", ModalityType.APPLICATION_MODAL);
+        super(owner, session.track.title + " · Optional practice", ModalityType.APPLICATION_MODAL);
+        prefix = session.track.id + ".";
+        var cases = registry.cases(session.track);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         Availability.install(getRootPane());
         getRootPane().registerKeyboardAction(e -> dispose(), KeyStroke.getKeyStroke("ESCAPE"),
                 JComponent.WHEN_IN_FOCUSED_WINDOW);
         font = UIManager.getFont("Label.font").deriveFont((float)size);
         var select = new JComboBox<String>();
-        select.setName("business.case");
-        select.getAccessibleContext().setAccessibleName("Workplace scenario");
-        for (var item : registry.business()) {
+        select.setName(prefix + "case");
+        select.getAccessibleContext().setAccessibleName(session.track.title + " scenario");
+        for (var item : cases) {
             select.addItem((path.unlocked(item.lesson()) ? "" : "Locked · ")
                     + registry.lessons().get(item.lesson()).level() + " · " + item.title());
         }
@@ -48,14 +55,14 @@ final class BusinessDialog extends JDialog {
             session.index = select.getSelectedIndex();
             render(registry, path, session);
         });
-        lesson.setName("business.lesson");
+        lesson.setName(prefix + "lesson");
         lesson.addActionListener(e -> {
-            var id = registry.business().get(session.index).lesson();
+            var id = cases.get(session.index).lesson();
             dispose();
             open.accept(path.unlocked(id) ? id : path.blocker(id).id());
         });
         var close = new JButton("Close");
-        close.setName("business.close");
+        close.setName(prefix + "close");
         close.addActionListener(e -> dispose());
         for (var component : new JComponent[]{select, lesson, close}) component.setFont(font);
         var actions = new JPanel(new GridLayout(1, 2, 8, 0));
@@ -74,7 +81,7 @@ final class BusinessDialog extends JDialog {
 
     private void render(EnglishResearch registry, LearningPath path, Session session) {
         page.removeAll();
-        var item = registry.business().get(session.index);
+        var item = registry.cases(session.track).get(session.index);
         var id = item.lesson();
         if (!path.unlocked(id)) {
             var first = path.blocker(id);
@@ -86,15 +93,17 @@ final class BusinessDialog extends JDialog {
             var decision = item.decision();
             paragraph("question", "Quick check · Ungraded\n" + decision.prompt());
             var choices = new JComboBox<>(decision.choices().toArray(String[]::new));
-            choices.setName("business.choice");
+            choices.setName(prefix + "choice");
             choices.setFont(font);
             choices.getAccessibleContext().setAccessibleName(decision.prompt());
             choices.setSelectedIndex(-1);
             page.add(choices);
-            var feedback = paragraph("feedback", "Choose a response for feedback.");
+            var feedback = paragraph("feedback", "Choose a response for feedback. Use the arrow keys to try another.");
+            choices.getAccessibleContext().setAccessibleDescription(feedback.getText());
             choices.addActionListener(e -> {
                 boolean correct = decision.answer().equals(choices.getSelectedItem());
                 feedback.setText((correct ? "Correct. " : "Try again. ") + item.feedback());
+                choices.getAccessibleContext().setAccessibleDescription(feedback.getText());
                 page.revalidate();
             });
             var workshop = session.drafts.computeIfAbsent(item, key -> new MessageWorkshop(key.task()));
@@ -113,7 +122,7 @@ final class BusinessDialog extends JDialog {
 
     private JTextArea paragraph(String name, String value) {
         var text = new JTextArea(value);
-        text.setName("business." + name);
+        text.setName(prefix + name);
         text.getAccessibleContext().setAccessibleName(name);
         text.setEditable(false);
         text.setLineWrap(true);

@@ -1,11 +1,11 @@
-# DevLearn 1.0.0-rc.13.10 acceptance walkthrough
+# DevLearn 1.0.0-rc.13.11 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
 
 ```powershell
 $profileDir = Join-Path $env:TEMP ("devlearn-uat-" + [guid]::NewGuid())
-java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.10.jar
+java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.11.jar
 ```
 
 Reuse the same `$profileDir` for the restart check. The first launch should
@@ -14,6 +14,9 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| Open Courses → English → Technical English. Use the arrow keys to try `1 file`, then `3 files`. Draft `Saved: 2 files` and compare. | Feedback explains the count. The model also reports one waiting file. |
+| Choose Troubleshooting on a fresh profile and close. Open Business English, then return to Technical English. | Technical practice remembers the locked choice, explains its prerequisite and offers to open it. Business keeps its own selection and draft. Returning to Status labels restores the file draft. |
+| With the linked English lessons unlocked, try Requirements and Code review. Select `MUST` and `at least 3` respectively. | Both choices match the guides. The review model distinguishes accepting five from rejecting six. No technical course or live system is required. |
 | Choose Courses → English → Business English. Try One box, then Two boxes. Draft a request for three boxes. | Feedback explains the quantity. Compare and self-review become available after typing. Editing clears the checks. |
 | On a fresh profile select the last scenario. Return to the supply desk, close and reopen. | The locked case shows the first prerequisite instead of its contents. The original draft survives. No quiz or grade changes. |
 | Open Courses → English → Listen and speak. Play both voices on one number. Enter `6`, then use Transcript and enter the displayed digit. | Same number in both voices. Retry feedback, then confirmation. Without output hardware the transcript remains available. |

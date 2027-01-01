@@ -255,6 +255,25 @@ Sources reviewed 2027-01-01:
   motivates structured self-review. This does not validate automated
   grading of a learner's own writing.
 
+## RC.13.11: Technical English
+
+The [offline cases](../src/main/resources/topics/english-research.json)
+use fictional tools, support messages and incidents. Learners read a guide,
+choose an interpretation, then write for a different situation. The
+checklist asks for observable details rather than an exact string match.
+The linked English lesson controls access. Its level is not a rating of
+engineering ability. No technical course completion is required.
+
+Sources reviewed 2027-01-01:
+
+| Cases | Evidence and design choice |
+| --- | --- |
+| File counts, button labels and procedures | Google's documentation guides on [numbers](https://developers.google.com/style/numbers), [UI elements](https://developers.google.com/style/ui-elements) and [procedures](https://developers.google.com/style/procedures) motivate numerals, exact labels and imperative steps. |
+| Support chat and bug reports | [Mozilla's bug writing guidelines](https://bugzilla.mozilla.org/page.cgi?id=bug-writing.html) distinguish steps, expectations, observations and speculation. |
+| Requirements | [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119.txt) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174.txt) define the uppercase convention used in the fictional specification. Ordinary English is not assumed to follow it. |
+| Code review | [Google's comment guidance](https://google.github.io/eng-practices/review/reviewer/comments.html) recommends explaining the reason for a change. [Bacchelli & Bird (ICSE 2013)](https://doi.org/10.1109/ICSE.2013.6606617) found that review across Microsoft teams also supported knowledge sharing. The exercise asks writers to show why the boundary matters. The study did not test this activity. |
+| Incident updates | Google's SRE chapters on [troubleshooting](https://sre.google/sre-book/effective-troubleshooting/) and [incident management](https://sre.google/sre-book/managing-incidents/) motivate separating observations from hypotheses and communicating while an investigation continues. |
+
 ## Evidence for teaching decisions
 
 | Publication | Finding and scope |
