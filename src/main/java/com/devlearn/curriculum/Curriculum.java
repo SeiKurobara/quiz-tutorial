@@ -134,6 +134,7 @@ public record Curriculum(List<Course> courses, Map<String, Topic> reference,
                 registry.validate(courses.get("english"), reference);
                 for (var application : read(loader, "english-applications", ApplicationItem[].class))
                     application.attach(reviews, reference);
+                registry.validateAssessments(reference, reviews);
                 english = Optional.of(registry);
             }
         }

@@ -1,11 +1,11 @@
-# DevLearn 1.0.0-rc.13.11 acceptance walkthrough
+# DevLearn 1.0.0-rc.13.12 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
 
 ```powershell
 $profileDir = Join-Path $env:TEMP ("devlearn-uat-" + [guid]::NewGuid())
-java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.11.jar
+java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.12.jar
 ```
 
 Reuse the same `$profileDir` for the restart check. The first launch should
@@ -14,6 +14,9 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| Open Mastery → English skills. Compare Pre-A1, A2 and B1. | The report shows 32, 48 and 60 topic questions respectively, plus the required number correct. |
+| Unlock Read a name badge. Try `A`, then `a` in the first exercise. In its topic quiz, try `M` for the small form. | Only `a` solves the exercise. The quiz identifies case as significant and shows `m` in the review. |
+| With B2 conditions unlocked, review the alarm question after submitting. | The correct answer is `if`. The explanation compares the lesson's `unless` example. |
 | Open Courses → English → Technical English. Use the arrow keys to try `1 file`, then `3 files`. Draft `Saved: 2 files` and compare. | Feedback explains the count. The model also reports one waiting file. |
 | Choose Troubleshooting on a fresh profile and close. Open Business English, then return to Technical English. | Technical practice remembers the locked choice, explains its prerequisite and offers to open it. Business keeps its own selection and draft. Returning to Status labels restores the file draft. |
 | With the linked English lessons unlocked, try Requirements and Code review. Select `MUST` and `at least 3` respectively. | Both choices match the guides. The review model distinguishes accepting five from rejecting six. No technical course or live system is required. |

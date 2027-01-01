@@ -32,7 +32,7 @@
     "examples":[["Monday","Day of the week on the class notice."],["May","Month in 5 May 2025."],["at","Meet at 3:00 pm. Use this before the clock time."],["three","The hour in words for 3:00 pm."],["on","Class is on 5 May. Use this before the date."]],
     "mistake":"Room 2 is not the time. Look for the colon in 3:00.",
     "tip":"Ask When? Read the day first, then look for at.",
-    "labs":[["On the class notice, which day of the week comes before 5 May?","Monday","The notice starts with Monday.","Use the full day name."],["Write the month in 5 May 2025.","May","May is between the day number and year.","Use the three-letter month."]],
+    "labs":[["According to the class notice, which weekday is 5 May 2025?","Monday","The notice gives Monday as the day of the class.","Use the full day name."],["Write the month in 5 May 2025.","May","May is between the day number and year.","Use the three-letter month."]],
     "check":["Complete the reminder with on or at: Meet ___ 3:00 pm.","at","Use at before this clock time."]
   },
   {

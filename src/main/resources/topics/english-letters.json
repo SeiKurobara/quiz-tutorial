@@ -9,7 +9,7 @@
     "mistake":"Small b and d face different ways. In b the tall line comes first.",
     "tip":"Find the capital in the alphabet above. Read the letter beside it.",
     "labs":[["Ana starts with A. Type its small letter.","a","A pairs with a.","Look at the first pair."],["Ian starts with I. Type its small letter.","i","I pairs with i.","Use the letter with a dot, not the number 1."]],
-    "check":["Mia starts with M. Which letter pairs with M?","m","M and m are the same letter in two forms."]
+    "check":["Mia starts with M. Type the small letter that pairs with capital M.","m","M is the capital form. Its small form is m."]
   },
   {
     "id":"english-blend","name":"Blending sounds","title":"Join three sounds",

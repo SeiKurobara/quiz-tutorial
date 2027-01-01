@@ -1,6 +1,7 @@
 package com.devlearn.curriculum;
 
 import com.devlearn.model.Course;
+import com.devlearn.model.Quiz;
 import com.devlearn.model.UserProgress;
 import java.net.URI;
 import java.time.LocalDate;
@@ -62,6 +63,8 @@ public record EnglishResearch(String reviewed, List<Source> sources, Map<String,
     public enum Level {
         PRE_A1, A1, A2, B1, B2, C1, C2;
         @Override public String toString() { return this == PRE_A1 ? "Pre-A1" : name(); }
+        public boolean hasApplication() { return compareTo(B1) >= 0; }
+        public int topicSize() { return hasApplication() ? 5 : 4; }
     }
     public enum Skill { Vocabulary, Reading, Grammar, Writing, Listening, Speaking, Pronunciation }
     public enum Kind { Framework, Language, Research }
@@ -141,6 +144,44 @@ public record EnglishResearch(String reviewed, List<Source> sources, Map<String,
     public List<Source> references(String id) {
         var alignment = lessons.get(id);
         return alignment == null ? List.of() : sources.stream().filter(s -> alignment.refs().contains(s.id())).toList();
+    }
+
+    /** Run after attaching applications so a missing item cannot silently lower the quiz length. */
+    void validateAssessments(Map<String, Topic> topics, Map<String, Quiz> reviews) {
+        var prompts = new HashSet<String>();
+        for (var entry : lessons.entrySet()) {
+            String id = entry.getKey();
+            var level = entry.getValue().level();
+            var topic = topics.get(id);
+            var quiz = reviews.get(id);
+            if (quiz == null || !"english".equals(quiz.courseId()) || topic.labs().size() != 2
+                    || topic.examples().size() != 5 || quiz.questions().size() != level.topicSize()
+                    || diagnostic.containsKey(id) != (level == Level.PRE_A1))
+                throw new IllegalArgumentException("Incomplete English assessment: " + id);
+
+            var taught = new HashSet<String>();
+            var forms = new HashSet<String>();
+            var clues = new HashSet<String>();
+            for (var example : topic.examples()) {
+                taught.add(example.getFirst());
+                if (!forms.add(canonical(example.getFirst())) || !clues.add(canonical(example.getLast())))
+                    throw new IllegalArgumentException("Ambiguous English examples: " + id);
+            }
+            var keys = new HashSet<String>();
+            for (var question : quiz.questions()) {
+                String key = question.answers().getFirst();
+                if (!question.id().startsWith(id + "-") || question.answers().size() != 1
+                        || !keys.add(key) || !taught.contains(key) || !taught.containsAll(question.options())
+                        || !prompts.add(canonical(question.prompt())))
+                    throw new IllegalArgumentException("Invalid English evidence: " + question.id());
+            }
+            if (level.hasApplication() != quiz.questions().getLast().id().equals(id + "-apply"))
+                throw new IllegalArgumentException("Wrong application level: " + id);
+        }
+    }
+
+    private static String canonical(String text) {
+        return text.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
     }
 
     public record Score(int correct, int total) {}

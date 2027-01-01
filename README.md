@@ -135,8 +135,13 @@ Resolve ambiguous readings, interpret irony and figurative language,
 and preserve qualifications when editing a public correction. In the
 final workshop, rewrite a headline that confuses delays with cancellations.
 
-The 50-question English exam samples all 21 modules after all 80
-checkpoints are complete. The seven level labels organise the curriculum.
+The 50-question English exam samples all 21 modules and each written
+skill taught at each level after all 80 checkpoints are complete.
+See **Mastery → English skills** for topic question counts and pass requirements.
+In **Review answers**, application items show the lesson examples for
+alternative choices. The badge lesson checks lowercase letter forms;
+other typed English answers ignore case and extra spaces between words.
+The seven level labels organise the curriculum.
 Quiz results do not certify proficiency. Listening, speaking and
 pronunciation remain unassessed by these written tasks.
 

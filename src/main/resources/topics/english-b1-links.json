@@ -20,7 +20,7 @@
     "examples":[["turn off","Stop the light working: turn off the light."],["pick up","Collect the keys: pick up the keys."],["look after","Care for the plants: look after the plants."],["turn it off","Replace the light with it inside the three-word instruction."],["pick them up","When collecting several things, put them between pick and up."]],
     "mistake":"Use look after them, not look them after. Different verb groups have different patterns.",
     "tip":"For the note exercises use the exact two-word combinations from the story.",
-    "labs":[["Use the two words beginning with turn: ___ the light before leaving.","turn off","Turn off stops the light.","The second word is the opposite of on."],["Use the handover phrase for collect: ___ the keys. Begin with pick.","pick up","Pick up can mean collect.","Use two words."]],
+    "labs":[["Use two words beginning with turn to stop the light shining: ___ the light before leaving.","turn off","Turn off stops the light.","The second word is the opposite of on."],["Use the handover phrase for collect: ___ the keys. Begin with pick.","pick up","Pick up can mean collect.","Use two words."]],
     "check":["Use the two-word phrase beginning with look meaning care for: ___ the plants.","look after","Look after stays together before the object."]
   },
   {

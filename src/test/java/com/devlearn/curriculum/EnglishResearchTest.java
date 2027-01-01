@@ -89,6 +89,63 @@ class EnglishResearchTest {
                     .stream().anyMatch(questions::contains));
         }
         assertThat(questions.getLast()).isIn(curriculum.reviews().get(course.lessons().getLast().id()).questions());
+        var registry = curriculum.english().orElseThrow();
+        for (var level : Level.values()) {
+            var expected = EnumSet.noneOf(Skill.class);
+            var represented = EnumSet.noneOf(Skill.class);
+            var applications = new ArrayList<String>();
+            registry.lessons().forEach((id, alignment) -> {
+                if (alignment.level() != level) return;
+                expected.add(alignment.skill());
+                for (var q : curriculum.reviews().get(id).questions()) {
+                    if (!questions.contains(q)) continue;
+                    represented.add(alignment.skill());
+                    if (q.id().endsWith("-apply")) applications.add(q.id());
+                }
+            });
+            assertThat(represented).as(level.toString()).isNotEmpty().isEqualTo(expected);
+            if (level.hasApplication()) assertThat(applications).as(level.toString()).isNotEmpty();
+        }
+    }
+
+    @Test void assessmentAuditRejectsMissingApplicationsRepeatedKeysAndUntaughtSubstrings() throws Exception {
+        var curriculum = Curriculum.load(new JsonCourseRepository().load());
+        var registry = curriculum.english().orElseThrow();
+        var reviews = new HashMap<>(curriculum.reviews());
+        var id = "english-unless";
+        var quiz = reviews.get(id);
+        var items = new ArrayList<>(quiz.questions());
+        var application = items.removeLast();
+        reviews.put(id, new com.devlearn.model.Quiz("english", quiz.title(), items));
+        assertThatIllegalArgumentException().isThrownBy(() -> registry.validateAssessments(curriculum.reference(), reviews))
+                .withMessageContaining(id);
+        for (String invalid : List.of("unless", "less")) {
+            var changed = new ArrayList<>(items);
+            changed.add(new com.devlearn.model.Question(application.id(), application.type(), application.prompt(),
+                    List.of("if", invalid), List.of(invalid), application.explanation()));
+            reviews.put(id, new com.devlearn.model.Quiz("english", quiz.title(), changed));
+            assertThatIllegalArgumentException().isThrownBy(() ->
+                    registry.validateAssessments(curriculum.reference(), reviews)).withMessageContaining(application.id());
+        }
+    }
+
+    @Test void letterCaseIsAssessedOnlyWhenTheTaskRequestsALetterForm() throws Exception {
+        var curriculum = Curriculum.load(new JsonCourseRepository().load());
+        var practice = new com.devlearn.practice.PracticeService(curriculum.exercises());
+        var badge = practice.start("english-alphabet-lab-1");
+        assertThat(badge.run("A").solved()).isFalse();
+        assertThat(badge.run(" a ").solved()).isTrue();
+        var quiz = curriculum.reviews().get("english-alphabet");
+        var responses = Map.of("english-alphabet-check", List.of("M"),
+                "english-alphabet-recall-1", List.of(" a "), "english-alphabet-recall-2", List.of("I"));
+        assertThat(com.devlearn.quiz.QuizEvaluator.evaluate(quiz, responses).correct()).isOne();
+        var ordinary = curriculum.reviews().get("english-be");
+        assertThat(com.devlearn.quiz.QuizEvaluator.evaluate(ordinary,
+                Map.of("english-be-recall-1", List.of(" i   AM ready "))).correct()).isOne();
+        var task = new com.devlearn.mastery.EnglishSkillLab.Task("english-alphabet", "Badge", Skill.Reading,
+                "Type the small letter.", "i", "Look at the pair.", "I → i");
+        assertThat(task.matches("I")).isFalse();
+        assertThat(task.matches("i")).isTrue();
     }
 
     @Test void applicationTopicsUseAllFiveExamplesAndRejectUntaughtAlternatives() throws Exception {

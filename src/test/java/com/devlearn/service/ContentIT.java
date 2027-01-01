@@ -14,6 +14,55 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ContentIT {
+    @Test void englishItemsHaveOneVerifiableKeyAndCumulativeReviewsStayWithinTheirGates(@TempDir Path home) {
+        var app = ApplicationContext.load(home);
+        try (var progress = app.progress(); var settings = app.settings()) {
+            var service = app.quizzes();
+            var course = app.courses().stream().filter(c -> c.id().equals("english")).findFirst().orElseThrow();
+            var registry = app.curriculum().english().orElseThrow();
+            int total = 0;
+            var previous = java.util.List.<String>of();
+            for (var lesson : course.lessons()) {
+                assertThat(app.roadmap().required(lesson.id())).as(lesson.id()).isEqualTo(previous);
+                assertThat(app.roadmap().optional(lesson.id())).isFalse();
+                previous = java.util.List.of(lesson.id());
+                var quiz = app.curriculum().reviews().get(lesson.id());
+                var examples = lesson.examples().stream().map(com.devlearn.model.Example::command).toList();
+                for (var q : quiz.questions()) {
+                    total++;
+                    var source = service.sources(q).getFirst();
+                    assertThat(source.lessonId()).isEqualTo(lesson.id());
+                    assertThat(source.excerpt()).startsWith(q.answers().getFirst() + " — ");
+                    var candidates = q.options().isEmpty() ? examples : q.options();
+                    var accepted = candidates.stream().filter(answer -> service.evaluate(quiz,
+                            Map.of(q.id(), java.util.List.of(answer))).correct() == 1).toList();
+                    assertThat(accepted).as(q.id()).containsExactlyElementsOf(q.answers());
+                    if (q.id().endsWith("-apply")) {
+                        q.options().stream().filter(option -> !accepted.contains(option))
+                                .forEach(option -> assertThat(q.explanation()).contains(option + " — "));
+                    }
+                }
+            }
+            assertThat(total).isEqualTo(368);
+            var assessments = service.assessments().stream().filter(a -> a.quiz().courseId().equals("english")).toList();
+            assertThat(assessments).hasSize(course.modules().size() + 7 + 1);
+            for (var module : course.modules()) {
+                var ids = module.lessons().stream().map(Lesson::id).toList();
+                var review = assessments.stream().filter(a -> a.id().equals("module:" + ids.getFirst()))
+                        .findFirst().orElseThrow();
+                assertThat(review.required()).containsExactlyElementsOf(ids);
+            }
+            for (var assessment : assessments) {
+                var required = assessment.required();
+                assertThat(required).doesNotHaveDuplicates().allMatch(registry.lessons()::containsKey);
+                var assessed = assessment.quiz().questions().stream()
+                        .map(q -> service.sources(q).getFirst().lessonId()).distinct().toList();
+                if (assessment.id().startsWith("exam:")) assertThat(assessed).hasSize(50);
+                else assertThat(assessed).containsExactlyInAnyOrderElementsOf(required);
+            }
+        }
+    }
+
     @Test
     void everyAssessmentUsesEvidenceFromItsOwnPrerequisites(@TempDir Path home) {
         var app = ApplicationContext.load(home);

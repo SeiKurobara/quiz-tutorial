@@ -26,7 +26,8 @@ RC.13.8 adds four ungraded skill labs using unlocked material.
 RC.13.9 adds offline listening and spoken self-practice with numbers 1–5.
 RC.13.10 adds eight optional Business English scenarios linked to
 Pre-A1 through B2 lessons. RC.13.11 adds eight Technical English
-scenarios with independent drafts. RC.13.12 targets assessment validation.
+scenarios with independent drafts. RC.13.12 checks English answer evidence,
+assessment prerequisites and skill coverage across the seven levels.
 The following are release targets, not claims of completion.
 
 | Phase | Scope | Target |

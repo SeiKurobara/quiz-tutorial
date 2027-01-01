@@ -542,7 +542,8 @@ class MainFrameIT {
             assertThat(component("writing.status",javax.swing.JTextArea.class).getText()).contains("3/3");
             click("nav.MASTERY");
             assertThat(component("mastery.english",javax.swing.JTextArea.class).getText())
-                    .contains("Writing · Not assessed", "A1 · 12 lessons installed", "C2 · 12 lessons installed");
+                    .contains("Writing · Not assessed", "A1 · 12 lessons installed · 48 topic questions",
+                            "C2 · 12 lessons installed · 60 topic questions", "4 of 4 correct", "any 4 of 5");
             click("nav.COURSES");
             assertThat(component("writing.draft",javax.swing.JTextArea.class).getText()).endsWith("bus stop.");
             assertThat(context.progress().current()).isEqualTo(before);

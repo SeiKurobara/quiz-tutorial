@@ -1,6 +1,7 @@
 package com.devlearn.quiz;
 
 import com.devlearn.model.Question;
+import com.devlearn.model.EnglishAnswer;
 import com.devlearn.model.QuestionType;
 import com.devlearn.model.Quiz;
 
@@ -58,7 +59,8 @@ public final class QuizEvaluator {
                     && key.replaceAll(" +", " ").equals(value.replaceAll(" +", " ")));
         }
         if (question.type() != QuestionType.FILL_IN_THE_BLANK) return false;
-        if (question.id().startsWith("english-")) return question.answers().stream().anyMatch(value::equalsIgnoreCase);
+        if (question.id().startsWith("english-")) return question.answers().stream()
+                .anyMatch(key -> EnglishAnswer.matches(question.id(), key, value));
         return question.answers().stream().anyMatch(key -> switch (key) {
             case "host", "token", "top-k", "tab", "tcp", "first", "last", "network", "base", "Server" ->
                     key.equalsIgnoreCase(value);

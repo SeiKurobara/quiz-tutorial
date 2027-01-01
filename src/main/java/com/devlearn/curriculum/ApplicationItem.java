@@ -18,8 +18,12 @@ record ApplicationItem(String lesson, String prompt, List<String> choices, Strin
             throw new IllegalArgumentException("Invalid application evidence: " + lesson);
         }
         var questions = new ArrayList<>(quiz.questions());
+        var contrast = topics.get(lesson).examples().stream()
+                .filter(row -> choices.contains(row.getFirst()) && !answer.equals(row.getFirst()))
+                .map(row -> row.getFirst() + " — " + row.getLast())
+                .collect(java.util.stream.Collectors.joining("\n"));
         questions.add(new Question(lesson + "-apply", QuestionType.MULTIPLE_CHOICE,
-                prompt, choices, List.of(answer), explanation));
+                prompt, choices, List.of(answer), explanation + "\n\nCompare the other examples:\n" + contrast));
         reviews.put(lesson, new Quiz(quiz.courseId(), quiz.title(), questions));
     }
 }

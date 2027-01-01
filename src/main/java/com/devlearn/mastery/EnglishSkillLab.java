@@ -4,13 +4,14 @@ import com.devlearn.curriculum.EnglishResearch;
 import com.devlearn.curriculum.EnglishResearch.Skill;
 import com.devlearn.curriculum.Topic;
 import com.devlearn.model.Course;
+import com.devlearn.model.EnglishAnswer;
 import java.util.*;
 
 /** Window-local practice. No learner record or graded session is held here. */
 public final class EnglishSkillLab {
     public record Task(String lesson, String title, Skill skill, String prompt, String answer,
                        String hint, String evidence) {
-        public boolean matches(String input) { return answer.equalsIgnoreCase(input.strip()); }
+        public boolean matches(String input) { return EnglishAnswer.matches(lesson, answer, input); }
     }
 
     private final Map<Skill, List<Task>> decks = new EnumMap<>(Skill.class);

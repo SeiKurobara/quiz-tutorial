@@ -52,8 +52,20 @@ public record Assessment(String id, Quiz quiz, List<String> required, int pass) 
         // When a course outgrows the exam, sample across the full path, including both ends.
         if (pool.size() > limit) {
             var sample = new ArrayList<List<Question>>();
+            // Preserve each English band's closing task (often its only writing topic)
+            // in the last slot sampled from that band, without changing its weight.
+            var bands = new EnumMap<EnglishResearch.Level, Integer>(EnglishResearch.Level.class);
+            var english = curriculum.english().filter(registry -> course.id().equals("english")).orElse(null);
+            if (english != null) {
+                for (int i = 0; i < ids.size(); i++) bands.put(english.lessons().get(ids.get(i)).level(), i);
+            }
             for (int i = 0; i < limit; i++) {
                 int index = (int) Math.round(i * (pool.size() - 1.0) / (limit - 1));
+                if (english != null) {
+                    int end = bands.get(english.lessons().get(ids.get(index)).level());
+                    int next = (int) Math.round((i + 1) * (pool.size() - 1.0) / (limit - 1));
+                    if (next > end) index = end;
+                }
                 sample.add(pool.get(index));
             }
             pool = sample;

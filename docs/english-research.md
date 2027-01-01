@@ -274,6 +274,41 @@ Sources reviewed 2027-01-01:
 | Code review | [Google's comment guidance](https://google.github.io/eng-practices/review/reviewer/comments.html) recommends explaining the reason for a change. [Bacchelli & Bird (ICSE 2013)](https://doi.org/10.1109/ICSE.2013.6606617) found that review across Microsoft teams also supported knowledge sharing. The exercise asks writers to show why the boundary matters. The study did not test this activity. |
 | Incident updates | Google's SRE chapters on [troubleshooting](https://sre.google/sre-book/effective-troubleshooting/) and [incident management](https://sre.google/sre-book/managing-incidents/) motivate separating observations from hypotheses and communicating while an investigation continues. |
 
+## RC.13.12: Assessment checks
+
+The [Standards for Educational and Psychological Testing](https://www.testingstandards.net/open-access-files.html)
+distinguish evidence for an intended score interpretation from wider claims.
+The checks here concern installed content, scoring and access. They do not
+establish empirical difficulty, reliability or a learner's CEFR level.
+[Butler & Roediger (2008)](https://doi.org/10.3758/MC.36.3.604) found that
+feedback after multiple-choice testing reduced later recall of incorrect
+alternatives. The application review now compares the distractors with
+their original examples. Sources checked 2027-01-01.
+
+| Band | Lessons | Topic items | New-context items included | Correct to pass a topic |
+| --- | ---: | ---: | ---: | ---: |
+| Pre-A1 | 8 | 32 | 0 | 4/4 |
+| A1 | 12 | 48 | 0 | 4/4 |
+| A2 | 12 | 48 | 0 | 4/4 |
+| B1 | 12 | 60 | 12 | 4/5 |
+| B2 | 12 | 60 | 12 | 4/5 |
+| C1 | 12 | 60 | 12 | 4/5 |
+| C2 | 12 | 60 | 12 | 4/5 |
+
+Each topic combines a check, two recall items and a match. The fifth
+item from B1 uses an unfamiliar situation with taught options. Both
+formats keep the same 80% checkpoint rule. The original foundation quiz
+and optional diagnostic are separate from these 368 items.
+
+At load time, check each key and option against complete examples from
+that lesson. Reject duplicate prompts, indistinguishable example forms or
+clues, repeated keys, missing diagnostics and misplaced application items.
+Tests also check one accepted candidate per question, the sequential
+prerequisites, 21 module reviews, seven level reviews and the capped exam.
+The exam keeps the closing lesson in the final sample slot for each
+band, restoring Pre-A1 grammar, B1 writing and C1 writing. All 80 lessons
+remain prerequisites. The sample is not a separate score for each skill.
+
 ## Evidence for teaching decisions
 
 | Publication | Finding and scope |

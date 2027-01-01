@@ -1,6 +1,7 @@
 package com.devlearn.practice;
 
 import com.devlearn.practice.PracticeSession.Result;
+import com.devlearn.model.EnglishAnswer;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -8,10 +9,10 @@ import java.util.stream.Collectors;
 final class ChallengeEngine implements PracticeEngine {
     private final Set<String> answers;
     private final String output;
-    private final boolean english;
+    private final String lesson;
 
     ChallengeEngine(PracticeService.Exercise exercise) {
-        english = exercise.lessonId().startsWith("english-");
+        lesson = exercise.lessonId();
         answers = exercise.answers().stream().map(ChallengeEngine::normalize).collect(Collectors.toUnmodifiableSet());
         output = exercise.output();
     }
@@ -21,8 +22,10 @@ final class ChallengeEngine implements PracticeEngine {
     }
 
     @Override public Result run(String input) {
-        var value = normalize(input);
-        return (answers.contains(value) || english && answers.stream().anyMatch(value::equalsIgnoreCase))
+        boolean matches = lesson.startsWith("english-")
+                ? answers.stream().anyMatch(key -> EnglishAnswer.matches(lesson, key, input))
+                : answers.contains(normalize(input));
+        return matches
                 ? new Result(output, false, true)
                 : new Result("Check the input against the goal and try again.", true, false);
     }

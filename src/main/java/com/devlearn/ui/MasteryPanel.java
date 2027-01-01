@@ -71,8 +71,13 @@ public final class MasteryPanel extends JPanel {
                 .append("\nCEFR curriculum path · Quiz scores do not certify a level.\n");
         for (var level : EnglishResearch.Level.values()) {
             long count = registry.lessons().values().stream().filter(a -> a.level() == level).count();
-            text.append(level).append(" · ").append(count == 0 ? "Planned" : count + " lessons installed").append("\n");
+            text.append(level).append(" · ").append(count == 0 ? "Planned" : count + " lessons installed");
+            if (count > 0) text.append(" · ").append(count * level.topicSize()).append(" topic questions");
+            text.append("\n");
         }
+        text.append("\nTopic checkpoints · Complete the lesson and required exercises, then score at least 80%.\n")
+                .append("Pre-A1–A2: 4 of 4 correct. B1–C2: any 4 of 5 correct. The fifth question uses a new situation.\n")
+                .append("After submitting, choose Review answers to compare your response with the lesson example.\n");
         text.append("\nResearch library · Reviewed ").append(registry.reviewed()).append("\n");
         for (var source : registry.sources()) {
             text.append("\n").append(source.citation()).append("\n").append(source.finding())
