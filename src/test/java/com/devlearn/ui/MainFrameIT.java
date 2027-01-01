@@ -554,6 +554,45 @@ class MainFrameIT {
         });
     }
 
+    @Test void businessPracticeRespectsPrerequisitesAndKeepsDraftsSeparateFromGrades() throws Exception {
+        onEdt(() -> {
+            click("nav.COURSES");
+            click("course.english");
+            var before = context.progress().current();
+            labDialog("course.business", dialog -> {
+                var choices = (JComboBox<?>)find(dialog, "business.choice");
+                var feedback = (javax.swing.JTextArea)find(dialog, "business.feedback");
+                choices.setSelectedIndex(0);
+                assertThat(feedback.getText()).contains("Try again");
+                choices.setSelectedIndex(1);
+                assertThat(feedback.getText()).contains("Correct");
+                var compare = (AbstractButton)find(dialog, "writing.compare");
+                var draft = (javax.swing.JTextArea)find(dialog, "writing.draft");
+                assertThat(compare.isEnabled()).isFalse();
+                draft.setText("Three boxes");
+                compare.doClick(0);
+                assertThat(find(dialog, "writing.model").isVisible()).isTrue();
+                var check = (AbstractButton)find(dialog, "writing.check.0");
+                check.doClick(0);
+                draft.append(", please.");
+                assertThat(check.isSelected()).isFalse();
+                var cases = (JComboBox<?>)find(dialog, "business.case");
+                cases.setSelectedIndex(7);
+                assertThat(find(dialog, "writing.draft")).isNull();
+                assertThat(find(dialog, "business.choice")).isNull();
+                assertThat(((javax.swing.JTextArea)find(dialog, "business.locked")).getText())
+                        .contains("First finish", "80%");
+                cases.setSelectedIndex(0);
+            });
+            labDialog("course.business", dialog -> {
+                assertThat(((javax.swing.JTextArea)find(dialog, "writing.draft")).getText())
+                        .isEqualTo("Three boxes, please.");
+                assertThat(((javax.swing.JTextArea)find(dialog, "business.sources")).getText()).contains("https://doi.org/");
+            });
+            assertThat(context.progress().current()).isEqualTo(before);
+        });
+    }
+
     @Test void audioLabSupportsTranscriptSelfReviewAndLocalDraftWithoutAwardingCredit() throws Exception {
         onEdt(() -> {
             click("nav.COURSES");

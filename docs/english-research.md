@@ -229,6 +229,32 @@ against the source Git blobs, and remain under
 [Creative Commons Attribution-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/).
 The lab’s Sources button provides attribution offline.
 
+## RC.13.10: Business English
+
+The [offline registry](../src/main/resources/topics/english-research.json)
+links eight original cases to English lessons. Levels identify the linked
+lesson, not a separate qualification. Each case includes a guide, a
+three-choice decision with explanation, a new production task, one sample
+response and a checklist. Drafts and oral rehearsal receive no score.
+
+Sources reviewed 2027-01-01:
+
+- [Spence & Liu (2013)](https://doi.org/10.1016/j.esp.2012.11.003)
+  motivates workplace genres including meetings and presentations. One
+  employer's needs do not establish a universal business syllabus.
+- [British Council, English for emails](https://learnenglish.britishcouncil.org/business-english/english-emails)
+  informs enquiry structure, arrangements and proofreading.
+- [National Careers Service, STAR](https://nationalcareers.service.gov.uk/careers-advice/interview-advice/the-star-method)
+  informs the interview example, separating the speaker's own action
+  from its outcome.
+- Cambridge English Grammar Today: [requests](https://dictionary.cambridge.org/grammar/british-grammar/requests),
+  [conditions](https://dictionary.cambridge.org/grammar/british-grammar/conditionals-if)
+  and [deadlines](https://dictionary.cambridge.org/grammar/british-grammar/by)
+  inform the supply request, conditional offer and action notes.
+- [Fathi et al. (2019)](https://doi.org/10.7575/aiac.ijalel.v.8n.3p.110)
+  motivates structured self-review. This does not validate automated
+  grading of a learner's own writing.
+
 ## Evidence for teaching decisions
 
 | Publication | Finding and scope |

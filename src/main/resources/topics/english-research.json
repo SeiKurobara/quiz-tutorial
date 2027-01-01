@@ -1,5 +1,79 @@
 {
-  "reviewed":"2026-12-31",
+  "reviewed":"2027-01-01",
+  "business":[
+    {
+      "lesson":"english-count","title":"Workplace conversation · Supply desk",
+      "guide":"At the supply desk, say how many items you need, then name the item. One box is a single box. Two boxes means 2. Three boxes means 3. End with please.",
+      "decision":{"prompt":"You need 2 boxes. Which quantity should you ask for?","choices":["One box","Two boxes","Three boxes"],"answer":"Two boxes"},
+      "feedback":"Two means 2. Use boxes when you need more than one.",
+      "task":{"prompt":"A colleague asks: How many boxes do you need? Write a short reply asking for 3 boxes. Then say it aloud.",
+        "checklist":["I wrote three.","I used boxes.","I added please."],"model":"Three boxes, please."},
+      "refs":["numbers","requests","work"]
+    },
+    {
+      "lesson":"english-message","title":"Shift handover · Leave a note",
+      "guide":"A handover tells the next person what is done and what is still needed. Packed means ready in a box. Sent means the parcel has left. Waiting means a step is still open. Name the next action and who will do it.",
+      "decision":{"prompt":"The parcel is in its box but still on the desk. Which status is accurate for packing?","choices":["Sent","Waiting","Packed"],"answer":"Packed"},
+      "feedback":"Packing is finished. You cannot say the parcel has left.",
+      "task":{"prompt":"Tell Lee that two lamps are packed. Ask Lee to print the label. The courier has not collected them.",
+        "checklist":["I named the two lamps.","I said they are packed.","I asked Lee to print the label.","I did not claim dispatch."],"model":"Lee, the two lamps are packed. Please print the label. The courier has not collected them yet."},
+      "refs":["requests","work","self-review"]
+    },
+    {
+      "lesson":"english-email","title":"Professional email · Request a quote",
+      "guide":"Use a specific subject, a greeting, a clear request and a closing. A quote states a proposed price. An order asks the seller to supply goods. A receipt records payment. By Friday includes Friday.",
+      "decision":{"prompt":"You want to compare prices before deciding. What should you request?","choices":["A quote","A receipt","An order"],"answer":"A quote"},
+      "feedback":"A quote lets you compare costs without placing an order.",
+      "task":{"prompt":"Email a supplier for the price of 12 chairs including delivery. Ask for a reply by Tuesday. Do not order yet.",
+        "checklist":["I gave a clear subject and greeting.","I requested a price for 12 chairs.","I included delivery.","I gave the reply deadline.","I closed politely."],"model":"Subject: Quote for 12 chairs\nDear Sales Team,\nCould you send a quote for 12 chairs, including delivery, by Tuesday? We are comparing prices.\nKind regards,\nSam"},
+      "refs":["business-email","deadline","work","self-review"]
+    },
+    {
+      "lesson":"english-if","title":"Negotiation · Make a conditional offer",
+      "guide":"An offer names what you can give and what you need in return. If introduces a condition. Because introduces a reason. Although introduces a contrast. Ask the other party to confirm before treating an offer as an agreement.",
+      "decision":{"prompt":"Which word makes the price depend on collection? ___ you collect the order, we can reduce the price.","choices":["Although","If","Because"],"answer":"If"},
+      "feedback":"If leaves collection open. Because would present collection as a reason already accepted.",
+      "task":{"prompt":"The order costs 80 including delivery. Offer a total of 70 only if the buyer collects on Monday. Ask whether that works.",
+        "checklist":["I gave both totals.","I linked 70 to Monday collection.","I asked for confirmation."],"model":"The total with delivery is 80. If you collect on Monday, we can offer a total of 70. Would that work for you?"},
+      "refs":["conditions","requests","work"]
+    },
+    {
+      "lesson":"english-report","title":"Meetings · Confirm action items",
+      "guide":"Separate decisions from proposals. Agreed records a decision. Suggested leaves an idea open. Deferred means the decision will come later. For each action give an owner, a task and a deadline.",
+      "decision":{"prompt":"No vote was taken on moving offices. Someone raised the idea. Which label fits?","choices":["Deferred","Agreed","Suggested"],"answer":"Suggested"},
+      "feedback":"The idea was raised. There is no evidence of agreement or a decision to postpone it.",
+      "task":{"prompt":"Write meeting notes. The team chose Room 4 for training. Ali will book it by Thursday. Recording the session was only an idea.",
+        "checklist":["I named the agreed room.","I assigned the booking to Ali.","I included Thursday.","I left recording undecided."],"model":"Agreed: Training will take place in Room 4.\nAction: Ali will book the room by Thursday.\nSuggested: Record the session. No decision yet."},
+      "refs":["business-email","deadline","work"]
+    },
+    {
+      "lesson":"english-opinion","title":"Presentations · Explain a change",
+      "guide":"Open with the point, compare two labelled figures and close with a next step. From 10 to 14 is an increase of 4. A rise describes the change; a cause explains why. A comparison alone does not establish a cause.",
+      "decision":{"prompt":"Orders moved from 10 to 14. How many additional orders were there?","choices":["14","10","4"],"answer":"4"},
+      "feedback":"Subtract the starting value from the ending value: 14 minus 10 is 4.",
+      "task":{"prompt":"Draft a short spoken update for a team. Returns fell from 9 in May to 6 in June. A new label appeared in June. Suggest a check before crediting the label. Rehearse aloud.",
+        "checklist":["I stated the direction of change.","I labelled both monthly counts.","I avoided claiming a cause.","I proposed a check."],"model":"Returns fell by three, from nine in May to six in June. We introduced a new label in June, but we do not yet know why returns fell. Let’s compare the reasons customers gave in both months."},
+      "refs":["numbers","work","self-review"]
+    },
+    {
+      "lesson":"english-reply","title":"Interviews · Describe a result",
+      "guide":"Structure an example with STAR: Situation gives context, Task states your responsibility, Action explains what you did, and Result describes the outcome or lesson. Give specific evidence and keep the answer conversational.",
+      "decision":{"prompt":"Which part is illustrated by “I sorted the requests by urgency”?","choices":["Action","Result","Situation"],"answer":"Action"},
+      "feedback":"Sorting is what the speaker did. The effect of sorting would be the result.",
+      "task":{"prompt":"Answer: Tell me about a time you solved a problem. Use this fictional case: three double bookings, your job to fix the schedule, calls to customers and new times agreed for all three. Then practise aloud.",
+        "checklist":["I explained the conflict.","I named my responsibility.","I described my own action.","I reported the actual outcome."],"model":"We had three double bookings. I was responsible for fixing the schedule. I called the customers and offered alternative times. All three agreed to new slots."},
+      "refs":["star","work","self-review"]
+    },
+    {
+      "lesson":"english-proposal","title":"Business writing · Recommend a trial",
+      "guide":"A decision brief distinguishes evidence, a recommendation and a way to evaluate it. May signals a possible outcome. Will makes a stronger prediction. Must signals a requirement. A small survey cannot guarantee future demand.",
+      "decision":{"prompt":"Only five customers replied. Which word keeps a prediction tentative? Longer hours ___ help.","choices":["Will","Must","May"],"answer":"May"},
+      "feedback":"May expresses possibility without turning a small sample into a promise.",
+      "task":{"prompt":"Write to a manager. Four of six callers wanted evening support. Recommend a two-week trial, flag the sample size and suggest a measure of demand.",
+        "checklist":["I reported four of six.","I noted the limited evidence.","I proposed a two-week trial.","I specified what to count."],"model":"Four of six callers asked for evening support. This small sample may not reflect all customers. I recommend a two-week trial. Count evening calls each day before deciding whether to extend the service."},
+      "refs":["business-email","work","self-review"]
+    }
+  ],
   "workshops":{
     "english-editor":{
       "prompt":"Correct a public headline: All trains cancelled. The station log provisionally lists three of twelve trains delayed by 20 minutes. No cancellations are recorded. The next update is due at 16:00. Write for passengers.",
@@ -240,6 +314,8 @@
     {"id":"listening","kind":"Research","citation":"Birulés-Muntané & Soto-Faraco (2016). Watching Subtitled Films Can Help Learning Foreign Languages.","url":"https://doi.org/10.1371/journal.pone.0158409","finding":"Intermediate Spanish learners improved listening more with English subtitles. Vocabulary differences were inconclusive."},
     {"id":"speech","kind":"Research","citation":"Saito (2021). What Characterizes Comprehensible and Native-Like Pronunciation among English-as-a-Second-Language Speakers?","url":"https://eric.ed.gov/?id=EJ1316182","finding":"Training benefited comprehensibility more than native-like pronunciation."},
     {"id":"transfer","kind":"Research","citation":"Tanpoco, Rillo & Alieto (2019). Filipino to English Transfer Errors in Writing among College Students.","url":"https://eric.ed.gov/?id=ED604324","finding":"Verb, pronoun and preposition errors appeared in this college sample. Assess each learner individually."},
+    {"id":"business-email","kind":"Language","citation":"British Council LearnEnglish. English for emails.","url":"https://learnenglish.britishcouncil.org/business-english/english-emails","finding":"Practise organising enquiries and arrangements, choosing openings and closings, and checking the message."},
+    {"id":"star","kind":"Language","citation":"National Careers Service. The STAR method.","url":"https://nationalcareers.service.gov.uk/careers-advice/interview-advice/the-star-method","finding":"Use a brief situation, task, action and result to show a skill in an interview."},
     {"id":"work","kind":"Research","citation":"Spence & Liu (2013). Engineering English and the High-Tech Industry.","url":"https://doi.org/10.1016/j.esp.2012.11.003","finding":"Engineers at one Taiwanese company used email, reports, meetings and presentations."}
   ]
 }

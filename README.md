@@ -148,6 +148,13 @@ involved. The ten unmodified recordings are from the [Free Spoken Digit
 Dataset v1.0.9](https://github.com/Jakobovski/free-spoken-digit-dataset/tree/v1.0.9)
 by Zohar Jackson and contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
+**Courses → English → Business English** offers eight optional workplace
+scenarios, from requesting supplies to presenting a recommendation.
+Choose a response, read the feedback, then draft your own message or
+rehearse an answer. Compare with a model and revise using a checklist.
+Each scenario opens with its linked English lesson. Drafts stay in this
+window; practice does not change course grades or checkpoints.
+
 ### English skill labs
 
 Open **Courses → English → Practise unlocked English skills**. Choose
