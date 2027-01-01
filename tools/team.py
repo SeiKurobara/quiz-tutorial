@@ -312,7 +312,7 @@ def dispatch(job, models, fixture=False, *, key=None, tokens=None):
     return False
 
 
-def evaluate(live, saved=None):
+def evaluate(live, saved=None, phase2=False):
     import screen
     revision = git(TOOLS, "rev-parse", "HEAD")
     if saved:
@@ -330,7 +330,11 @@ def evaluate(live, saved=None):
             workers[route] = validate(dict(worker=worker, branch=branch, task="Qualification"))
             if git(TOOLS, "diff", "--name-only", workers[route][2], revision, "--", "src"):
                 raise ValueError("Stale evaluation sources")
-    screen.screen(STATE, revision, workers, live)
+    if phase2:
+        import qualification
+        qualification.qualify(STATE, revision, workers, live)
+    else:
+        screen.screen(STATE, revision, workers, live)
 
 
 def review(action, key):
@@ -358,14 +362,14 @@ def main():
     workflows = ["plan", "inspect", "advance", "verify", "repair"]
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["status", "check", "run", "simulate", "replay", "accept", "reject",
-                                           "screen", "results", *workflows])
+                                           "screen", "results", "qualify", "qualification-results", *workflows])
     parser.add_argument("--id")
     parser.add_argument("--tokens", type=int)
     args = parser.parse_args()
     if args.tokens is not None and not 128 <= args.tokens <= 4096:
         parser.error("Expected 128 to 4096 tokens")
-    if args.action in ("screen", "results"):
-        evaluate(args.action == "screen", args.id)
+    if args.action in ("screen", "results", "qualify", "qualification-results"):
+        evaluate(args.action in ("screen", "qualify"), args.id, args.action in ("qualify", "qualification-results"))
         return
     if args.action == "status":
         for worker in ROLES:

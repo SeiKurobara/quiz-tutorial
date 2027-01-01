@@ -96,9 +96,13 @@ def available_ram():
 
 
 def api(operation, body=None):
+    return loopback(11434, operation, body)
+
+
+def loopback(port, operation, body=None):
     if operation not in {"tags", "ps", "show", "chat"}:
         raise ValueError("Unknown Ollama operation")
-    conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=120 if operation == "chat" else 15)
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=120 if operation == "chat" else 15)
     try:
         conn.request("GET" if body is None else "POST", "/api/" + operation,
                      None if body is None else canonical(body).encode(), {"Content-Type": "application/json"})
@@ -118,11 +122,12 @@ def api(operation, body=None):
         conn.close()
 
 
-def candidates(route, trial=None):
+def candidates(route, trial=None, transport=None):
     """An explicit trial is reserved for the host's fixed evaluation matrix."""
+    request = transport or api
     names = [trial] if trial else list(CONFIG["routes"][route])
-    loaded = {m["name"]: m for m in api("ps")["models"]}
-    tags = {m["name"]: m for m in api("tags")["models"]}
+    loaded = {m["name"]: m for m in request("ps")["models"]}
+    tags = {m["name"]: m for m in request("tags")["models"]}
     if not trial and route in CONFIG["prefer_loaded"]:
         names.sort(key=lambda m: m not in loaded)
     for name in names:
@@ -133,11 +138,11 @@ def candidates(route, trial=None):
                 or tag.get("details", {}).get("quantization_level") != spec["quant"]
                 or tag.get("remote_model") or tag.get("remote_host")):
             continue
-        info = api("show", {"model": name})
+        info = request("show", {"model": name})
         if (info.get("remote_model") or info.get("remote_host") or "tools" not in info.get("capabilities", [])
                 or not info.get("model_info", {}).get("general.architecture")):
             continue
-        current = {m["name"]: m for m in api("ps")["models"]}
+        current = {m["name"]: m for m in request("ps")["models"]}
         warm = name in current
         if not trial and spec.get("warm_only") and not warm:
             continue
@@ -198,19 +203,29 @@ def extract(reply, name, tool):
 
 
 def run(route, task, revision, tool, example, check, events, *, trial=None, seed=None, transport=api,
-        pool=None, tokens=None):
+        pool=None, tokens=None, context=None, structured=False):
     """One bounded phase. `check` is a pure host validator; no model-selected IO."""
     limits = CONFIG["limits"]
+    if (context is not None or structured) and not trial:
+        raise ValueError("Experimental settings require a pinned evaluation candidate")
+    if context is not None and context not in (4096, 8192, 16384):
+        raise ValueError("Unsupported evaluation context")
     definition = contract(tool, example, "Submit only this artifact. Shape example: " + canonical(example))
     seen, attempts, transient, correction = set(), 0, 0, ""
-    for index, (name, resources) in enumerate(pool if pool is not None else candidates(route, trial)):
+    for index, (name, resources) in enumerate(pool if pool is not None else candidates(route, trial, transport)):
         spec = CONFIG["models"][name]
         options = dict(CONFIG["options"])
+        if context:
+            options["num_ctx"] = context
         if seed is not None:
             options["seed"] = seed
         if tokens is not None:
             options["num_predict"] = tokens
         system = CONFIG["base"] + " " + spec["prompt"]
+        if structured:
+            system = ("Return a single JSON data record. No prose, tools, commands or code. "
+                      "Read the rule, check boundaries and field types. Schema example for types only: "
+                      + canonical(example) + ". " + spec["prompt"])
         if not trial:
             system += " For any failure, provide only the missing artifact. Do not guess the result of a test."
         errors = 0
@@ -220,6 +235,9 @@ def run(route, task, revision, tool, example, check, events, *, trial=None, seed
                 messages.append({"role": "user", "content": correction})
             payload = dict(model=name, messages=messages, tools=[definition], think=False, stream=False,
                            keep_alive=CONFIG["keep_alive"], options=options)
+            if structured:
+                del payload["tools"]
+                payload["format"] = definition["function"]["parameters"]
             # Conservative bound for source excerpts, schemas, corrections and response reserve.
             if len(canonical(payload).encode()) > 2 * (options["num_ctx"] - options["num_predict"] - 256):
                 raise Blocked("Split assignment: exceeds local context budget")
@@ -241,7 +259,16 @@ def run(route, task, revision, tool, example, check, events, *, trial=None, seed
                 event["done_reason"] = str(reply.get("done_reason"))[:32]
                 if (reply.get("prompt_eval_count", 0) + reply.get("eval_count", 0)) >= options["num_ctx"]:
                     raise Blocked("Context full; split assignment")
-                args = extract(reply, name, tool)
+                if structured:
+                    msg = reply.get("message")
+                    if (reply.get("model") != name or reply.get("done") is not True
+                            or reply.get("done_reason") != "stop" or not isinstance(msg, dict)
+                            or msg.get("role") != "assistant" or msg.get("tool_calls")
+                            or not isinstance(msg.get("content"), str)):
+                        raise ValueError("Expected complete JSON data without calls")
+                    args = strict_json(msg["content"])
+                else:
+                    args = extract(reply, name, tool)
                 identity = fingerprint([revision, tool, args])
                 event["submission"] = identity
                 if identity in seen:
@@ -272,7 +299,7 @@ def run(route, task, revision, tool, example, check, events, *, trial=None, seed
                         seen.add(invalid)
                 event["error"] = str(exc)[:200]
                 correction = ("Rejected: " + event["error"] + ". Correct only this operation. "
-                              "Use the tool example's field types. Remaining calls: " + str(limits["responses"] - attempts))
+                              "Use the example's field types. Remaining calls: " + str(limits["responses"] - attempts))
                 if identity:
                     correction += " Previous arguments: " + canonical(args)[:480]
                 errors += 1
