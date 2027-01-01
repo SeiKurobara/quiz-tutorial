@@ -102,7 +102,8 @@ def stage(folder, live, ticket, rule, values, phase, model, seed, guided, previo
     return submit(folder, live, ticket, values, phase, model, seed, previous, worker, task, example, validate)
 
 
-def submit(folder, live, ticket, values, phase, model, seed, previous, worker, task, example, validate):
+def submit(folder, live, ticket, values, phase, model, seed, previous, worker, task, example, validate,
+           *, retain=False):
     path = folder / f"{ticket}-{phase}.json"
     tool = "submit_" + phase
     task = f"Read-only assignment: {worker}. Host stores {folder}/*-{phase}.json.\n" + task
@@ -111,11 +112,15 @@ def submit(folder, live, ticket, values, phase, model, seed, previous, worker, t
         if not live:
             raise ai.Blocked("Missing receipt " + path.name)
         row = dict(identity=identity, events=[], passed=False)
+        def checked(data):
+            if retain:
+                row.setdefault("proposals", []).append(data)
+            validate(data)
         try:
             route_name = {"repair": "debugging", "qa": "qa", "docs": "documentation",
                           "explanation": "documentation", "diagnosis": "debugging"}[phase]
             data = ai.run(route_name, task, folder.name, tool, example,
-                          validate, row["events"], trial=model, seed=seed)
+                          checked, row["events"], trial=model, seed=seed)
             row.update(passed=True, data=data)
         except ai.Blocked:
             if not row["events"] or not row["events"][-1].get("error"):
@@ -123,6 +128,17 @@ def submit(folder, live, ticket, values, phase, model, seed, previous, worker, t
         q.save(path, row)
     row = ai.strict_json(path.read_bytes())
     events = row["events"]
+    if retain:
+        proposals = row.get("proposals", [])
+        observed = [e.get("submission") for e in events]
+        for proposal in proposals:
+            ai.validate_shape(proposal, example)
+            fingerprint = ai.fingerprint([folder.name, tool, proposal])
+            if fingerprint not in observed:
+                raise ai.Blocked("Unrecorded candidate")
+            observed = observed[observed.index(fingerprint)+1:]
+        if row["passed"] and (not proposals or proposals[-1] != row["data"]):
+            raise ai.Blocked("Missing final proposal")
     if (row["identity"] != identity or not events or any(
             e["model"] != model or e["digest"] != ai.CONFIG["models"][model]["digest"] for e in events)
             or row["passed"] is not bool(events[-1].get("accepted_shape"))

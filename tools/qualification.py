@@ -88,7 +88,7 @@ RULES = (
 
 
 def vectors(jar, rules=RULES, probe="BehaviorProbe"):
-    if probe not in ("BehaviorProbe", "HybridProbe"):
+    if probe not in ("BehaviorProbe", "HybridProbe", "AssistanceProbe"):
         raise ai.Blocked("Unknown reference probe")
     if hashlib.sha256(jar.read_bytes()).hexdigest() != JAR_HASH:
         raise ai.Blocked("Expected the reviewed RC.14.0 UAT jar")
