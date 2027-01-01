@@ -96,19 +96,24 @@ def check(rule, values, phase, guided, data):
 
 
 def stage(folder, live, ticket, rule, values, phase, model, seed, guided, previous, patch, worker):
-    path = folder / f"{ticket}-{phase}.json"
     task, example = assignment(rule, phase, guided, patch)
+    def validate(data):
+        check(rule, values, phase, guided, data)
+    return submit(folder, live, ticket, values, phase, model, seed, previous, worker, task, example, validate)
+
+
+def submit(folder, live, ticket, values, phase, model, seed, previous, worker, task, example, validate):
+    path = folder / f"{ticket}-{phase}.json"
     tool = "submit_" + phase
     task = f"Read-only assignment: {worker}. Host stores {folder}/*-{phase}.json.\n" + task
     identity = ai.fingerprint([folder.name, ticket, phase, task, example, model, seed, previous, values, ai.CONFIG])
-    def validate(data):
-        check(rule, values, phase, guided, data)
     if not path.exists():
         if not live:
             raise ai.Blocked("Missing receipt " + path.name)
         row = dict(identity=identity, events=[], passed=False)
         try:
-            route_name = {"repair": "debugging", "qa": "qa", "docs": "documentation"}[phase]
+            route_name = {"repair": "debugging", "qa": "qa", "docs": "documentation",
+                          "explanation": "documentation", "diagnosis": "debugging"}[phase]
             data = ai.run(route_name, task, folder.name, tool, example,
                           validate, row["events"], trial=model, seed=seed)
             row.update(passed=True, data=data)

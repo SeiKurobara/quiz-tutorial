@@ -312,7 +312,7 @@ def dispatch(job, models, fixture=False, *, key=None, tokens=None):
     return False
 
 
-def evaluate(live, saved=None, phase2=False, phase3=False, review=None):
+def evaluate(live, saved=None, phase2=False, phase3=False, review=None, hybrid=False):
     import screen
     revision = git(TOOLS, "rev-parse", "HEAD")
     if saved:
@@ -330,7 +330,10 @@ def evaluate(live, saved=None, phase2=False, phase3=False, review=None):
             workers[route] = validate(dict(worker=worker, branch=branch, task="Qualification"))
             if git(TOOLS, "diff", "--name-only", workers[route][2], revision, "--", "src"):
                 raise ValueError("Stale evaluation sources")
-    if phase3:
+    if hybrid:
+        import hybrid as experiment
+        experiment.evaluate(STATE, revision, workers, live)
+    elif phase3:
         import reliability
         reliability.evaluate(STATE, revision, workers, live, review)
     elif phase2:
@@ -366,13 +369,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["status", "check", "run", "simulate", "replay", "accept", "reject",
                                            "screen", "results", "qualify", "qualification-results",
-                                           "reliability", "reliability-results", *workflows])
+                                           "reliability", "reliability-results", "hybrid", "hybrid-results", *workflows])
     parser.add_argument("--reviewed")
     parser.add_argument("--id")
     parser.add_argument("--tokens", type=int)
     args = parser.parse_args()
     if args.reviewed and args.action != "reliability-results":
         parser.error("Only offline reliability-results accepts a review fingerprint")
+    if args.action in ("hybrid", "hybrid-results"):
+        evaluate(args.action == "hybrid", args.id, hybrid=True)
+        return
     if args.action in ("reliability", "reliability-results"):
         evaluate(args.action == "reliability", args.id, phase3=True, review=args.reviewed)
         return

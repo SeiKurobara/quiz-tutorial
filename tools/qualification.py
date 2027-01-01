@@ -87,21 +87,23 @@ RULES = (
 )
 
 
-def vectors(jar):
+def vectors(jar, rules=RULES, probe="BehaviorProbe"):
+    if probe not in ("BehaviorProbe", "HybridProbe"):
+        raise ai.Blocked("Unknown reference probe")
     if hashlib.sha256(jar.read_bytes()).hexdigest() != JAR_HASH:
         raise ai.Blocked("Expected the reviewed RC.14.0 UAT jar")
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(["javac", "-proc:none", "-cp", jar, "-d", tmp, TOOLS / "evaluation/BehaviorProbe.java"],
+        subprocess.run(["javac", "-proc:none", "-cp", jar, "-d", tmp, TOOLS / f"evaluation/{probe}.java"],
                        check=True, timeout=45)
-        lines = subprocess.check_output(["java", "-cp", tmp + os.pathsep + str(jar), "BehaviorProbe"],
+        lines = subprocess.check_output(["java", "-cp", tmp + os.pathsep + str(jar), probe],
                                         text=True, timeout=30).splitlines()
-    data = {rule.name: [] for rule in RULES}
+    data = {rule.name: [] for rule in rules}
     for line in lines:
         name, x, value = line.split()
         if int(x) != len(data[name]):
             raise ai.Blocked("Missing reference case")
         data[name].append(int(value))
-    for rule in RULES:
+    for rule in rules:
         if len(data[rule.name]) != rule.domain + 1:
             raise ai.Blocked("Incomplete reference vectors")
         if not any(rule.apply(rule.broken, x) != y for x, y in enumerate(data[rule.name])):
