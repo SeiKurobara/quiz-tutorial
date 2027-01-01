@@ -554,6 +554,67 @@ class MainFrameIT {
         });
     }
 
+    @Test void audioLabSupportsTranscriptSelfReviewAndLocalDraftWithoutAwardingCredit() throws Exception {
+        onEdt(() -> {
+            click("nav.COURSES");
+            click("course.english");
+            var before = context.progress().current();
+            labDialog("course.audio", dialog -> {
+                var answer = (JTextField)find(dialog, "audio.answer");
+                var text = (javax.swing.JTextArea)find(dialog, "audio.prompt");
+                var mode = (JComboBox<?>)find(dialog, "audio.mode");
+                answer.setText("6");
+                answer.postActionEvent();
+                assertThat(text.getText()).contains("Try again");
+                ((AbstractButton)find(dialog, "audio.transcript")).doClick(0);
+                answer.setText(text.getText().split("Recording: ")[1].substring(0, 1));
+                answer.postActionEvent();
+                assertThat(text.getText()).contains("Correct");
+                answer.setText("unfinished");
+                mode.setSelectedIndex(1);
+                assertThat(answer.isVisible()).isFalse();
+                ((AbstractButton)find(dialog, "audio.review")).doClick(0);
+                assertThat(text.getText()).contains("Example:", "please.");
+                mode.setSelectedIndex(2);
+                assertThat(text.getText()).contains("Repeat the word");
+            });
+            labDialog("course.audio", dialog -> {
+                ((JComboBox<?>)find(dialog, "audio.mode")).setSelectedIndex(0);
+                var answer = (JTextField)find(dialog, "audio.answer");
+                assertThat(answer.getText()).isEqualTo("unfinished");
+                ((AbstractButton)find(dialog, "audio.next")).doClick(0);
+                assertThat(answer.getText()).isEmpty();
+            });
+            assertThat(context.progress().current()).isEqualTo(before);
+        });
+    }
+
+    @Test void audioDeviceFailureLeavesTranscriptAndReplayAvailable() throws Exception {
+        var failed = new java.util.concurrent.CountDownLatch(1);
+        var offEdt = new java.util.concurrent.atomic.AtomicBoolean();
+        var ref = new java.util.concurrent.atomic.AtomicReference<EnglishAudioDialog>();
+        onEdt(() -> {
+            var dialog = new EnglishAudioDialog(frame, new EnglishAudioDialog.Session(), 18, resource -> {
+                offEdt.set(!SwingUtilities.isEventDispatchThread());
+                throw new javax.sound.sampled.LineUnavailableException();
+            });
+            ref.set(dialog);
+            find(dialog, "audio.status").addPropertyChangeListener("text", e -> {
+                if (e.getNewValue().toString().contains("unavailable")) failed.countDown();
+            });
+            ((AbstractButton)find(dialog, "audio.play")).doClick(0);
+        });
+        assertThat(failed.await(5, TimeUnit.SECONDS)).isTrue();
+        assertThat(offEdt.get()).isTrue();
+        onEdt(() -> {
+            var dialog = ref.get();
+            assertThat(find(dialog, "audio.play").isEnabled()).isTrue();
+            ((AbstractButton)find(dialog, "audio.transcript")).doClick(0);
+            assertThat(((javax.swing.JTextArea)find(dialog, "audio.prompt")).getText()).contains("Recording:");
+            dialog.dispose();
+        });
+    }
+
     @Test void englishLabOffersOnlyUnlockedPracticeAndRetainsAnUnfinishedAnswer() throws Exception {
         onEdt(() -> {
             click("nav.COURSES");

@@ -1,11 +1,11 @@
-# DevLearn 1.0.0-rc.13.8 acceptance walkthrough
+# DevLearn 1.0.0-rc.13.9 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
 
 ```powershell
 $profileDir = Join-Path $env:TEMP ("devlearn-uat-" + [guid]::NewGuid())
-java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.8.jar
+java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.13.9.jar
 ```
 
 Reuse the same `$profileDir` for the restart check. The first launch should
@@ -14,6 +14,8 @@ after downloading the artifact if testing offline.
 
 | Step | Expected result |
 | --- | --- |
+| Open Courses → English → Listen and speak. Play both voices on one number. Enter `6`, then use Transcript and enter the displayed digit. | Same number in both voices. Retry feedback, then confirmation. Without output hardware the transcript remains available. |
+| Switch to Speaking, request tickets and choose Self-check. Try Pronunciation. Return to Listening and choose Next number. | Model request and sound cue match the number. Next clears the answer. No microphone prompt, grade or checkpoint. |
 | On a fresh profile, open Courses → English → Practise unlocked English skills. Enter `two` for one ticket, then `one`. | Only Vocabulary is available. Enter gives a hint, then a worked example. No progress is recorded. |
 | Choose Next, type `tw`, close and reopen. Show answer, then open the lesson. | The unfinished answer survives closing. The example shows `two`. The linked lesson opens. |
 | Finish B1 and open Reconstruct a missed connection. Compare the order of arrival and departure. | The coach left first. The five questions include a new context using `had gone`. |

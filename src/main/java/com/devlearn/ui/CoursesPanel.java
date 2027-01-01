@@ -48,10 +48,12 @@ public final class CoursesPanel extends JPanel {
     private com.devlearn.curriculum.EnglishResearch english;
     private final Map<String, MessageWorkshop> workshops = new java.util.HashMap<>();
     private EnglishSkillLab skillLab = new EnglishSkillLab();
+    private EnglishAudioDialog.Session audio = new EnglishAudioDialog.Session();
     void resetDraft() {
         workshops.values().forEach(MessageWorkshop::clearDraft);
         workshops.clear();
         skillLab = new EnglishSkillLab();
+        audio = new EnglishAudioDialog.Session();
     }
     void connectEnglish(com.devlearn.curriculum.EnglishResearch registry) { english = registry; }
     void connectDocker(DockerLab lab) { dockerLab=lab; }
@@ -223,6 +225,11 @@ public final class CoursesPanel extends JPanel {
                 new EnglishLabDialog(SwingUtilities.getWindowAncestor(this), skillLab, fontSize,
                         this::openLesson).setVisible(true);
             }));
+            if (lessons.stream().anyMatch(l -> l.id().equals("english-count")) && path.unlocked("english-count")) {
+                card.add(button("course.audio", "Listen and speak · Numbers 1–5", () ->
+                        new EnglishAudioDialog(SwingUtilities.getWindowAncestor(this), audio, fontSize,
+                                EnglishAudioDialog::playClip).setVisible(true)));
+            }
             var results = progress.current().englishDiagnostic();
             card.add(button("course.diagnostic", results.isEmpty() ? "Try the optional starter check" : "Retake starter check", () -> {
                 new EnglishCheck(SwingUtilities.getWindowAncestor(this), item, english, path, progress,

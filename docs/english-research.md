@@ -207,6 +207,28 @@ They alternate available topics within a skill, informed by the grammar
 research above. These design choices have not been independently validated
 for every skill. All prompts reuse the source lesson’s answer evidence.
 
+## RC.13.9: Listening, speaking and pronunciation
+
+The unlocked `english-count` lesson supplies all five quantities and the
+ticket context. Listening accepts digits as well as words, reducing the
+need to spell. The spoken request and pronunciation check use self-review.
+Listening feedback does not measure production, and a transcript-assisted
+answer is not evidence of unaided listening.
+
+[Logan, Lively & Pisoni (1991)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3518834/)
+studied six Japanese listeners identifying English /r/ and /l/ with varied
+natural speech and feedback. This informs the option to hear the same
+target in two voices, not a claim that five digits reproduce their results.
+The self-check prioritizes intelligibility over accent imitation following
+[Saito (2021)](https://eric.ed.gov/?id=EJ1316182).
+
+Audio source checked 2027-01-01: [Free Spoken Digit Dataset v1.0.9,
+Zohar Jackson and contributors](https://github.com/Jakobovski/free-spoken-digit-dataset/tree/2b2c7c40d93a401feccf428247dcd2317431fdd6/recordings).
+The ten files `{1…5}_{jackson,nicolas}_0.wav` are unmodified, verified
+against the source Git blobs, and remain under
+[Creative Commons Attribution-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/).
+The lab’s Sources button provides attribution offline.
+
 ## Evidence for teaching decisions
 
 | Publication | Finding and scope |

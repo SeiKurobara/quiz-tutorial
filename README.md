@@ -140,6 +140,14 @@ checkpoints are complete. The seven level labels organise the curriculum.
 Quiz results do not certify proficiency. Listening, speaking and
 pronunciation remain unassessed by these written tasks.
 
+Open **Courses → English → Listen and speak · Numbers 1–5** for offline
+practice. Play a number in either voice, enter a digit or word, then try
+ordering tickets aloud. Pronunciation mode includes a sound cue for each
+number. Transcript works without speakers. No microphone or grades are
+involved. The ten unmodified recordings are from the [Free Spoken Digit
+Dataset v1.0.9](https://github.com/Jakobovski/free-spoken-digit-dataset/tree/v1.0.9)
+by Zohar Jackson and contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 ### English skill labs
 
 Open **Courses → English → Practise unlocked English skills**. Choose
