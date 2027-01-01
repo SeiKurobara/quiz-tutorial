@@ -377,13 +377,19 @@ def main():
                                            "screen", "results", "qualify", "qualification-results",
                                            "reliability", "reliability-results", "hybrid", "hybrid-results",
                                            "hybrid-check", "assist", "assist-results", "assist-replay",
-                                           "independent", "independent-results", *workflows])
+                                           "independent", "independent-results", "study-check", *workflows])
     parser.add_argument("--reviewed")
     parser.add_argument("--id")
     parser.add_argument("--tokens", type=int)
     args = parser.parse_args()
-    if args.reviewed and args.action != "reliability-results":
-        parser.error("Only offline reliability-results accepts a review fingerprint")
+    if args.reviewed and args.action not in ("reliability-results", "study-check"):
+        parser.error("Only offline review commands accept a review fingerprint")
+    if args.action == "study-check":
+        if not re.fullmatch("[a-f0-9]{40}", args.id or "") or not re.fullmatch("[a-f0-9]{64}", args.reviewed or ""):
+            parser.error("study-check requires --id <trial commit> and --reviewed <draft fingerprint>")
+        import study_check
+        study_check.verify(sys.modules[__name__], args.id, args.reviewed)
+        return
     if args.action in ("independent", "independent-results"):
         evaluate(args.action == "independent", args.id, independent=True)
         return

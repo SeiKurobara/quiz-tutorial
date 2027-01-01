@@ -5,9 +5,26 @@ from unittest.mock import patch
 
 import independent as p
 import local_ai as ai
+import study_check
 
 
 class IndependentTests(unittest.TestCase):
+    def test_red_requires_each_named_assertion_not_merely_a_nonzero_exit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = Path(tmp) / "TEST-StudyBatchTest.xml"
+            cases = ['<testcase classname="StudyBatchTest" name="' + name +
+                     '"><failure type="org.opentest4j.AssertionFailedError"/></testcase>'
+                     for name in study_check.TESTS]
+            def write(rows):
+                report.write_text("<testsuite>" + "".join(rows) + "</testsuite>")
+            write(cases)
+            self.assertEqual(study_check.confirm(report, 1, False)["failures"], 6)
+            self.assertRaises(ai.Blocked, study_check.confirm, report, 0, True)
+            write(cases[:-1])
+            self.assertRaises(ai.Blocked, study_check.confirm, report, 1, False)
+            write([cases[0].replace("failure", "error"), *cases[1:]])
+            self.assertRaises(ai.Blocked, study_check.confirm, report, 1, False)
+
     def test_single_is_strict_even_for_malformed_or_transient_responses(self):
         for response in ({"done": False}, OSError("interrupted")):
             events = []
