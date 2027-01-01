@@ -126,3 +126,8 @@ The [Phase 5 report](repair-assistance.md) compares bounded repair search,
 selective fallback and a no-model control on withheld Java inputs. `assist`
 requires separate owner authorization; `assist-results` and `assist-replay`
 are offline.
+
+[Phase 6](independent-qualification.md) tests one-response repair on new
+fixtures and lead-written Java integration in a disposable Maven project.
+`independent` is a live batch requiring separate owner authorization.
+`independent-results` and `study-check` run without inference.
