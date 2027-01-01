@@ -369,13 +369,21 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["status", "check", "run", "simulate", "replay", "accept", "reject",
                                            "screen", "results", "qualify", "qualification-results",
-                                           "reliability", "reliability-results", "hybrid", "hybrid-results", *workflows])
+                                           "reliability", "reliability-results", "hybrid", "hybrid-results",
+                                           "hybrid-check", *workflows])
     parser.add_argument("--reviewed")
     parser.add_argument("--id")
     parser.add_argument("--tokens", type=int)
     args = parser.parse_args()
     if args.reviewed and args.action != "reliability-results":
         parser.error("Only offline reliability-results accepts a review fingerprint")
+    if args.action == "hybrid-check":
+        import hybrid
+        if args.id or args.tokens is not None:
+            parser.error("hybrid-check accepts a JSON candidate on stdin only")
+        job = local_ai.strict_json(sys.stdin.buffer.read())
+        print(json.dumps(hybrid.check_candidate(STATE, job)))
+        return
     if args.action in ("hybrid", "hybrid-results"):
         evaluate(args.action == "hybrid", args.id, hybrid=True)
         return

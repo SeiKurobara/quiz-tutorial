@@ -10,6 +10,22 @@ import local_ai as ai
 
 
 class HybridTests(unittest.TestCase):
+    def test_diagnosis_cannot_just_echo_failure(self):
+        repair = dict(events=[dict(error="Test failed at x=1: expected 14, observed 16.")])
+        row = dict(passed=True, data=dict(note="TEST failed at x=1, expected 14 observed 16!"))
+        self.assertEqual(h.note_status(row, repair), "rejected_echo")
+        row["data"]["note"] = "The denominator may be missing the final quiz."
+        self.assertEqual(h.note_status(row, repair), "needs_review")
+
+    def test_offline_check_only_accepts_known_data(self):
+        with patch.object(h, "reference", return_value={"streak": [x % 4 for x in range(13)]}) as ref:
+            self.assertRaises(ValueError, h.check_candidate, None, dict(problem="../unknown", parameters={}))
+            self.assertRaises(ValueError, h.check_candidate, None, dict(problem="streak", parameters={"period": True}))
+            ref.assert_not_called()
+            result = h.check_candidate(None, dict(problem="streak", parameters={"period": 4}))
+            self.assertEqual(result["checked"], 13)
+            self.assertEqual(result["witness"], {"input": 3, "expected": 3})
+
     def test_boundaries_cover_disconnected_faults_and_reject_incorrect_patch(self):
         font = h.PROBLEMS[0]
         values = [int(x in (14, 16, 18)) for x in range(25)]

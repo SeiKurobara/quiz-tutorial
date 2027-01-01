@@ -119,3 +119,6 @@ The separate [Phase 2 behavioral evaluation](local-qualification.md) uses
 is a live 270-trial batch requiring separate owner authorization.
 See [Phase 3](local-reliability.md) for the separate 60-workflow comparison,
 offline audit and lead-reviewed Java replay.
+The [Phase 4 comparison](hybrid.md) adds an offline `hybrid-check`
+command for generating regression cases and documentation from a verified
+candidate. `hybrid` is a live comparison requiring new owner authorization.

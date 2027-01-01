@@ -108,6 +108,17 @@ def record(folder, name, data, live):
         raise ai.Blocked("Missing or changed " + name)
 
 
+def note_status(row, repair):
+    if not row["passed"]:
+        return "missing"
+    def normalize(text):
+        return "".join(c for c in text.casefold() if c.isalnum())
+    note = normalize(row["data"]["note"])
+    if not note or any(note == normalize(e["error"]) for e in repair["events"] if e.get("error")):
+        return "rejected_echo"
+    return "needs_review"
+
+
 def commentary(folder, live, rule, values, repair, seed, workers):
     # One advisory draft per distinct problem, outside the measured delivery path.
     if repair["passed"]:
@@ -160,7 +171,9 @@ def matrix(folder, live, workers, vectors):
     for rule, values, repair, seed in notes:
         row = commentary(folder, live, rule, values, repair, seed, workers)
         stats["advisory_calls"] += len(row["events"])
-        print(rule.name, ai.canonical(row.get("data", "no draft")))
+        status = note_status(row, repair)
+        stats[status] += 1
+        print(rule.name, status, ai.canonical(row.get("data", "no draft")))
     expected = 1 + 7*len(PROBLEMS) + stats["repair"] + stats["qa"]
     if len(list(folder.glob("*.json"))) != expected:
         raise ai.Blocked("Unexpected records in paired evaluation")
@@ -169,12 +182,29 @@ def matrix(folder, live, workers, vectors):
     return stats
 
 
+def reference(state):
+    return q.vectors(state.parent.parent / "target/devlearn-1.0.0-rc.14.0.jar", PROBLEMS, "HybridProbe")
+
+
+def check_candidate(state, job):
+    """Offline, exact fixture allowlist. A verified example is not an integration receipt."""
+    if not isinstance(job, dict) or set(job) != {"problem", "parameters"}:
+        raise ValueError("Supply only problem and parameters")
+    rule = next((p for p in PROBLEMS if p.name == job["problem"]), None)
+    if rule is None:
+        raise ValueError("Unknown problem")
+    ai.validate_shape(job["parameters"], rule.broken)
+    result = generate(rule, reference(state)[rule.name], job["parameters"])
+    return dict(problem=rule.name, jar=q.JAR_HASH, candidate=ai.fingerprint(job),
+                checked=rule.domain+1, **result)
+
+
 def evaluate(state, revision, workers, live):
     folder = state / "phase4" / revision
     if live:
         subprocess.run(["git", "diff", "--quiet", "48cd46f0834f456f050eb55dc0419d56b92779a9",
                         revision, "--", "src/main", "pom.xml"], cwd=q.TOOLS.parent, check=True)
-    vectors = q.vectors(state.parent.parent / "target/devlearn-1.0.0-rc.14.0.jar", PROBLEMS, "HybridProbe")
+    vectors = reference(state)
     print("Oracle inputs:", sum(map(len, vectors.values())))
     with ai.slot() if live else contextlib.nullcontext():
         if live:
