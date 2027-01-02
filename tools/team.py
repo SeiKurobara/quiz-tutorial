@@ -313,7 +313,7 @@ def dispatch(job, models, fixture=False, *, key=None, tokens=None):
 
 
 def evaluate(live, saved=None, phase2=False, phase3=False, review=None, hybrid=False, assist=None, independent=False,
-             structured=False, synthesis=False, repair_trial=False, selective=False):
+             structured=False, synthesis=False, repair_trial=False, selective=False, delivery=False):
     import screen
     revision = git(TOOLS, "rev-parse", "HEAD")
     if saved:
@@ -331,7 +331,10 @@ def evaluate(live, saved=None, phase2=False, phase3=False, review=None, hybrid=F
             workers[route] = validate(dict(worker=worker, branch=branch, task="Qualification"))
             if git(TOOLS, "diff", "--name-only", workers[route][2], revision, "--", "src"):
                 raise ValueError("Stale evaluation sources")
-    if selective:
+    if delivery:
+        import signed_delivery
+        signed_delivery.evaluate(STATE, revision, workers, live, review, git)
+    elif selective:
         import host_first
         host_first.evaluate(STATE, revision, workers, live, review, git)
     elif repair_trial:
@@ -395,14 +398,18 @@ def main():
                                            "independent", "independent-results", "study-check",
                                            "structured", "structured-results", "synthesis", "synthesis-results",
                                            "counterexamples", "counterexample-results",
-                                           "host-first", "host-first-results", *workflows])
+                                           "host-first", "host-first-results", "signed", "signed-results", *workflows])
     parser.add_argument("--reviewed")
     parser.add_argument("--id")
     parser.add_argument("--tokens", type=int)
     args = parser.parse_args()
     if args.reviewed and args.action not in ("reliability-results", "study-check", "structured-results",
-                                               "synthesis-results", "counterexample-results", "host-first-results"):
+                                               "synthesis-results", "counterexample-results", "host-first-results",
+                                               "signed-results"):
         parser.error("Only offline review commands accept a review fingerprint")
+    if args.action in ("signed", "signed-results"):
+        evaluate(args.action == "signed", args.id, delivery=True, review=args.reviewed)
+        return
     if args.action in ("host-first", "host-first-results"):
         evaluate(args.action == "host-first", args.id, selective=True, review=args.reviewed)
         return
