@@ -48,7 +48,10 @@ authored the shared controls, templates, assignments, labels, reference
 calculations, lesson wiring, independent integration test and release
 changes. Review also found that reciprocal feedback assumed every
 denominator was a whole; the lead made it applicable to part-to-part
-ratios. This is assisted delivery of four related configurations, not
+ratios. The first release candidate failed the integration gate: the test
+tried to select another lesson from inside a lesson. One lead correction
+returned to the module list between selections. The generated artifacts
+and assessment criteria did not change. This is assisted delivery of four related configurations, not
 four autonomous releases. The result does not qualify general unattended
 delivery or demonstrate the proposed premium savings target.
 

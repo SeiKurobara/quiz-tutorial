@@ -565,6 +565,7 @@ class MainFrameIT {
                     default -> "Pages per minute: 5/2\nMinutes per page: 2/5";
                 });
                 assertThat(context.progress().current()).isEqualTo(before);
+                click("courses.modules");
             }
             assertThat(context.progress().current().lessons()).doesNotContain("math-rates");
             assertThat(context.progress().current().exercises()).doesNotContain("math-rates-lab-1");
