@@ -74,7 +74,12 @@ class MainFrameIT {
                         try {
                             var text = (javax.swing.JTextArea) find(dialog,"map.preview");
                             preview.set(text.getText());
-                            ((AbstractButton) find(dialog,"map.continue")).doClick(0);
+                            var next = (AbstractButton) find(dialog,"map.continue");
+                            var back = (AbstractButton) find(dialog,"map.close");
+                            if (SwingUtilities.getAncestorOfClass(javax.swing.JViewport.class, next) != null
+                                    || SwingUtilities.getAncestorOfClass(javax.swing.JViewport.class, back) != null)
+                                preview.set("Actions scroll away");
+                            next.doClick(0);
                         } finally { dialog.dispose(); }
                     }
                 }
@@ -102,6 +107,12 @@ class MainFrameIT {
             captureQuiz("roadmap-fit-contrast");
             var canvas = component("roadmap.canvas", JPanel.class);
             assertThat(canvas.getPreferredSize().width).isLessThanOrEqualTo(canvas.getParent().getWidth());
+            for (var child : canvas.getComponents()) {
+                var node = (AbstractButton) child;
+                assertThat(node.getFont().getSize()).isEqualTo(18);
+                assertThat(node.getText()).contains(node.getAccessibleContext().getAccessibleName()
+                        .split(" · ")[0].replace("&", "&amp;"));
+            }
         });
     }
 

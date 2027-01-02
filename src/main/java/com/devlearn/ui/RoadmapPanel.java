@@ -62,16 +62,20 @@ final class RoadmapPanel extends JPanel {
         larger = button("in", "Zoom +", () -> scale(zoom + .15));
         tools.add(smaller);
         tools.add(larger);
-        tools.add(button("fit", "Fit", () -> {
+        var fitButton = button("fit", "Fit width", () -> {
             list.setSelected(false);
             fit = true;
             zoom = 1;
             render();
             scroll.getViewport().setViewPosition(new Point());
-        }));
+        });
+        fitButton.setToolTipText("Keep titles readable and follow prerequisites from top to bottom.");
+        tools.add(fitButton);
         tools.add(button("reset", "Reset", () -> {
             list.setSelected(false);
-            scale(1);
+            fit = false;
+            zoom = 1;
+            render();
             scroll.getViewport().setViewPosition(new Point());
         }));
         list.setName("map.list");
@@ -95,7 +99,7 @@ final class RoadmapPanel extends JPanel {
         addHierarchyListener(e -> {
             if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) render();
         });
-        var footer = new JLabel("Select a locked item for details.   ◇ Reviews never block progress.");
+        var footer = new JLabel("Arrow keys move  ·  Space opens  ·  ◇ Optional review");
         footer.setToolTipText(footer.getText());
         add(footer, BorderLayout.SOUTH);
     }
@@ -144,9 +148,15 @@ final class RoadmapPanel extends JPanel {
     }
 
     private void scale(double value) {
+        String anchor = tree.centerNode();
         fit = false;
-        zoom = Math.clamp(value, .65, 1.6);
+        zoom = Math.clamp(value, minimumZoom(), 1.6);
         render();
+        tree.reveal(anchor);
+    }
+
+    private double minimumZoom() {
+        return Math.max(.65, 12.0 / size);
     }
 
     private void render() {
@@ -154,7 +164,7 @@ final class RoadmapPanel extends JPanel {
         if (view != null) positions.put(view, scroll.getViewport().getViewPosition());
         var course = course();
         int index = modules.getSelectedIndex() - 1;
-        view = course.id() + "/" + index + "/" + list.isSelected();
+        view = course.id() + "/" + index + "/" + (list.isSelected() ? "list" : fit ? "fit" : "tree");
         var graph = path.roadmap();
         recommendations.setVisible(!advice().isEmpty());
         var nodes = new ArrayList<RoadmapCanvas.Node>();
@@ -204,15 +214,20 @@ final class RoadmapPanel extends JPanel {
             String state = state(!ready, passed, false);
             var edges = index < 0 ? List.of(assessment.id()) : assessment.required().stream()
                     .filter(id -> assessment.required().stream().noneMatch(other -> graph.required(other).contains(id))).toList();
-            nodes.add(new RoadmapCanvas.Node("review:" + assessment.id(), "◇ Optional review", state + " · " + assessment.pass() + "%",
+            String title = "◇ Optional review" + (index < 0 ? " · " + assessment.quiz().title() : "");
+            nodes.add(new RoadmapCanvas.Node("review:" + assessment.id(), title, state + " · " + assessment.pass() + "%",
                     assessment.quiz().title() + "\nFinish all module checkpoints first.", edges, color(state), () -> {
                 if (ready) review.accept(assessment);
                 else preview(assessment.quiz().title(), "Optional review · pass at " + assessment.pass() + "%", assessment.required(), List.of());
             }));
         }
-        tree.render(nodes, list.isSelected(), zoom, size, scroll.getViewport().getWidth(), fit);
-        scroll.getViewport().setViewPosition(positions.getOrDefault(view, new Point()));
-        Availability.set(smaller, !list.isSelected() && zoom > .65, list.isSelected() ? "Switch to tree view to zoom." : "Minimum readable scale.");
+        var viewport = scroll.getViewport();
+        int width = viewport.getWidth();
+        if (!scroll.getVerticalScrollBar().isVisible()) width -= scroll.getVerticalScrollBar().getPreferredSize().width;
+        tree.render(nodes, list.isSelected(), zoom, size, width, fit);
+        viewport.setViewSize(tree.getPreferredSize());
+        viewport.setViewPosition(positions.getOrDefault(view, new Point()));
+        Availability.set(smaller, !list.isSelected() && zoom > minimumZoom(), list.isSelected() ? "Switch to tree view to zoom." : "Minimum readable scale.");
         Availability.set(larger, !list.isSelected() && zoom < 1.6, list.isSelected() ? "Switch to tree view to zoom." : "Maximum zoom reached.");
     }
 
@@ -255,12 +270,14 @@ final class RoadmapPanel extends JPanel {
         text.setWrapStyleWord(true);
         text.setOpaque(false);
         page.add(text);
+        var actions = new JPanel(new GridLayout(0, 1, 0, 4));
+        actions.setBorder(BorderFactory.createEmptyBorder(4, 12, 12, 12));
         var missing = parents.stream().filter(id -> !path.cleared(id)).toList();
         if (!missing.isEmpty()) {
             String id = missing.getFirst();
             var next = path.unlocked(id) ? path.roadmap().lesson(id) : path.blocker(id);
-            page.add(new JLabel("Next: " + path.remaining(next.id())));
-            page.add(button("continue", "Go to " + next.title(), () -> { dialog.dispose(); visit(next.id()); }));
+            text.append("\n\nNext: " + path.remaining(next.id()));
+            actions.add(button("continue", "Go to " + next.title(), () -> { dialog.dispose(); visit(next.id()); }));
         }
         for (String id : missing.stream().skip(1).toList()) {
             if (path.unlocked(id)) {
@@ -270,7 +287,9 @@ final class RoadmapPanel extends JPanel {
         }
         for (String id : advice) page.add(button("advice." + id, "Recommended · " + owner(id) + " · " + path.roadmap().lesson(id).title(),
                 () -> { dialog.dispose(); visit(id); }));
-        page.add(button("close", "Back to roadmap", dialog::dispose));
+        text.setCaretPosition(0);
+        actions.add(button("close", "Back to roadmap", dialog::dispose));
+        dialog.add(actions, BorderLayout.SOUTH);
         dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         dialog.getRootPane().registerKeyboardAction(e -> dialog.dispose(), KeyStroke.getKeyStroke("ESCAPE"), JComponent.WHEN_IN_FOCUSED_WINDOW);
         dialog.add(new JScrollPane(page));

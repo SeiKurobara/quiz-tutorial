@@ -472,7 +472,11 @@ study is advisory. The optional module reviews use the same quizzes and
 pass thresholds as the Quizzes page. A roadmap percentage counts full
 checkpoints, while the course reading meter counts lessons marked complete.
 
-Use Tab and Space to navigate, or **List** for a single column. The map
+Choose **Fit width** to read the path from top to bottom at your chosen
+font size. Branches wrap within the window. **List** shows one column
+without connectors. **Reset** restores the original horizontal tree.
+Use Tab or the arrow keys to move, Home and End to jump to the first and
+last positions, and Space to open a topic. The map
 uses your existing progress. See [roadmap rules](docs/topic-format.md#roadmap-rules)
 for authoring new paths.
 Switch themes in Settings or the top bar, and choose 14, 16 or 18 pt
