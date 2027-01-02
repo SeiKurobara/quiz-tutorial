@@ -135,3 +135,7 @@ fixtures and lead-written Java integration in a disposable Maven project.
 [Phase 7](structured-java.md) compares three structured proposals with
 fixed Java policies. `structured` requires separate live authorization.
 `structured-results` replays local records offline.
+
+[Phase 8](constrained-synthesis.md) tests expression synthesis against an
+independent finite-domain specification. `synthesis` is a separately
+authorized live batch. `synthesis-results` and `synthesis_depth.py` are offline.
