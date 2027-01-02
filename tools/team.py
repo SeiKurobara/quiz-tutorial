@@ -400,7 +400,7 @@ def main():
                                            "counterexamples", "counterexample-results",
                                            "host-first", "host-first-results", "signed", "signed-results",
                                            "repair-lab", "repair-lab-results", "cooperate", "cooperate-results",
-                                           "curriculum", "curriculum-results", *workflows])
+                                           "curriculum", "curriculum-results", "delivery", "delivery-results", *workflows])
     parser.add_argument("--reviewed")
     parser.add_argument("--id")
     parser.add_argument("--tokens", type=int)
@@ -409,6 +409,10 @@ def main():
                                                "synthesis-results", "counterexample-results", "host-first-results",
                                                "signed-results", "cooperate-results", "curriculum-results"):
         parser.error("Only offline review commands accept a review fingerprint")
+    if args.action in ("delivery", "delivery-results"):
+        import delivery
+        delivery.run(sys.modules[__name__], args.id, args.action == "delivery-results")
+        return
     if args.action in ("curriculum", "curriculum-results"):
         import curriculum_lab
         curriculum_lab.run(sys.modules[__name__], args.action == "curriculum", args.id, args.reviewed)
