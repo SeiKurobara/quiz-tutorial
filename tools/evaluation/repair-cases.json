@@ -1,6 +1,6 @@
 {
   "A01": [["IntegerMove", "(start + change)", "(start + start)"]],
-  "A02": [["IntegerPoint", "(0 - value));", "(1 - value));"]],
+  "A02": [["IntegerPoint", "new IntegerPoint((0 - value));", "new IntegerPoint((1 - value));"]],
   "A03": [["IntegerMove", "Math.max(change", "Math.min(change"]],
   "A04": [["IntegerPoint", "Math.max(value", "Math.min(value"]],
   "B01": [["IntegerPoint", "value > 12", "value >= 12"]],
