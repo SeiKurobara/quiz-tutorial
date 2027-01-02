@@ -14,13 +14,13 @@ Choose **Next challenge**, solve the physical-path exercise, then use
 Next, experiment with `ls -a`
 and `ls -A`: which one hides the current and parent directory entries?
 
-- Six subjects with 56 modules, 239 lessons and 1,195 examples.
-  Search 239 entries in Reference, including command meanings,
+- Six subjects with 57 modules, 241 lessons and 1,205 examples.
+  Search 241 entries in Reference, including command meanings,
   trivia, history and clearly labeled memory aids.
 - Guided examples, common mistakes, tips, self-checks and resettable simulations.
-- 12 stateful labs, 446 recall challenges, 20 numeric exercises, 20 three-step projects and one visual checkpoint.
+- 12 stateful labs, 446 recall challenges, 24 numeric exercises, 20 three-step projects and one visual checkpoint.
   Recall and project inputs match scripted syntax; they are never executed.
-- Six foundation quizzes and 239 topic quizzes with 1,017 distinct prompts.
+- Six foundation quizzes and 241 topic quizzes with 1,025 distinct prompts.
   After submission choose **Review answers** for the relevant lesson text,
   worked example or lab evidence. **Review lesson** opens the source.
   Unanswered questions count as incorrect. Retry starts a fresh attempt.
@@ -37,6 +37,8 @@ decimals and percentages. Use the arrow keys on the fraction strip to
 compare two quarters with one half. The dot stays at the same point.
 In **Comparing fractions**, predict which of `2/3` and `3/5` is greater.
 Check on the shared number line, then add a third value in **Ordering fractions**.
+In **Signed numbers**, reflect a point across zero and use the arrow keys
+to explore how a negative change moves a point left.
 
 Typed answers accept equivalent values such as `2/4`, `.5` and `50%`.
 For repeating decimals, enter an exact fraction: `1/3` rather than `0.3333`.

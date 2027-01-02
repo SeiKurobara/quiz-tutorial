@@ -63,11 +63,12 @@
   },
   {
     "id":"math","title":"Mathematics",
-    "description":"Build number sense with whole numbers, equal groups, fractions, decimals and percentages. Work through each example, then check your reasoning.",
+    "description":"Build number sense with whole numbers, equal groups, fractions, decimals, percentages and signed integers. Work through each example, then check your reasoning.",
     "modules":[
       {"level":"Arithmetic","title":"Whole numbers and operations","file":"math-whole"},
       {"level":"Arithmetic","title":"Parts of a whole","file":"math-parts"},
-      {"level":"Arithmetic","title":"Comparing fractions","file":"math-order"}
+      {"level":"Arithmetic","title":"Comparing fractions","file":"math-order"},
+      {"level":"Arithmetic","title":"Signed numbers","file":"math-integers"}
     ],
     "activities":[]
   }

@@ -1,0 +1,44 @@
+[
+  {
+    "id":"math-integers","name":"Signed integers","title":"Find opposites and distances from zero",
+    "meaning":"Distinguish a position on a number line from its distance to zero.",
+    "story":"A lift display uses 0 for ground level. Floor 3 is three floors above ground and floor -3 is three floors below. Both are three floors from the entrance.",
+    "source":"https://openstax.org/books/prealgebra-2e/pages/3-1-introduction-to-integers",
+    "intro":"Integers are whole numbers and their negatives. Zero is neither positive nor negative. On a number line, equally spaced marks read ... -3, -2, -1, 0, 1, 2, 3 ... from left to right. The farther right a point lies, the greater its value. A plus sign is optional for positive numbers.\n\n1. Locate -3 by counting three steps left from 0.\n2. Reflect across 0 to find the opposite: three steps right gives 3. The opposite of 0 is 0.\n3. Count intervals back to 0. This distance, called absolute value, is never negative. The bars in |-3| mean distance from zero, so |-3| = 3.",
+    "examples":[
+      ["-4","Four floors below ground: start at 0 and count four steps left to -4."],
+      ["5","The opposite of -5 is 5. The two points are five steps from zero on different sides."],
+      ["3","The distance from -3 to zero is |-3| = 3. Count -2, -1, 0."],
+      ["-2","Greater of -2 and -6: -2 lies farther right, nearer zero."],
+      ["0","The opposite of zero is zero. Reflecting the centre point leaves it in place."]
+    ],
+    "mistake":"A negative position does not give a negative distance. The position -4 is four units from zero.",
+    "tip":"Read the question first: position, opposite or distance? Type a minus sign before a negative answer, for example -4.",
+    "labs":[
+      ["With ground at 0, what signed floor number is four floors below ground?","-4","Below ground is negative. Four steps left of zero land at -4.","Use a minus sign for below ground."],
+      ["What is the opposite of -5?","5","Reflect -5 across zero. Five steps to the right give 5.","Keep the distance and change sides."]
+    ],
+    "check":["What is the distance from -3 to zero?","3","The three steps are -2, -1, 0. Distance is never negative."]
+  },
+  {
+    "id":"math-add-integers","name":"Adding integers","title":"Add a signed change to a starting position",
+    "meaning":"Use the sign of a change to choose a direction and its absolute value to count steps.",
+    "story":"The temperature is -3 degrees at dawn. It rises by 5 degrees. Three degrees bring it to zero; the two remaining degrees bring it to 2.",
+    "source":"https://openstax.org/books/prealgebra-2e/pages/3-2-add-integers",
+    "intro":"Write start + change = end. A positive change moves right. A negative change moves left. Parentheses keep a negative change together: 2 + (-5) means start at 2 and move five steps left.\n\n1. Mark the starting point, 2. Do not count it as a step.\n2. Count left: 1, 0, -1, -2, -3. Crossing zero does not change direction.\n3. Read the endpoint: 2 + (-5) = -3. The distance travelled is 5, but the endpoint is -3.\n\nAdding zero leaves your position unchanged. Adding the opposite of a number takes you to zero.",
+    "examples":[
+      ["2","A rise of 5 from -3: count -2, -1, 0, 1, 2. So -3 + 5 = 2."],
+      ["-3","A drop of 5 from 2: count 1, 0, -1, -2, -3. So 2 + (-5) = -3."],
+      ["-6","Starting at -2 and moving four steps left gives -3, -4, -5, -6. Thus -2 + (-4) = -6."],
+      ["0","Starting at 4 and adding its opposite -4 returns to zero."],
+      ["-1","A zero change from -1 leaves the position at -1."]
+    ],
+    "mistake":"Moving left does not always mean a negative endpoint. From 5, moving two steps left still leaves you at 3.",
+    "tip":"Say the start, direction and step count aloud. Enter the final number, not the calculation.",
+    "labs":[
+      ["The temperature rises by 5 degrees from -3. Enter the new temperature.","2","Three steps reach zero and two more reach 2.","A rise means move right."],
+      ["Start at 2 and add -5. What is the endpoint?","-3","Two steps left reach zero. The remaining three steps reach -3.","Count five intervals to the left."]
+    ],
+    "check":["What is the result of -2 + (-4)?","-6","Four steps left from -2 reach -6. Both numbers are negative."]
+  }
+]

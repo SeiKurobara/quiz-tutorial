@@ -31,6 +31,7 @@ assessment prerequisites and skill coverage across the seven levels.
 RC.14.0 starts [Mathematics](mathematics.md) with eight arithmetic lessons,
 an interactive fraction strip and exact numeric grading.
 RC.14.1 adds two lessons on comparing and ordering fractions on one number line.
+RC.14.2 adds signed integers and addition across zero.
 The following are release targets, not claims of completion.
 
 | Phase | Scope | Target |

@@ -349,6 +349,16 @@ public final class CoursesPanel extends JPanel {
             explore.add(new FractionLine(fontSize, lesson.id().equals("math-order")));
             page.add(explore);
         }
+        if (lesson.id().equals("math-integers") || lesson.id().equals("math-add-integers")) {
+            boolean addition = lesson.id().equals("math-add-integers");
+            var explore = card();
+            explore.add(accent(addition ? "Move along the number line" : "Reflect across zero"));
+            explore.add(body("Use the arrow keys to adjust each slider. " + (addition
+                    ? "The open circle marks the start. Predict where the filled dot will land."
+                    : "The open circle shows your position and the filled dot its opposite. Try zero.")));
+            explore.add(new IntegerLine(fontSize, addition));
+            page.add(explore);
+        }
         page.add(heading("Worked examples"));
         int number = 0;
         for (Example example : lesson.examples()) {

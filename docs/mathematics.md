@@ -1,6 +1,6 @@
-# Mathematics · RC.14.1
+# Mathematics · RC.14.2
 
-The ten lessons use one sequential path. Each checkpoint requires
+The twelve lessons use one sequential path. Each checkpoint requires
 the lesson, two exercises and at least 80% on four questions (4/4).
 The first four lessons supply the foundation quiz. Cumulative assessments
 reuse lesson evidence; optional exploration never writes a score.
@@ -22,13 +22,23 @@ lesson includes its source URL for later reading; no connection is needed.
 | Percent | Identify the whole and interpret the percent sign | [6.1](https://openstax.org/books/prealgebra-2e/pages/6-1-understand-percent) |
 | Comparing fractions | Count equal steps on one whole | [4.1](https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions) |
 | Ordering fractions | Find the middle value and recognize ties | [4.1](https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions) |
+| Signed integers | Separate position, opposite and distance | [3.1](https://openstax.org/books/prealgebra-2e/pages/3-1-introduction-to-integers) |
+| Adding integers | Count intervals in the direction of a change | [3.2](https://openstax.org/books/prealgebra-2e/pages/3-2-add-integers) |
 
-The last two lessons were reviewed 2027-01-02. Both use the same unit
+The last four lessons were reviewed 2027-01-02. The fraction comparisons use the same unit
 interval for all markers. The text result preserves the original labels
 even for equivalent fractions. Denominators range from 1 to 12; decreasing
 one below its numerator moves that point to 1.
 
 ## Why this sequence?
+
+[Young and Booth](https://doi.org/10.1037/edu0000371) studied 154 eighth
+graders. Negative magnitude knowledge measured on a bidirectional line
+predicted algebra improvement ([ERIC abstract](https://eric.ed.gov/?id=EJ1240942)).
+This association motivates showing both sides of zero. It does not
+establish that this explorer improves learning. The first slider reflects
+positions from -6 to 6. In addition, both controls span -6 to 6 and the
+result line spans -12 to 12. Text reports the result independently of color.
 
 [Siegler et al. (2012)](https://doi.org/10.1177/0956797612440101)
 found that earlier division and fraction knowledge predicted later
@@ -55,7 +65,7 @@ literals are limited to 64 characters. Fractions use integer numerators
 and positive integer denominators. Expressions are never evaluated.
 
 Future branches can use the existing roadmap graph: extend arithmetic
-with signed numbers and ratios, then algebra and functions before calculus;
+with ratios, then algebra and functions before calculus;
 use systems of equations before linear algebra and ratios before probability.
 Give each branch its own starting lesson and require only the mathematics
 it uses. Symbolic answers and proofs need separate assessment designs.

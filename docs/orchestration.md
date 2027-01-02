@@ -147,3 +147,6 @@ ten new tasks. `counterexamples` requires separate live authorization.
 [Phase 10](host-first.md) tests selective inference prospectively.
 `host-first` is a live batch requiring separate authorization.
 `host-first-results` replays the frozen routes and decisions offline.
+
+[Phase 11](signed-delivery.md) applies that policy to the two signed-line
+model files. `signed` requires live authorization; `signed-results` is offline.

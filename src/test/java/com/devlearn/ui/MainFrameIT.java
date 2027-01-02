@@ -536,6 +536,45 @@ class MainFrameIT {
         });
     }
 
+    @Test void signedLineExplorationAndCheckpointGate() throws Exception {
+        var math = context.courses().stream().filter(c -> c.id().equals("math")).findFirst().orElseThrow();
+        for (var lesson : math.lessons()) {
+            if (lesson.id().equals("math-integers")) break;
+            completeCheckpoint(lesson.id());
+        }
+        disposeFrame();
+        showFrame();
+        onEdt(() -> {
+            click("nav.COURSES");
+            click("course.math");
+            click("lesson.math-integers");
+            var position = component("math.start", javax.swing.JSlider.class);
+            assertThat(position.getAccessibleContext().getAccessibleName()).isEqualTo("Position");
+            position.setValue(-5);
+            assertThat(component("math.signed", javax.swing.JTextArea.class).getText())
+                    .isEqualTo("Opposite: 5. Distance from zero: 5.");
+            assertThat(context.progress().current().exercises()).doesNotContain("math-integers-lab-1");
+            assertThat(context.roadmap().required("math-add-integers")).containsExactly("math-integers");
+        });
+        completeCheckpoint("math-integers");
+        disposeFrame();
+        showFrame();
+        onEdt(() -> {
+            click("nav.COURSES");
+            click("course.math");
+            click("lesson.math-add-integers");
+            var result = component("math.signed", javax.swing.JTextArea.class);
+            assertThat(result.getText()).endsWith("-3 + (5) = 2");
+            component("math.start", javax.swing.JSlider.class).setValue(2);
+            var change = component("math.change", javax.swing.JSlider.class);
+            change.setValue(-5);
+            assertThat(result.getText()).isEqualTo("Move 5 steps left. 2 + (-5) = -3");
+            change.setValue(0);
+            assertThat(result.getText()).startsWith("Stay in place.");
+            assertThat(context.progress().current().exercises()).doesNotContain("math-add-integers-lab-1");
+        });
+    }
+
     @Test void separateWritingTasksKeepIndependentDraftsAndFeedback() throws Exception {
         var english = context.courses().stream().filter(c -> c.id().equals("english")).findFirst().orElseThrow();
         for (var lesson : english.lessons()) {
