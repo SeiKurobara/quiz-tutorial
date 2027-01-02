@@ -206,7 +206,7 @@ def run(route, task, revision, tool, example, check, events, *, trial=None, seed
         pool=None, tokens=None, context=None, structured=False, single=False):
     """One bounded phase. `check` is a pure host validator; no model-selected IO."""
     limits = CONFIG["limits"]
-    if (context is not None or structured or single) and not trial:
+    if (context is not None or structured) and not trial:
         raise ValueError("Experimental settings require a pinned evaluation candidate")
     if single:
         limits = dict(limits, responses=1, transient=0, corrections=0, fallbacks=0)

@@ -240,14 +240,15 @@ def local(job, path, state, tokens=None):
                     raise local_ai.Blocked("Stale grading result")
                 state["observation"] = {"revision": source, "oracle": oracle, "matches": actual}
         stack.enter_context(local_ai.slot())
-        result = local_ai.run(route, task, state["head"], tool, example, check, events, tokens=tokens)
+        result = local_ai.run(route, task, state["head"], tool, example, check, events, tokens=tokens,
+                              single="delegation" in state)
     state["model"] = events[-1]["model"]
     return result.get("draft", local_ai.canonical(result)), {
         "input": sum(e.get("prompt_eval_count") or 0 for e in events),
         "output": sum(e.get("eval_count") or 0 for e in events)}
 
 
-def dispatch(job, models, fixture=False, *, key=None, tokens=None):
+def dispatch(job, models, fixture=False, *, key=None, tokens=None, delegation=None):
     worker = job["worker"]
     target = validate(job)
     path, branch, head = target
@@ -259,6 +260,10 @@ def dispatch(job, models, fixture=False, *, key=None, tokens=None):
              "route": "cloud" if is_cloud else "local",
              "model": CANDIDATES[worker] if is_cloud else ROLES[worker]["model"], "fixture": fixture}
 
+    if delegation is not None:
+        if is_cloud or fixture or delegation["worker_head"] != head:
+            raise local_ai.Blocked("Delegation requires the selected local revision")
+        state["delegation"] = delegation
     start = time.monotonic()
 
     def report(status):
@@ -271,7 +276,8 @@ def dispatch(job, models, fixture=False, *, key=None, tokens=None):
         tmp = STATE / (key + ".tmp")
         tmp.write_text(json.dumps(state), encoding="utf8")
         tmp.replace(STATE / (key + ".json"))
-        print(worker, key, status, state.get("reason", ""), flush=True)
+        if delegation is None:
+            print(worker, key, status, state.get("reason", ""), flush=True)
 
     report("running")
     try:
@@ -286,6 +292,9 @@ def dispatch(job, models, fixture=False, *, key=None, tokens=None):
             text, tokens = cloud(job, models)
         if not text or validate(job) != target:
             raise RuntimeError("Empty draft or changed checkout")
+        if delegation and (git(TOOLS, "rev-parse", "HEAD") != delegation["lead"]
+                           or git(TOOLS, "status", "--porcelain")):
+            raise local_ai.Blocked("Lead changed during delegation")
         draft = path / "target/agent-drafts" / (key + ".txt")
         draft.parent.mkdir(parents=True, exist_ok=True)
         for destination in (STATE / draft.name, draft):
@@ -293,7 +302,7 @@ def dispatch(job, models, fixture=False, *, key=None, tokens=None):
                 handle.write(text.encode("utf8"))
         state.update(tokens=tokens, draft=str(draft), sha256=hashlib.sha256(draft.read_bytes()).hexdigest())
         report("fixture" if fixture else "review")
-        if not is_cloud and not fixture:
+        if not is_cloud and not fixture and delegation is None:
             print("Usage:", tokens["input"], tokens["output"])
             print(draft, flush=True)
         return True
@@ -375,6 +384,9 @@ def review(action, key):
     if record["status"] != "review" or record["fixture"] or record["id"] != key:
         raise ValueError("Only live drafts awaiting review can be marked")
     if action == "accept":
+        if "delegation" in record and (git(TOOLS, "rev-parse", "HEAD") != record["delegation"]["lead"]
+                                       or git(TOOLS, "status", "--porcelain")):
+            raise ValueError("Review against the clean lead revision used for delegation")
         target = validate(dict(worker=record["worker"], branch=record["branch"], task="Review"))
         if target[2] != record["head"]:
             raise ValueError("Stale draft")
@@ -400,10 +412,13 @@ def main():
                                            "counterexamples", "counterexample-results",
                                            "host-first", "host-first-results", "signed", "signed-results",
                                            "repair-lab", "repair-lab-results", "cooperate", "cooperate-results",
-                                           "curriculum", "curriculum-results", "delivery", "delivery-results", *workflows])
+                                           "curriculum", "curriculum-results", "delivery", "delivery-results",
+                                           "delegate", "delegate-check", "usage", *workflows])
     parser.add_argument("--reviewed")
     parser.add_argument("--id")
     parser.add_argument("--tokens", type=int)
+    parser.add_argument("--kind")
+    parser.add_argument("--context", action="append", default=[])
     args = parser.parse_args()
     if args.reviewed and args.action not in ("reliability-results", "study-check", "structured-results",
                                                "synthesis-results", "counterexample-results", "host-first-results",
@@ -482,13 +497,16 @@ def main():
             record.pop("observation", None)
             print(json.dumps(record))
         return
-    if args.action in (*workflows, "accept", "reject"):
+    if args.action in (*workflows, "accept", "reject", "delegate", "delegate-check", "usage"):
         import workflow
         import msvcrt
         STATE.mkdir(exist_ok=True)
         with (STATE / "batch.lock").open("a+b") as lock:
             msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-            if args.action in workflows:
+            if args.action in ("delegate", "delegate-check", "usage"):
+                import delegation
+                delegation.command(sys.modules[__name__], args)
+            elif args.action in workflows:
                 workflow.command(sys.modules[__name__], args.action, args.id)
             else:
                 review(args.action, args.id)
