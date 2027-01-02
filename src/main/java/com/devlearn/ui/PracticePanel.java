@@ -124,7 +124,6 @@ public final class PracticePanel extends JPanel {
         split.setBorder(null);
         split.setOpaque(false);
         split.setContinuousLayout(true);
-        split.setResizeWeight(.35);
         split.setLeftComponent(instructions);
         split.setRightComponent(content);
         split.setDividerSize(SM);
@@ -139,6 +138,11 @@ public final class PracticePanel extends JPanel {
         reset();
     }
 
+    @Override public void doLayout() {
+        CourseBanner.fitHeader(heading);
+        super.doLayout();
+    }
+
     private void adapt() {
         if (split.getWidth() == 0) return;
         int mode = split.getWidth() >= Math.max(760, 45 * input.getFont().getSize())
@@ -149,10 +153,14 @@ public final class PracticePanel extends JPanel {
         boolean compact = mode == JSplitPane.VERTICAL_SPLIT;
         instructions.remove(meter);
         instructions.add(meter, compact ? BorderLayout.WEST : BorderLayout.NORTH);
+        instructions.setBorder(compact ? new EmptyBorder(6, MD, 6, MD) : new EmptyBorder(MD, MD, MD, MD));
+        output.setBorder(compact ? new EmptyBorder(6, 10, 6, 10) : new EmptyBorder(12, 14, 12, 14));
         terminalTitle.setVisible(!compact);
         split.getLeftComponent().setMinimumSize(new Dimension(210, 86));
         split.getRightComponent().setMinimumSize(new Dimension(390, 110));
-        split.setDividerLocation(.35);
+        double share = compact ? .30 : .35;
+        split.setResizeWeight(share);
+        split.setDividerLocation(share);
     }
 
     private void updateLab() {

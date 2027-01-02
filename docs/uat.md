@@ -1,11 +1,11 @@
-# DevLearn 1.0.0-rc.14.6 acceptance walkthrough
+# DevLearn 1.0.0-rc.14.7 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
 
 ```powershell
 $profileDir = Join-Path $env:TEMP ("devlearn-uat-" + [guid]::NewGuid())
-java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.14.6.jar
+java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.14.7.jar
 ```
 
 Reuse the same `$profileDir` for the restart check. The first launch should
@@ -92,6 +92,7 @@ after downloading the artifact if testing offline.
 | Open a locked node, then follow the prerequisite link and return. | Only the unfinished prerequisite is visited. The selected module is preserved. |
 | Compare List and tree views after completing a checkpoint. | Both update, including optional module reviews; the next core lesson does not require the review. |
 | Open a lesson, copy an example and enter practice. Resize from a large window to 960×640. | The reading column stays centered. Instructions move above the terminal. Resizing preserves input and history. |
+| At 960×640 with 18 pt text, open the first Linux lesson and enter Practice. Type `pw`, request a hint, enlarge the window and shrink it again. | The short layout hides the artwork but keeps the lesson checkpoint and practice actions. The banner returns at full height. The hint and `pw` remain; add `d` and press Enter to submit `pwd`. |
 | Browse each course in light and dark mode, then open its first lesson and practice. | Green terminal, orange branches, blue containers and purple network artwork follow the selected course. |
 | Hover over a locked lesson, click its disabled row, then try F1 or the header question mark. | Help identifies the first prerequisite. No action changes progress. Escape dismisses help. |
 | Follow the tracker into an exercise, solve it and return. | Task counts advance; the shortcut moves to the next unfinished activity. |

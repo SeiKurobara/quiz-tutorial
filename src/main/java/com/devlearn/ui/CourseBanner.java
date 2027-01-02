@@ -100,6 +100,12 @@ final class CourseBanner extends JPanel {
         }
     }
 
+    static void fitHeader(JPanel header) {
+        var top = ((BorderLayout) header.getLayout()).getLayoutComponent(BorderLayout.NORTH);
+        if (top instanceof CourseBanner banner)
+            banner.setVisible(!com.devlearn.ui.learning.LearningLayout.shortWindow(header));
+    }
+
     private boolean designed() {
         return options.themes() && options.backgrounds() && options.intensity() > 0 && !options.contrast();
     }

@@ -37,6 +37,7 @@ RC.14.4 adds four optional count activities to existing arithmetic lessons.
 RC.14.5 wraps long Reference names as the results column and font size change.
 RC.14.6 fits named roadmap nodes to the window width, adds directional
 keyboard navigation and keeps prerequisite actions outside the scrolling text.
+RC.14.7 frees lesson and terminal space in short windows while preserving practice sessions.
 The following are release targets, not claims of completion.
 
 | Phase | Scope | Target |

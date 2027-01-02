@@ -153,6 +153,17 @@ public final class MainFrame extends JFrame {
         setLocationRelativeTo(null);
 
         JPanel workspace = new JPanel(new BorderLayout(0, 22)) {
+            private final EmptyBorder regular = new EmptyBorder(28, 32, 32, 32);
+            private final EmptyBorder compact = new EmptyBorder(10, 16, 10, 16);
+
+            @Override public void doLayout() {
+                boolean shortWindow = com.devlearn.ui.learning.LearningLayout.shortWindow(this);
+                var padding = shortWindow ? compact : regular;
+                if (getBorder() != padding) setBorder(padding);
+                ((BorderLayout) getLayout()).setVgap(shortWindow ? 8 : 22);
+                super.doLayout();
+            }
+
             @Override protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
                 String subject = switch (controller.current()) {
@@ -164,7 +175,6 @@ public final class MainFrame extends JFrame {
                 CourseBanner.backdrop(g, getWidth(), getHeight(), subject, appearance());
             }
         };
-        workspace.setBorder(new EmptyBorder(28, 32, 32, 32));
         workspace.add(header(), BorderLayout.NORTH);
         workspace.add(pages);
         workspace.add(warning, BorderLayout.SOUTH);

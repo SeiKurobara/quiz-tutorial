@@ -98,6 +98,11 @@ public final class CoursesPanel extends JPanel {
         library();
     }
 
+    @Override public void doLayout() {
+        CourseBanner.fitHeader(tracker);
+        super.doLayout();
+    }
+
     public void library() {
         course = null;
         lesson = null;

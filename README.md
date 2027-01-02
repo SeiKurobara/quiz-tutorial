@@ -58,6 +58,8 @@ Lessons use a centered reading column with copyable examples and a pinned
 checkpoint tracker. In Practice, drag the divider to resize the instructions
 and the simulated terminal. Narrow windows stack the instructions above the
 terminal. Press Enter to submit; resizing keeps the current session.
+Short windows hide the lesson and practice banners and reduce outer
+padding. Enlarge the window to restore the artwork.
 
 Linux, Git, Docker and Large language models have individual palettes and
 offline vector backgrounds. Adjust course themes, background designs,

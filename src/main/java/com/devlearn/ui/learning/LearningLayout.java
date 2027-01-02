@@ -9,6 +9,12 @@ public final class LearningLayout {
 
     private LearningLayout() {}
 
+    /** Measure outside the responsive panels so changing their padding cannot flip the mode. */
+    public static boolean shortWindow(JComponent view) {
+        var root = view.getRootPane();
+        return root != null && root.getContentPane().getHeight() < 720;
+    }
+
     public static JPanel section(LayoutManager layout, int inset) {
         var card = new CardPanel(layout);
         card.setBorder(BorderFactory.createEmptyBorder(inset, inset, inset, inset));

@@ -198,6 +198,65 @@ class MainFrameIT {
         });
     }
 
+    @Test void shortWorkspaceKeepsReadingAndTerminalSpaceAcrossResizes() throws Exception {
+        onEdt(() -> {
+            frame.setSize(960, 640);
+            click("nav.SETTINGS");
+            component("fontSize", JComboBox.class).setSelectedItem(18);
+            click("nav.COURSES");
+            click("course.linux");
+            click("lesson.linux-1");
+            frame.validate();
+        });
+        int[] heights = new int[3];
+        onEdt(() -> {
+            heights[0] = component("courses.scroll", javax.swing.JScrollPane.class).getViewport().getHeight();
+            assertThat(find(component("page.COURSES", JPanel.class), "banner.linux").isShowing()).isFalse();
+            assertThat(component("lesson.checkpoint", javax.swing.JProgressBar.class).isShowing()).isTrue();
+            click("lesson.practice");
+            frame.validate();
+        });
+        onEdt(() -> {
+            frame.validate();
+            heights[1] = visibleLines("practice.goal");
+            heights[2] = visibleLines("practice.output");
+            assertThat(find(component("page.PRACTICE", JPanel.class), "banner.linux").isShowing()).isFalse();
+            assertThat(heights).as("lesson pixels, instruction lines, output lines")
+                    .satisfies(h -> assertThat(h[0]).isGreaterThanOrEqualTo(400),
+                            h -> assertThat(h[1]).isGreaterThanOrEqualTo(3),
+                            h -> assertThat(h[2]).isGreaterThanOrEqualTo(8));
+            component("practice.input", JTextField.class).setText("pw");
+            click("practice.hint");
+            frame.setSize(1440, 900);
+            frame.validate();
+        });
+        onEdt(() -> {
+            assertThat(component("practice.split", javax.swing.JSplitPane.class).getOrientation())
+                    .isEqualTo(javax.swing.JSplitPane.HORIZONTAL_SPLIT);
+            assertThat(find(component("page.PRACTICE", JPanel.class), "banner.linux").isShowing()).isTrue();
+            assertThat(component("practice.input", JTextField.class).getText()).isEqualTo("pw");
+            assertThat(component("practice.goal", javax.swing.JTextArea.class).getText()).contains("Hint:");
+            frame.setSize(960, 640);
+            frame.validate();
+        });
+        onEdt(() -> {
+            frame.validate();
+            assertThat(visibleLines("practice.output")).isGreaterThanOrEqualTo(8);
+            assertThat(component("practice.output", javax.swing.JTextArea.class).getText()).contains("Hint:");
+            var command = component("practice.input", JTextField.class);
+            assertThat(command.getText()).isEqualTo("pw");
+            command.setText(command.getText() + "d");
+            command.postActionEvent();
+            assertThat(context.progress().current().exercises()).contains("linux-1");
+        });
+    }
+
+    private int visibleLines(String name) {
+        var area = component(name, javax.swing.JTextArea.class);
+        var insets = area.getInsets();
+        return (area.getVisibleRect().height - insets.top - insets.bottom) / area.getFontMetrics(area.getFont()).getHeight();
+    }
+
     @Test void adaptiveLessonAndPracticeLayouts() throws Exception {
         onEdt(() -> {
             frame.setSize(1440, 900);
