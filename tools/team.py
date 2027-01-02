@@ -333,7 +333,9 @@ def evaluate(live, saved=None, phase2=False, phase3=False, review=None, hybrid=F
                 raise ValueError("Stale evaluation sources")
     if structured:
         import structured_java
-        structured_java.evaluate(STATE, revision, workers, live, review)
+        sources = structured_java.evaluate(STATE, revision, workers, live, review)
+        if review:
+            structured_java.verify(STATE, git, revision, review, sources)
     elif independent:
         import independent as experiment
         experiment.evaluate(STATE, revision, workers, live)

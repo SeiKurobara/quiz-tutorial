@@ -1,6 +1,6 @@
-# Mathematics · RC.14.0
+# Mathematics · RC.14.1
 
-The first eight lessons use one sequential path. Each checkpoint requires
+The ten lessons use one sequential path. Each checkpoint requires
 the lesson, two exercises and at least 80% on four questions (4/4).
 The first four lessons supply the foundation quiz. Cumulative assessments
 reuse lesson evidence; optional exploration never writes a score.
@@ -20,6 +20,13 @@ lesson includes its source URL for later reading; no connection is needed.
 | Equivalent fractions | Scale both counts together | [4.2](https://openstax.org/books/prealgebra-2e/pages/4-2-multiply-and-divide-fractions) |
 | Decimals | Distinguish tenths from hundredths | [5.1](https://openstax.org/books/prealgebra-2e/pages/5-1-decimals) |
 | Percent | Identify the whole and interpret the percent sign | [6.1](https://openstax.org/books/prealgebra-2e/pages/6-1-understand-percent) |
+| Comparing fractions | Count equal steps on one whole | [4.1](https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions) |
+| Ordering fractions | Find the middle value and recognize ties | [4.1](https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions) |
+
+The last two lessons were reviewed 2027-01-02. Both use the same unit
+interval for all markers. The text result preserves the original labels
+even for equivalent fractions. Denominators range from 1 to 12; decreasing
+one below its numerator moves that point to 1.
 
 ## Why this sequence?
 

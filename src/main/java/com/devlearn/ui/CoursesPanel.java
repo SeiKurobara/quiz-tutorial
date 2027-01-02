@@ -341,6 +341,14 @@ public final class CoursesPanel extends JPanel {
             explore.add(new FractionStrip(fontSize));
             page.add(explore);
         }
+        if (lesson.id().equals("math-compare") || lesson.id().equals("math-order")) {
+            var explore = card();
+            explore.add(accent("Compare on one number line"));
+            explore.add(body("Use Up and Down to change the top and bottom numbers. "
+                    + "Try A = 2/4 and B = 1/2. Where do their points meet?"));
+            explore.add(new FractionLine(fontSize, lesson.id().equals("math-order")));
+            page.add(explore);
+        }
         page.add(heading("Worked examples"));
         int number = 0;
         for (Example example : lesson.examples()) {

@@ -31,12 +31,12 @@ class MathematicsTest {
     @Test void arithmeticHasIndependentFoundationsAndConsistentPracticeAndGrading() throws Exception {
         var catalog = Curriculum.load(new JsonCourseRepository().load());
         var math = catalog.courses().stream().filter(c -> c.id().equals("math")).findFirst().orElseThrow();
-        assertThat(math.lessons()).hasSize(8);
+        assertThat(math.lessons()).hasSize(10);
         assertThat(catalog.foundations().stream().filter(id -> id.startsWith("math-")))
                 .containsExactlyInAnyOrder("math-place", "math-change", "math-groups", "math-share");
         var practice = new PracticeService(catalog.exercises());
         var labs = practice.exercises().stream().filter(e -> e.engine().equals("math")).toList();
-        assertThat(labs).hasSize(16);
+        assertThat(labs).hasSize(20);
         for (var lab : labs) {
             var quiz = catalog.reviews().get(lab.lessonId());
             var item = quiz.questions().stream().filter(q -> q.prompt().equals(lab.goal())).findFirst().orElseThrow();

@@ -1,11 +1,17 @@
 """Phase 7. Closed operations: only host tokens can reach rendered Java."""
 import contextlib
 from graphlib import TopologicalSorter
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
 
 import hybrid
 import independent
 import local_ai as ai
 import qualification as q
+import study_check
+import workflow
 
 
 INTERFACES = {
@@ -125,6 +131,9 @@ def evaluate(state, revision, workers, live, review):
     # A failed field set is replaced as a unit by the reviewed host contract.
     resolved = {name: accepted.get(name, dict(contract(name), policies=REQUIRED[name])) for name in INTERFACES}
     sources = render(resolved)
+    host_only = render({name: dict(contract(name), policies=REQUIRED[name]) for name in INTERFACES})
+    if sources != host_only:
+        raise ai.Blocked("Unexpected renderer divergence")
     key = ai.fingerprint([revision, rows, resolved, sources])
     print("Review:", key, "valid:", len(accepted), "of", len(rows))
     if review:
@@ -139,3 +148,57 @@ def evaluate(state, revision, workers, live, review):
                   else "staged only")
         hybrid.record(output, "review", dict(review=key, proposals=rows, valid=list(accepted),
                                             rendered=ai.fingerprint(sources)), True)
+    return sources
+
+
+def verify(state, git, trial, review, sources):
+    root = q.TOOLS.parent
+    head = git(root, "rev-parse", "HEAD")
+    test = "src/test/java/com/devlearn/model/FractionOrderTest.java"
+    frozen = git(root, "rev-parse", trial + ":tools/evaluation/FractionOrderTest.java")
+
+    def check():
+        if (git(root, "status", "--porcelain") or git(root, "rev-parse", "HEAD") != head
+                or git(root, "merge-base", trial, head) != trial
+                or git(root, "rev-parse", head + ":" + test) != frozen):
+            raise ai.Blocked("Changed lead revision or frozen test")
+
+    check()
+    tests = {"boundsAndEmpty", "exactAtIntegerLimits", "stableImmutableSnapshotPreservesDifferentNames",
+             "everyPairOnTheStripAgreesWithAnIndependentCommonGrid"}
+    classname = "com.devlearn.model.FractionOrderTest"
+    outcomes = {}
+    with tempfile.TemporaryDirectory() as temp:
+        folder = Path(temp)
+        workflow.snapshot(root, head, folder)
+        main = folder / "src/main/java/com/devlearn/model"
+        for name, source in sources.items():
+            if (main / name).read_text(encoding="utf8") != source:
+                raise ai.Blocked("Installed Java differs from reviewed template")
+        regression = (folder / test).read_bytes()
+        shutil.rmtree(folder / "src")
+        (folder / test).parent.mkdir(parents=True)
+        (folder / test).write_bytes(regression)
+        main.mkdir(parents=True)
+        # Negative control: accept invalid denominators and reverse the ordering.
+        mutant = {name: text.replace("denominator <= 0", "denominator < 0")
+                            .replace("return Long.compare", "return -Long.compare")
+                  for name, text in sources.items()}
+        for label in ("red", "green", "rollback"):
+            green = label == "green"
+            for name, text in (sources if green else mutant).items():
+                (main / name).write_text(text, encoding="utf8")
+            report = folder / f"target/surefire-reports/TEST-{classname}.xml"
+            report.unlink(missing_ok=True)
+            proc = subprocess.run([str(folder / "mvnw.cmd"), "-B", "-ntp", "-o", "clean", "test",
+                                   "-Dtest=FractionOrderTest", "-Ddevlearn.captureScreenshots=false"],
+                                  cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
+            if not report.exists():
+                raise ai.Blocked(proc.stdout[-900:].decode(errors="replace"))
+            outcomes[label] = study_check.confirm(report, proc.returncode, green, tests, classname,
+                ("java.lang.AssertionError", "org.opentest4j.AssertionFailedError"))
+    check()
+    receipt = dict(trial=trial, revision=head, reviewed=review, regression=frozen, outcomes=outcomes,
+                   rendered=ai.fingerprint(sources), mutant=ai.fingerprint(mutant))
+    q.save(state / "phase7" / trial / review / (head + ".json"), receipt)
+    print(ai.canonical(receipt))

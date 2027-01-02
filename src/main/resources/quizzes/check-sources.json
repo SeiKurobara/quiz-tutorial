@@ -3,6 +3,7 @@
   "math-groups":["24","3"], "math-share":["7","3"],
   "math-parts":["3/4","3"], "math-equivalent":["2/3","3"],
   "math-decimals":["0.08","3"], "math-percent":["75%","3"],
+  "math-compare":["2/3","3"], "math-order":["1/2","3"],
   "english-ambiguity":["ambiguous","3"], "english-tone":["connotation","3"],
   "english-imply":["inference","3"], "english-irony":["irony","3"],
   "english-metaphor":["bottleneck","3"], "english-idiom":["undecided","3"],

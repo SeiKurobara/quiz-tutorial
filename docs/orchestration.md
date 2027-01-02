@@ -131,3 +131,7 @@ are offline.
 fixtures and lead-written Java integration in a disposable Maven project.
 `independent` is a live batch requiring separate owner authorization.
 `independent-results` and `study-check` run without inference.
+
+[Phase 7](structured-java.md) compares three structured proposals with
+fixed Java policies. `structured` requires separate live authorization.
+`structured-results` replays local records offline.

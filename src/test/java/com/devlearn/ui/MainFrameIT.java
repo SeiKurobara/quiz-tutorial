@@ -514,6 +514,28 @@ class MainFrameIT {
         });
     }
 
+    @Test void orderingKeepsTiesAndClampsCountsWhenPartitionsShrink() throws Exception {
+        var math = context.courses().stream().filter(c -> c.id().equals("math")).findFirst().orElseThrow();
+        for (var lesson : math.lessons()) {
+            if (lesson.id().equals("math-order")) break;
+            completeCheckpoint(lesson.id());
+        }
+        disposeFrame();
+        showFrame();
+        onEdt(() -> {
+            click("nav.COURSES");
+            click("course.math");
+            click("lesson.math-order");
+            var order = component("math.order", javax.swing.JLabel.class);
+            assertThat(order.getText()).isEqualTo("1/2 < 3/5 < 2/3");
+            component("math.A.denominator", javax.swing.JSpinner.class).setValue(4);
+            assertThat(order.getAccessibleContext().getAccessibleName()).contains("2/4 equals 1/2");
+            component("math.B.denominator", javax.swing.JSpinner.class).setValue(1);
+            assertThat(order.getText()).isEqualTo("2/4 = 1/2 < 1/1");
+            assertThat(context.progress().current().exercises()).doesNotContain("math-order-lab-1");
+        });
+    }
+
     @Test void separateWritingTasksKeepIndependentDraftsAndFeedback() throws Exception {
         var english = context.courses().stream().filter(c -> c.id().equals("english")).findFirst().orElseThrow();
         for (var lesson : english.lessons()) {

@@ -16,17 +16,18 @@ TESTS = {"dueBoundary", "largeRotation", "invalidRotation", "wrapAndFilter", "va
          "singleTraversal"}
 
 
-def confirm(report, status, green):
+def confirm(report, status, green, tests=TESTS, classname="StudyBatchTest",
+            assertion_types=("org.opentest4j.AssertionFailedError",)):
     cases = ET.parse(report).getroot().findall("testcase")
-    if len(cases) != len(TESTS) or {c.get("name") for c in cases} != TESTS:
+    if len(cases) != len(tests) or {c.get("name") for c in cases} != tests:
         raise ai.Blocked("Missing or unexpected regression")
     if (status == 0) != green:
         raise ai.Blocked("Unexpected Maven exit")
     for case in cases:
         failure = case.find("failure")
-        if (case.get("classname") != "StudyBatchTest" or case.find("skipped") is not None
+        if (case.get("classname") != classname or case.find("skipped") is not None
                 or case.find("error") is not None or (failure is None) != green
-                or failure is not None and failure.get("type") != "org.opentest4j.AssertionFailedError"):
+                or failure is not None and failure.get("type") not in assertion_types):
             raise ai.Blocked("Wrong regression outcome: " + case.get("name", "unknown"))
     return dict(tests=len(cases), failures=0 if green else len(cases),
                 report=hashlib.sha256(report.read_bytes()).hexdigest())
