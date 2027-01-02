@@ -15,7 +15,8 @@ class DelegationTests(unittest.TestCase):
 
     def record(self, status, events, key="a"*32):
         meta = dict(identity="same", kind="qa", source_chars=400, brief_chars=40)
-        row = dict(id=key, route="local", delegation=meta, status=status, events=events, elapsed_ms=10)
+        row = dict(id=key, route="local", worker="local-qa", delegation=meta, status=status,
+                   events=events, elapsed_ms=10)
         if status in ("review", "accepted", "rejected"):
             text = b"a"*80
             (self.folder/(key+".txt")).write_bytes(text)
@@ -30,6 +31,27 @@ class DelegationTests(unittest.TestCase):
             self.record(status, events, "b"*32)
             self.assertEqual(d.lookup(self.folder, "same")["status"], status)
             self.assertIsNone(d.lookup(self.folder, "different"))
+
+    def test_missing_events_is_not_proof_of_pre_send_deferral(self):
+        self.record("deferred", [])
+        path = next(self.folder.glob("*.json"))
+        row = d.ai.strict_json(path.read_bytes())
+        del row["events"]
+        path.write_text(d.ai.canonical(row), encoding="utf8")
+        self.assertEqual(d.lookup(self.folder, "same"), row)
+
+    def test_reused_accepted_draft_is_not_sent_back_into_context(self):
+        self.record("accepted", [{}])
+        host = Mock(STATE=self.folder)
+        args = Mock(action="delegate", tokens=256)
+        with patch.object(d.sys, "stdin") as stdin, patch.object(d, "prepare",
+                return_value=({}, {"identity": "same"})), patch("builtins.print") as output:
+            stdin.buffer.read.return_value = b"Summarize"
+            d.command(host, args)
+        host.dispatch.assert_not_called()
+        result = d.ai.strict_json(output.call_args.args[0])
+        self.assertTrue(result["reused"])
+        self.assertNotIn("untrusted_draft", result)
 
     def test_only_reviewed_work_earns_context_credit(self):
         self.record("accepted", [dict(prompt_eval_count=512, eval_count=31)])

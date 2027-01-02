@@ -6,6 +6,10 @@ from the optional learner-facing experiment panel. Local requests use
 data. Neither local nor cloud workers can invoke Git, a shell or a build.
 See [worktree setup and cloud restrictions](worktrees.md).
 
+For routine work start with [Phase 16: local subagents](delegation.md).
+Use `delegate-check` to preview scope, `delegate` for one local draft and
+`usage` for the review and context report.
+
 ## Before dispatch
 
 Use a clean lead task branch from `dev` and current worker branches. Check

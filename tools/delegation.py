@@ -121,9 +121,13 @@ def command(host, args):
         row = ai.strict_json((host.STATE/(key+".json")).read_bytes())
     result = dict(id=row["id"], status=row["status"], worker=row["worker"])
     if row["status"] in ("accepted", "review"):
-        result["untrusted_draft"] = draft(host.STATE, row)
+        text = draft(host.STATE, row)
+        if row["status"] == "accepted":
+            result["reused"] = True
+        else:
+            result["untrusted_draft"] = text
     else:
         result["reason"] = row.get("reason", "Inspect existing receipt; no automatic retry")
     print(ai.canonical(result))
-    if "untrusted_draft" not in result:
+    if row["status"] not in ("accepted", "review"):
         raise SystemExit(2)

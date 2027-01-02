@@ -5,6 +5,17 @@ uncommitted changes and existing learner profiles. The original checkout is
 for `uat`; develop in sibling directories on distinct task branches from
 `dev`. Never promote `main` without explicit user approval.
 
+Keep the premium session as lead for planning, review, decisions and
+integration. Default to local Ollama subagents for useful, bounded
+drafting, extraction, documentation and review before editing. Use
+`python -B tools/team.py delegate --kind docs --context docs/uat.md:1-13`
+with a short task on stdin; see [delegation](docs/delegation.md).
+Send the smallest relevant tracked ranges directly to the worker rather
+than reading them into premium context first. Prefer deterministic checks
+for exact answers. Skip delegation when verification would cost more
+than the task. Review once, record `accept` or `reject`, and use
+`python -B tools/team.py usage` for compact local accounting.
+
 | Sibling suffix | Owner | Model | Typical scope |
 | --- | --- | --- | --- |
 | `-lead` | lead | session model | architecture, integration, verification |
