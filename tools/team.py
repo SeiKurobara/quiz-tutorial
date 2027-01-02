@@ -312,7 +312,8 @@ def dispatch(job, models, fixture=False, *, key=None, tokens=None):
     return False
 
 
-def evaluate(live, saved=None, phase2=False, phase3=False, review=None, hybrid=False, assist=None, independent=False):
+def evaluate(live, saved=None, phase2=False, phase3=False, review=None, hybrid=False, assist=None, independent=False,
+             structured=False):
     import screen
     revision = git(TOOLS, "rev-parse", "HEAD")
     if saved:
@@ -330,7 +331,10 @@ def evaluate(live, saved=None, phase2=False, phase3=False, review=None, hybrid=F
             workers[route] = validate(dict(worker=worker, branch=branch, task="Qualification"))
             if git(TOOLS, "diff", "--name-only", workers[route][2], revision, "--", "src"):
                 raise ValueError("Stale evaluation sources")
-    if independent:
+    if structured:
+        import structured_java
+        structured_java.evaluate(STATE, revision, workers, live, review)
+    elif independent:
         import independent as experiment
         experiment.evaluate(STATE, revision, workers, live)
     elif assist:
@@ -377,13 +381,17 @@ def main():
                                            "screen", "results", "qualify", "qualification-results",
                                            "reliability", "reliability-results", "hybrid", "hybrid-results",
                                            "hybrid-check", "assist", "assist-results", "assist-replay",
-                                           "independent", "independent-results", "study-check", *workflows])
+                                           "independent", "independent-results", "study-check",
+                                           "structured", "structured-results", *workflows])
     parser.add_argument("--reviewed")
     parser.add_argument("--id")
     parser.add_argument("--tokens", type=int)
     args = parser.parse_args()
-    if args.reviewed and args.action not in ("reliability-results", "study-check"):
+    if args.reviewed and args.action not in ("reliability-results", "study-check", "structured-results"):
         parser.error("Only offline review commands accept a review fingerprint")
+    if args.action in ("structured", "structured-results"):
+        evaluate(args.action == "structured", args.id, structured=True, review=args.reviewed)
+        return
     if args.action == "study-check":
         if not re.fullmatch("[a-f0-9]{40}", args.id or "") or not re.fullmatch("[a-f0-9]{64}", args.reviewed or ""):
             parser.error("study-check requires --id <trial commit> and --reviewed <draft fingerprint>")
