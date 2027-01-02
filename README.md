@@ -41,6 +41,8 @@ In **Signed numbers**, reflect a point across zero and use the arrow keys
 to explore how a negative change moves a point left.
 In **Ratios and unit rates**, compare tile colours and work out which
 reader averages more pages per minute.
+Try the [four count activities](docs/count-activities.md) to add a row
+of seats, deal cards, change a ratio or reverse a reading rate.
 
 Typed answers accept equivalent values such as `2/4`, `.5` and `50%`.
 For repeating decimals, enter an exact fraction: `1/3` rather than `0.3333`.

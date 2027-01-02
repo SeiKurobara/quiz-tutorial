@@ -162,3 +162,6 @@ developer and a specialist pair. `cooperate` requires live authorization;
 [Phase 14](curriculum-lab.md) compares original lesson drafts with blind
 answer checks and the published topics. `curriculum` requires separate
 live authorization; `curriculum-results` replays offline.
+
+[Phase 15](delivery.md) evaluates four count activities through the
+actual Swing controls. `delivery` and `delivery-results` are offline.

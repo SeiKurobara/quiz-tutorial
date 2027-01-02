@@ -1,9 +1,15 @@
-# Mathematics · RC.14.3
+# Mathematics · RC.14.4
 
 The fourteen lessons use one sequential path. Each checkpoint requires
 the lesson, two exercises and at least 80% on four questions (4/4).
 The first four lessons supply the foundation quiz. Cumulative assessments
 reuse lesson evidence; optional exploration never writes a score.
+
+The [count activities](count-activities.md) let learners vary one quantity
+while holding the other fixed. The first slider spans 1–24 and the second
+1–12. Division deals whole cards and reports any remainder. Ratios and
+rates keep exact fractions instead of truncating or rounding. Each activity
+starts fresh when the lesson opens.
 
 ## Lesson map and sources
 

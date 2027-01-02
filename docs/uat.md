@@ -1,11 +1,11 @@
-# DevLearn 1.0.0-rc.14.3 acceptance walkthrough
+# DevLearn 1.0.0-rc.14.4 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
 
 ```powershell
 $profileDir = Join-Path $env:TEMP ("devlearn-uat-" + [guid]::NewGuid())
-java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.14.3.jar
+java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.14.4.jar
 ```
 
 Reuse the same `$profileDir` for the restart check. The first launch should
@@ -15,6 +15,7 @@ after downloading the artifact if testing offline.
 | Step | Expected result |
 | --- | --- |
 | Open Mathematics on a new profile. Complete place value, both exercises and the topic quiz. | The first lesson is available immediately. With 4/4 correct the next lesson unlocks. |
+| Try the [four count activities](count-activities.md). Use Tab and arrow keys. Set both counts to 5 in Ratios, then set Pages to 5 and Minutes to 2 in Unit rates. | Red to blue is 1 and red to all is 1/2. The rates are 5/2 and 2/5. Changing counts earns no credit. |
 | After Percent, complete Comparing fractions. In Ordering fractions change A to 2/4 with the arrow keys. | The result reads `2/4 = 1/2 < 3/5`. Exploration alone earns no credit. |
 | After Ordering fractions, choose -5 in Signed integers. Finish its checkpoint, then set Start to 2 and Change to -5 in Adding integers. | The opposite and distance are both 5. The second lesson shows five steps left ending at -3. Neither slider grants credit. |
 | After Adding integers, try `6/15` then `6/9` for 6 red to 9 blue. Complete Ratios, then enter `5/2` for 15 pages in 6 minutes. | Only `6/9` earns credit in the first exercise. Unit rates accepts `5/2` as equivalent to `2.5`. |

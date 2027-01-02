@@ -334,6 +334,14 @@ public final class CoursesPanel extends JPanel {
             intro.add(body(topic.story()));
         }
         page.add(intro);
+        var activity = CountActivities.forLesson(lesson.id());
+        if (activity != null) {
+            var explore = card();
+            explore.add(accent(activity.title()));
+            explore.add(body("Use the arrow keys to change each count. " + activity.instruction()));
+            explore.add(new CountExplorer(fontSize, activity));
+            page.add(explore);
+        }
         if (java.util.Set.of("math-parts", "math-equivalent", "math-decimals", "math-percent").contains(lesson.id())) {
             var explore = card();
             explore.add(accent("Explore a fraction"));

@@ -536,6 +536,41 @@ class MainFrameIT {
         });
     }
 
+    @Test void countExplorersFollowLessonNavigationWithoutChangingProgress() throws Exception {
+        var math = context.courses().stream().filter(c -> c.id().equals("math")).findFirst().orElseThrow();
+        for (var lesson : math.lessons()) {
+            if (lesson.id().equals("math-rates")) break;
+            completeCheckpoint(lesson.id());
+        }
+        disposeFrame();
+        showFrame();
+        onEdt(() -> {
+            click("nav.COURSES");
+            click("course.math");
+            for (String id : java.util.List.of("math-groups", "math-share", "math-ratios", "math-rates")) {
+                click("lesson." + id);
+                var before = context.progress().current();
+                var x = component("math.count.x", javax.swing.JSlider.class);
+                var y = component("math.count.y", javax.swing.JSlider.class);
+                var text = component("math.count.result", javax.swing.JTextArea.class);
+                assertThat(x.getAccessibleContext().getAccessibleName()).isNotBlank();
+                assertThat(y.getAccessibleContext().getAccessibleName()).isNotBlank();
+                assertThat(text.isEditable()).isFalse();
+                x.setValue(5);
+                y.setValue(2);
+                assertThat(text.getText()).isEqualTo(switch (id) {
+                    case "math-groups" -> "Seats now: 10\nSeats with one extra row: 12";
+                    case "math-share" -> "Cards per person: 2\nCards left over: 1";
+                    case "math-ratios" -> "Red to blue: 5/2\nRed to all: 5/7";
+                    default -> "Pages per minute: 5/2\nMinutes per page: 2/5";
+                });
+                assertThat(context.progress().current()).isEqualTo(before);
+            }
+            assertThat(context.progress().current().lessons()).doesNotContain("math-rates");
+            assertThat(context.progress().current().exercises()).doesNotContain("math-rates-lab-1");
+        });
+    }
+
     @Test void signedLineExplorationAndCheckpointGate() throws Exception {
         var math = context.courses().stream().filter(c -> c.id().equals("math")).findFirst().orElseThrow();
         for (var lesson : math.lessons()) {

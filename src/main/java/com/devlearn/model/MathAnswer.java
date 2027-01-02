@@ -50,7 +50,7 @@ public final class MathAnswer {
                 && target.same(new Ratio(value.top, value.bottom.movePointRight(2))))
             return "Did you mean a percentage? Include the % sign to express hundredths.";
         if (key.contains("/") && target.same(new Ratio(value.bottom, value.top)))
-            return "Check the order: selected parts go above the line, total equal parts below.";
+            return "Check the order: your fraction is upside down. Which quantity should be on top?";
         if (target.same(new Ratio(value.top.movePointRight(1), value.bottom))
                 || target.same(new Ratio(value.top, value.bottom.movePointRight(1))))
             return "Your value differs by a factor of ten. Check the place of each digit.";
