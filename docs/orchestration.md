@@ -154,3 +154,7 @@ model files. `signed` requires live authorization; `signed-results` is offline.
 [Phase 12](repair-lab.md) checks bounded repairs against seeded faults in
 disposable copies of the Java models and Swing controls. `repair-lab` and
 `repair-lab-results` both run offline.
+
+[Phase 13](cooperation.md) compares a direct developer with a staged
+developer and a specialist pair. `cooperate` requires live authorization;
+`cooperate-results` checks the saved handoffs offline.
