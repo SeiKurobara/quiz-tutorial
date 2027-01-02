@@ -15,6 +15,7 @@ class SignedDeliveryTests(unittest.TestCase):
     def test_signed_path_crossing_and_renderer_boundaries(self):
         self.assertEqual(d.walk(2, -4), [2, 1, 0, -1, -2])
         self.assertEqual(d.walk(-3, 0), [-3])
-        self.assertRaises(ValueError, d.body, "y", True)
+        self.assertEqual(d.body(("-", "y", "x"), True), "(0 - value)")
+        self.assertEqual(d.body(("-", "y", "x"), False), "(change - start)")
         self.assertRaises(ValueError, d.body, ("+", "x", "x);"), False)
         self.assertRaises(ValueError, d.render, {"end": "x"})
