@@ -84,8 +84,18 @@ def probe(variants, hidden=False):
         """ + "\n".join(calls) + "\n}); } }\n"
         (folder/"Batch.java").write_text(runner, encoding="ascii")
         (folder/"sources").write_text("\n".join(paths), encoding="ascii")
-        subprocess.run(["javac", "-encoding", "UTF-8", "--release", "21", "-proc:none", "-d", ".",
-                        "Batch.java", "@sources"], cwd=folder, check=True, timeout=120)
+        compiler = subprocess.run(["javac", "-XDrawDiagnostics", "-encoding", "UTF-8", "--release", "21",
+                                   "-proc:none", "-d", ".", "Batch.java", "@sources"], cwd=folder,
+                                  capture_output=True, timeout=120)
+        if compiler.returncode:
+            diagnostics = compiler.stderr.decode(errors="replace")
+            if compiler.returncode != 1 or "compiler.err." not in diagnostics:
+                raise ai.Blocked("Compiler infrastructure failure: "+diagnostics[-500:])
+            # Attribute a type error to one variant, never to the rest of its batch.
+            if len(variants) == 1:
+                return ["compile:"+ai.fingerprint(diagnostics)]
+            mid = len(variants)//2
+            return probe(variants[:mid], hidden)+probe(variants[mid:], hidden)
         lines = subprocess.check_output(["java", "-Djava.awt.headless=true", "-Xmx256m", "-cp", ".", "Batch"],
                                         cwd=folder, timeout=90, text=True).splitlines()
     if len(lines) != len(variants) or any(not line.startswith(f"{i}:") for i, line in enumerate(lines)):
@@ -179,7 +189,8 @@ def run(team, live, saved):
             team.git(root, "status", "--porcelain") or
             team.git(root, "diff", "--name-only", revision, "--", "tools", "src/main/java")):
         raise ai.Blocked("Use a clean matching revision")
-    if team.git(root, "diff", "--name-only", revision+"^", revision) != "tools/evaluation/repair-cases.json":
+    fixture = team.git(root, "log", "-1", "--format=%H", revision, "--", "tools/evaluation/repair-cases.json")
+    if not fixture or team.git(root, "diff", "--name-only", fixture+"^", fixture) != "tools/evaluation/repair-cases.json":
         raise ai.Blocked("Use the isolated fixture commit; freeze the engine first")
     folder = team.STATE / "phase12" / revision
     if live:
@@ -190,7 +201,7 @@ def run(team, live, saved):
     control = renderer_control()
     broken = [inject(clean, mutations) for mutations in cases.values()]
     red = probe([clean]+broken)
-    if red[0] or not all(red[1:]):
+    if red[0] or not all(red[1:]) or any(r.startswith("compile:") for r in red):
         raise ai.Blocked("Clean control failed or undetected fixture: "+str(red))
     choices, records = [], {}
     for name, source, failure in zip(cases, broken, red[1:]):

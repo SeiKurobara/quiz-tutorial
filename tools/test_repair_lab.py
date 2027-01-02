@@ -22,3 +22,11 @@ class RepairLabTests(unittest.TestCase):
         root = lab.q.TOOLS.parent / "src/main/java/com/devlearn"
         files = {k: (root/v).read_text(encoding="utf8") for k, v in lab.FILES.items()}
         self.assertEqual(lab.probe([files]), [""])
+
+    def test_compile_failure_isolated_from_sibling(self):
+        root = lab.q.TOOLS.parent / "src/main/java/com/devlearn"
+        files = {k: (root/v).read_text(encoding="utf8") for k, v in lab.FILES.items()}
+        invalid = dict(files, IntegerLine=files["IntegerLine"].replace("int x = start", "long x = start"))
+        failure, clean = lab.probe([invalid, files])
+        self.assertTrue(failure.startswith("compile:"))
+        self.assertEqual(clean, "")
