@@ -1,0 +1,18 @@
+{
+  "A01": [["IntegerMove", "(start + change)", "(start + start)"]],
+  "A02": [["IntegerPoint", "(0 - value));", "(1 - value));"]],
+  "A03": [["IntegerMove", "Math.max(change", "Math.min(change"]],
+  "A04": [["IntegerPoint", "Math.max(value", "Math.min(value"]],
+  "B01": [["IntegerPoint", "value > 12", "value >= 12"]],
+  "B02": [["IntegerMove", "change < -6", "change < -7"]],
+  "B03": [["StripFraction", "numerator > denominator", "numerator >= denominator"]],
+  "C01": [["FractionOrder", "left.numerator() * right.denominator()", "left.numerator() * left.denominator()"]],
+  "C02": [["FractionOrder", "(long) right.numerator()", "(int) right.numerator()"]],
+  "C03": [["FractionOrder", ".toList();", ".toList().reversed();"]],
+  "D01": [["IntegerLine", "new IntegerMove(x, change.getValue())", "new IntegerMove(x, start.getValue())"]],
+  "D02": [["IntegerLine", "move.change() < 0", "move.change() > 0"]],
+  "D03": [["IntegerLine", "move.steps() == 1", "move.steps() == 2"]],
+  "E01": [["IntegerPoint", "value < -12", "value < -11"], ["IntegerMove", "Math.max(change", "Math.min(change"]],
+  "E02": [["IntegerMove", "start + change", "start - change"], ["IntegerLine", "move.steps() == 0", "move.steps() == 1"]],
+  "E03": [["StripFraction", "denominator <= 0", "denominator < 0"], ["FractionOrder", "right.numerator() * left.denominator()", "right.numerator() * right.denominator()"]]
+}
