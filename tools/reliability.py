@@ -117,7 +117,7 @@ def submit(folder, live, ticket, values, phase, model, seed, previous, worker, t
                 row.setdefault("proposals", []).append(data)
             validate(data)
         try:
-            route_name = {"repair": "debugging", "qa": "qa", "docs": "documentation",
+            route_name = {"repair": "debugging", "qa": "qa", "docs": "documentation", "lesson": "content",
                            "explanation": "documentation", "diagnosis": "debugging", "java": "development"}[phase]
             data = ai.run(route_name, task, folder.name, tool, example,
                           checked, row["events"], trial=model, seed=seed, **({"single": True} if single else {}))
