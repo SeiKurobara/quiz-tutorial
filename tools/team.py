@@ -313,7 +313,7 @@ def dispatch(job, models, fixture=False, *, key=None, tokens=None):
 
 
 def evaluate(live, saved=None, phase2=False, phase3=False, review=None, hybrid=False, assist=None, independent=False,
-             structured=False):
+             structured=False, synthesis=False):
     import screen
     revision = git(TOOLS, "rev-parse", "HEAD")
     if saved:
@@ -331,7 +331,10 @@ def evaluate(live, saved=None, phase2=False, phase3=False, review=None, hybrid=F
             workers[route] = validate(dict(worker=worker, branch=branch, task="Qualification"))
             if git(TOOLS, "diff", "--name-only", workers[route][2], revision, "--", "src"):
                 raise ValueError("Stale evaluation sources")
-    if structured:
+    if synthesis:
+        import synthesis as experiment
+        experiment.evaluate(STATE, revision, workers, live, review, git)
+    elif structured:
         import structured_java
         sources = structured_java.evaluate(STATE, revision, workers, live, review)
         if review:
@@ -384,13 +387,16 @@ def main():
                                            "reliability", "reliability-results", "hybrid", "hybrid-results",
                                            "hybrid-check", "assist", "assist-results", "assist-replay",
                                            "independent", "independent-results", "study-check",
-                                           "structured", "structured-results", *workflows])
+                                           "structured", "structured-results", "synthesis", "synthesis-results", *workflows])
     parser.add_argument("--reviewed")
     parser.add_argument("--id")
     parser.add_argument("--tokens", type=int)
     args = parser.parse_args()
-    if args.reviewed and args.action not in ("reliability-results", "study-check", "structured-results"):
+    if args.reviewed and args.action not in ("reliability-results", "study-check", "structured-results", "synthesis-results"):
         parser.error("Only offline review commands accept a review fingerprint")
+    if args.action in ("synthesis", "synthesis-results"):
+        evaluate(args.action == "synthesis", args.id, synthesis=True, review=args.reviewed)
+        return
     if args.action in ("structured", "structured-results"):
         evaluate(args.action == "structured", args.id, structured=True, review=args.reviewed)
         return
