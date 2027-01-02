@@ -158,3 +158,7 @@ disposable copies of the Java models and Swing controls. `repair-lab` and
 [Phase 13](cooperation.md) compares a direct developer with a staged
 developer and a specialist pair. `cooperate` requires live authorization;
 `cooperate-results` checks the saved handoffs offline.
+
+[Phase 14](curriculum-lab.md) compares original lesson drafts with blind
+answer checks and the published topics. `curriculum` requires separate
+live authorization; `curriculum-results` replays offline.

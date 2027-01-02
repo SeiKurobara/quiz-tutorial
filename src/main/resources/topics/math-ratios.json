@@ -1,0 +1,44 @@
+[
+  {
+    "id":"math-ratios","name":"Ratios","title":"Compare two groups in the right order",
+    "meaning":"Write a ratio as a fraction and tell a part-to-part comparison from a part-to-whole comparison.",
+    "story":"A mosaic has 6 red tiles and 9 blue tiles. A builder wants the same pattern in a smaller panel. How many red tiles go with every 3 blue tiles?",
+    "source":"https://openstax.org/books/prealgebra-2e/pages/5-6-ratios-and-rate",
+    "intro":"Ratios compare two quantities by dividing the first value by the second value. For a red-to-blue ratio, put red on top and blue on the bottom. The second count must be greater than zero here.\n\n1. Write 6 red to 9 blue as 6:9 or 6/9.\n2. Split the tiles into three identical groups. Each group has 2 red and 3 blue. Dividing both counts by 3 keeps the comparison the same: 6/9 = 2/3.\n3. Reverse the question. Blue to red is 9/6 = 3/2. A ratio can be greater than one.\n\nWhat fraction of all the tiles are red? Now the bottom number is 6 + 9 = 15. Red to all is 6/15 = 2/5. That answers a different question.",
+    "examples":[
+      ["2/3","6 red to 9 blue: divide both counts by 3. Each group has 2 red for every 3 blue."],
+      ["3/2","9 red to 6 blue: divide both counts by 3 to get 3 red for every 2 blue."],
+      ["2/5","8 red to 20 blue: make 4 equal groups, each with 2 red and 5 blue."],
+      ["5/4","10 red to 8 blue: halve both counts to find the red-to-blue ratio."],
+      ["1/4","3 red to 12 blue: divide both counts by 3 to get 1 red for every 4 blue."]
+    ],
+    "mistake":"Using the total instead of the blue count gives the fraction of all tiles that are red.",
+    "tip":"Read the labels in order. Type a fraction such as 2/3, using a slash rather than a colon.",
+    "labs":[
+      ["What is the ratio of red tiles to blue tiles when there are 6 red and 9 blue?","2/3","Red goes first: 6/9 = 2/3. The denominator counts blue tiles only.","Which colour comes after 'to'?"],
+      ["A panel has 6 blue tiles and 9 red tiles. What is the red-to-blue ratio?","3/2","The requested order is red first, so 9/6 = 3/2.","There are more red tiles than blue, so expect a value above one."]
+    ],
+    "check":["What is the ratio of red tiles to blue tiles when there are 8 red and 20 blue?","2/5","Write 8/20 and divide both counts by 4 to get 2/5."]
+  },
+  {
+    "id":"math-rates","name":"Unit rates","title":"Find an average rate for one minute",
+    "meaning":"Divide the total amount by the elapsed time and check the result using its units.",
+    "story":"Jo read 24 pages in 6 minutes. Lee read 21 pages in 3 minutes. Jo read more pages, but who read more per minute on average?",
+    "source":"https://openstax.org/books/prealgebra-2e/pages/5-6-ratios-and-rate",
+    "intro":"A rate compares quantities with different units, such as pages and minutes. A unit rate tells you the amount for one unit. Pages per minute means pages divided by minutes, with a positive elapsed time.\n\n1. Imagine sharing Jo's 24 pages equally across 6 minutes. Each minute gets 24 ÷ 6 = 4 pages.\n2. Lee averaged 21 ÷ 3 = 7 pages per minute. Lee had the higher rate even though Jo read more pages in total.\n3. Check by multiplying: 7 pages per minute times 3 minutes gives 21 pages.\n\nAn average does not mean every minute was identical. A rate of 2.5 pages per minute means 2 and a half pages per minute on average.",
+    "examples":[
+      ["4","24 pages / 6 minutes = 4 pages per minute."],
+      ["2.5","15 pages / 6 minutes = 2.5 pages per minute."],
+      ["7","21 pages / 3 minutes = 7 pages per minute."],
+      ["4.5","18 pages in 4 minutes: halve both quantities to get 9 pages in 2 minutes, then halve again."],
+      ["1.5","12 pages / 8 minutes = 1.5 pages per minute."]
+    ],
+    "mistake":"Dividing minutes by pages gives time per page. That is a different rate. Multiplying pages by minutes does not give either rate.",
+    "tip":"Keep the units in your reasoning. Enter only the number, as a decimal or fraction.",
+    "labs":[
+      ["What is the average number of pages per minute for 24 pages in 6 minutes?","4","Divide 24 by 6. Check: 4 pages per minute for 6 minutes gives 24 pages.","Share the pages equally across the minutes."],
+      ["For 15 pages in 6 minutes, how many pages per minute did the reader average?","2.5","15/6 = 5/2 = 2.5 pages per minute. A half page counts too.","Keep the fractional part instead of rounding."]
+    ],
+    "check":["A reader finishes 21 pages in 3 minutes. What is the average number of pages per minute?","7","21 divided by 3 gives 7 pages per minute. Multiply 7 by 3 to recover 21."]
+  }
+]

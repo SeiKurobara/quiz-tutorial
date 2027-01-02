@@ -84,7 +84,9 @@ class ContentIT {
                             .allMatch(s -> app.curriculum().foundations().contains(s.lessonId()));
                 }
             }
-            assertThat(prompts).hasSize(1025);
+            assertThat(prompts).hasSize(1033);
+            assertThat(app.roadmap().required("math-ratios")).containsExactly("math-add-integers");
+            assertThat(app.roadmap().required("math-rates")).containsExactly("math-ratios");
             assertThat(quizzes.assessments()).extracting(a -> a.id()).doesNotHaveDuplicates();
             for (var assessment : quizzes.assessments()) {
                 for (var q : assessment.quiz().questions()) {

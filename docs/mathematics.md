@@ -1,6 +1,6 @@
-# Mathematics · RC.14.2
+# Mathematics · RC.14.3
 
-The twelve lessons use one sequential path. Each checkpoint requires
+The fourteen lessons use one sequential path. Each checkpoint requires
 the lesson, two exercises and at least 80% on four questions (4/4).
 The first four lessons supply the foundation quiz. Cumulative assessments
 reuse lesson evidence; optional exploration never writes a score.
@@ -24,13 +24,23 @@ lesson includes its source URL for later reading; no connection is needed.
 | Ordering fractions | Find the middle value and recognize ties | [4.1](https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions) |
 | Signed integers | Separate position, opposite and distance | [3.1](https://openstax.org/books/prealgebra-2e/pages/3-1-introduction-to-integers) |
 | Adding integers | Count intervals in the direction of a change | [3.2](https://openstax.org/books/prealgebra-2e/pages/3-2-add-integers) |
+| Ratios | Name the two groups in order, then simplify | [5.6](https://openstax.org/books/prealgebra-2e/pages/5-6-ratios-and-rate) |
+| Unit rates | Find pages per minute and multiply back to check | [5.6](https://openstax.org/books/prealgebra-2e/pages/5-6-ratios-and-rate) |
 
-The last four lessons were reviewed 2027-01-02. The fraction comparisons use the same unit
+The last six lessons were reviewed 2027-01-02. The fraction comparisons use the same unit
 interval for all markers. The text result preserves the original labels
 even for equivalent fractions. Denominators range from 1 to 12; decreasing
 one below its numerator moves that point to 1.
 
 ## Why this sequence?
+
+The tile and reading examples start with equal groups and sharing before
+formal proportion algorithms, following [WWC recommendation 4](https://ies.ed.gov/ncee/wwc/PracticeGuide/15).
+[Heller et al. (1989)](https://eric.ed.gov/?id=EJ391133) investigated rate
+type and problem setting in seventh graders' proportional reasoning. We
+keep the setting fixed while reversing the tile counts, then explicitly
+name both units when switching to reading rates. This design has not been
+tested for learning gains. See the [draft review](curriculum-lab.md).
 
 [Young and Booth](https://doi.org/10.1037/edu0000371) studied 154 eighth
 graders. Negative magnitude knowledge measured on a bidirectional line
@@ -65,7 +75,7 @@ literals are limited to 64 characters. Fractions use integer numerators
 and positive integer denominators. Expressions are never evaluated.
 
 Future branches can use the existing roadmap graph: extend arithmetic
-with ratios, then algebra and functions before calculus;
+with proportions, then algebra and functions before calculus;
 use systems of equations before linear algebra and ratios before probability.
 Give each branch its own starting lesson and require only the mathematics
 it uses. Symbolic answers and proofs need separate assessment designs.
