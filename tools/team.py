@@ -399,15 +399,19 @@ def main():
                                            "structured", "structured-results", "synthesis", "synthesis-results",
                                            "counterexamples", "counterexample-results",
                                            "host-first", "host-first-results", "signed", "signed-results",
-                                           "repair-lab", "repair-lab-results", *workflows])
+                                           "repair-lab", "repair-lab-results", "cooperate", "cooperate-results", *workflows])
     parser.add_argument("--reviewed")
     parser.add_argument("--id")
     parser.add_argument("--tokens", type=int)
     args = parser.parse_args()
     if args.reviewed and args.action not in ("reliability-results", "study-check", "structured-results",
                                                "synthesis-results", "counterexample-results", "host-first-results",
-                                               "signed-results"):
+                                               "signed-results", "cooperate-results"):
         parser.error("Only offline review commands accept a review fingerprint")
+    if args.action in ("cooperate", "cooperate-results"):
+        import cooperation
+        cooperation.run(sys.modules[__name__], args.action == "cooperate", args.id, args.reviewed)
+        return
     if args.action in ("repair-lab", "repair-lab-results"):
         import repair_lab
         repair_lab.run(sys.modules[__name__], args.action == "repair-lab", args.id)
