@@ -143,3 +143,7 @@ authorized live batch. `synthesis-results` and `synthesis_depth.py` are offline.
 [Phase 9](counterexample-repair.md) compares boundary-guided repairs on
 ten new tasks. `counterexamples` requires separate live authorization.
 `counterexample-results` replays the saved experiment without inference.
+
+[Phase 10](host-first.md) tests selective inference prospectively.
+`host-first` is a live batch requiring separate authorization.
+`host-first-results` replays the frozen routes and decisions offline.
