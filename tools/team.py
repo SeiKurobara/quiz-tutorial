@@ -398,7 +398,8 @@ def main():
                                            "independent", "independent-results", "study-check",
                                            "structured", "structured-results", "synthesis", "synthesis-results",
                                            "counterexamples", "counterexample-results",
-                                           "host-first", "host-first-results", "signed", "signed-results", *workflows])
+                                           "host-first", "host-first-results", "signed", "signed-results",
+                                           "repair-lab", "repair-lab-results", *workflows])
     parser.add_argument("--reviewed")
     parser.add_argument("--id")
     parser.add_argument("--tokens", type=int)
@@ -407,6 +408,10 @@ def main():
                                                "synthesis-results", "counterexample-results", "host-first-results",
                                                "signed-results"):
         parser.error("Only offline review commands accept a review fingerprint")
+    if args.action in ("repair-lab", "repair-lab-results"):
+        import repair_lab
+        repair_lab.run(sys.modules[__name__], args.action == "repair-lab", args.id)
+        return
     if args.action in ("signed", "signed-results"):
         evaluate(args.action == "signed", args.id, delivery=True, review=args.reviewed)
         return
