@@ -139,3 +139,7 @@ fixed Java policies. `structured` requires separate live authorization.
 [Phase 8](constrained-synthesis.md) tests expression synthesis against an
 independent finite-domain specification. `synthesis` is a separately
 authorized live batch. `synthesis-results` and `synthesis_depth.py` are offline.
+
+[Phase 9](counterexample-repair.md) compares boundary-guided repairs on
+ten new tasks. `counterexamples` requires separate live authorization.
+`counterexample-results` replays the saved experiment without inference.
