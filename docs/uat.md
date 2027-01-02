@@ -1,11 +1,11 @@
-# DevLearn 1.0.0-rc.14.4 acceptance walkthrough
+# DevLearn 1.0.0-rc.14.5 acceptance walkthrough
 
 Use a separate test profile if you intend to try resetting progress.
 From the project root in PowerShell:
 
 ```powershell
 $profileDir = Join-Path $env:TEMP ("devlearn-uat-" + [guid]::NewGuid())
-java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.14.4.jar
+java "-Duser.home=$profileDir" -jar target/devlearn-1.0.0-rc.14.5.jar
 ```
 
 Reuse the same `$profileDir` for the restart check. The first launch should
@@ -113,6 +113,7 @@ after downloading the artifact if testing offline.
 | Complete all four Linux foundation checkpoints. Start the foundation quiz, choose `pwd`, skip the other four questions and submit. | 1 correct, 4 incorrect, 20%. Review explains the unanswered items. Retry starts blank. |
 | Switch theme and text size, resize to 960 × 640 and browse with Alt+1…8. | All controls remain reachable, long lessons scroll, focus is visible. |
 | Filter Reference to Linux, Text pipelines, then `uniq`. Try opening it before unlocking. | The reference remains readable. Opening a locked lesson redirects to the earliest missing checkpoint. |
+| In Reference, search for `Position-wise feed-forward network`. Use a larger font and resize the window. Press Enter in search to focus results. | The full topic name wraps within the list, stays selected and needs no horizontal scrolling. |
 | After unlocking `uniq`, choose Exercise 2. | `sort stock \| uniq -d` misses the goal; uppercase `-D` completes it. |
 | Return to that lesson, start the project and enter `sort stock`. Try Reset and Hint twice. | Reset restores step one. The second hint shows syntax. Finish with sort, then the `-d` and `-D` pipelines in order. |
 | Take the topic quiz, review and retry. | Topic history is separate from the foundation quiz used for mastery. Retry clears the answers. |

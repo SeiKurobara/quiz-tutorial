@@ -1244,6 +1244,38 @@ class MainFrameIT {
     }
 
     @Test
+    void referenceNamesReflowAtLargeFontsWithoutLosingSelection() throws Exception {
+        onEdt(() -> {
+            click("nav.REFERENCE");
+            String name = "Position-wise feed-forward network";
+            component("reference.search", JTextField.class).setText(name);
+            @SuppressWarnings("unchecked")
+            javax.swing.JList<com.devlearn.curriculum.Topic> list =
+                    component("reference.matches", javax.swing.JList.class);
+            var viewport = (javax.swing.JViewport) list.getParent();
+            list.setFont(list.getFont().deriveFont(24f));
+            viewport.setExtentSize(new java.awt.Dimension(320, 300));
+            viewport.doLayout();
+            int wide = list.getCellBounds(0, 0).height;
+            viewport.setExtentSize(new java.awt.Dimension(162, 300));
+            viewport.doLayout();
+            var bounds = list.getCellBounds(0, 0);
+            assertThat(bounds.height).isGreaterThan(wide);
+            assertThat(bounds.width).isLessThanOrEqualTo(162);
+            var selected = list.getSelectedValue();
+            assertThat(selected.name()).isEqualTo(name);
+            var cell = list.getCellRenderer().getListCellRendererComponent(list, selected, 0, true, true);
+            cell.setSize(bounds.getSize());
+            assertThat(cell.getAccessibleContext().getAccessibleName()).isEqualTo(name);
+            assertThat(cell.getPreferredSize().height).isLessThanOrEqualTo(bounds.height);
+            assertThat(cell.getForeground()).isEqualTo(list.getSelectionForeground());
+            viewport.setExtentSize(new java.awt.Dimension(320, 300));
+            viewport.doLayout();
+            assertThat(list.getCellBounds(0, 0).height).isEqualTo(wide);
+        });
+    }
+
+    @Test
     void referenceFiltersByCourseModuleAndText() throws Exception {
         onEdt(() -> {
             click("nav.REFERENCE");

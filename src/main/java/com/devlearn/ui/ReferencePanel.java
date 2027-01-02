@@ -19,7 +19,9 @@ import java.util.function.Consumer;
 /** Search the installed reference without making a network request. */
 final class ReferencePanel extends JPanel {
     private final DefaultListModel<Topic> matches = new DefaultListModel<>();
-    private final JList<Topic> results = new JList<>(matches);
+    private final JList<Topic> results = new JList<>(matches) {
+        @Override public boolean getScrollableTracksViewportWidth() { return true; }
+    };
     private final ReadingPage page = new ReadingPage();
     private final JScrollPane details = new JScrollPane(page);
     private final Consumer<String> openLesson;
@@ -55,17 +57,20 @@ final class ReferencePanel extends JPanel {
         results.setName("reference.matches");
         results.getAccessibleContext().setAccessibleName("Matching topics");
         results.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        results.setCellRenderer(new DefaultListCellRenderer() {
-            @Override public Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                                                                      boolean selected, boolean focus) {
-                var label = (JLabel) super.getListCellRendererComponent(list, ((Topic) value).name(),
-                        index, selected, focus);
-                label.setBorder(BorderFactory.createEmptyBorder(7, 9, 7, 9));
-                return label;
+        results.setCellRenderer(new TopicCell());
+        var list = new JScrollPane(results) {
+            @Override public Dimension getPreferredSize() {
+                return new Dimension(Math.clamp(ReferencePanel.this.getWidth() / 3, 190, 340), 0);
             }
+        };
+        list.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        var viewport = list.getViewport();
+        viewport.addChangeListener(e -> {
+            // Changing fixedCellWidth invalidates the list UI's cached variable row heights.
+            var insets = results.getInsets();
+            int width = viewport.getExtentSize().width - insets.left - insets.right;
+            if (width > 0 && width != results.getFixedCellWidth()) results.setFixedCellWidth(width);
         });
-        var list = new JScrollPane(results);
-        list.setPreferredSize(new Dimension(214, 0));
         add(list, BorderLayout.WEST);
         details.setBorder(BorderFactory.createEmptyBorder());
         add(details);
@@ -102,12 +107,12 @@ final class ReferencePanel extends JPanel {
         var group = (Group) moduleFilter.getSelectedItem();
         var term = search.getText().strip().toLowerCase(Locale.ROOT);
         matches.clear();
-        group.lessons().stream().map(l -> curriculum.reference().get(l.id()))
+        matches.addAll(group.lessons().stream().map(l -> curriculum.reference().get(l.id()))
                 .filter(java.util.Objects::nonNull)
                 .filter(t -> (t.name() + " " + t.meaning() + " " + t.story()).toLowerCase(Locale.ROOT).contains(term))
                 .sorted(Comparator.comparing((Topic t) -> !t.name().equalsIgnoreCase(term))
                         .thenComparing(Topic::name, String.CASE_INSENSITIVE_ORDER))
-                .forEach(matches::addElement);
+                .toList());
         if (matches.isEmpty()) showTopic(null);
         else {
             results.setSelectedIndex(0);
@@ -138,6 +143,32 @@ final class ReferencePanel extends JPanel {
         details.getViewport().setViewPosition(new Point());
         page.revalidate();
         page.repaint();
+    }
+
+    private static final class TopicCell extends JTextArea implements ListCellRenderer<Topic> {
+        private final javax.swing.border.Border padding = BorderFactory.createEmptyBorder(7, 9, 7, 9);
+
+        TopicCell() {
+            ((javax.swing.text.DefaultCaret) getCaret()).setUpdatePolicy(javax.swing.text.DefaultCaret.NEVER_UPDATE);
+            setEditable(false);
+            setLineWrap(true);
+            setWrapStyleWord(true);
+            setOpaque(true);
+        }
+
+        @Override public Component getListCellRendererComponent(JList<? extends Topic> list, Topic topic,
+                                                                 int index, boolean selected, boolean focus) {
+            setFont(list.getFont());
+            setForeground(selected ? list.getSelectionForeground() : list.getForeground());
+            setBackground(selected ? list.getSelectionBackground() : list.getBackground());
+            setBorder(focus ? BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(getForeground()),
+                    BorderFactory.createEmptyBorder(6, 8, 6, 8)) : padding);
+            setText(topic.name());
+            getAccessibleContext().setAccessibleName(topic.name());
+            int width = list.getFixedCellWidth();
+            setSize(width > 0 ? width : 190, Short.MAX_VALUE);
+            return this;
+        }
     }
 
     private static JTextArea text(String value, boolean bold) {
